@@ -45,6 +45,8 @@ export default [
       "routes/web/collaboration-invite.tsx",
     ),
     route("c/:slug/admin-invite/:inviteId", "routes/web/admin-invite.tsx"),
+    // Directory: one page per event or topic (docs/inmerge-2026-directory.md)
+    route("directory/inmerge-2026", "routes/web/directory-inmerge-2026.tsx"),
     route("create-community", "routes/web/create-community.tsx"),
     route(
       "create-community/success",

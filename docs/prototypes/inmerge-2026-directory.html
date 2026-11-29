@@ -1,0 +1,605 @@
+<title>Who's at INMerge 2026</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+/* Single white theme on purpose: Luhive UI is white and simple. Layout: Luhive guide page. Narrow article column for reading, wide column for the table. Tokens from apps/web/app/app.css */
+:root {
+  --bg: #FFFFFF;
+  --fg: #242424;
+  --muted: #6B6B6B;
+  --subtle: #FAFAFA;
+  --surface: #FFFFFF;
+  --border: #E6E6E6;
+  --primary: #FF6D23;
+  --primary-soft: #FB661B1F;
+  --hl: #FFD9C2;
+  --primary-ink: #C2470A;
+  --on-primary: #FFFFFF;
+  --chip: #F5F5F5;
+  --overlay: rgba(20,20,20,.45);
+  --radius: 0.625rem;
+  color-scheme: light;
+  --font: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.wrap { max-width: 1080px; margin: 0 auto; }
+.prose { max-width: 680px; margin: 0 auto; }
+
+/* top bar */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 18px; max-width: 1080px; margin: 0 auto; }
+.logo { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 18px; text-decoration: none; letter-spacing: -.01em; }
+.logo svg { width: 18px; height: 18px; }
+.top-actions { display: flex; gap: 8px; align-items: center; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px; padding: 8px 16px; font-weight: 600; font-size: 13px; border: 1px solid transparent; cursor: pointer; white-space: nowrap; }
+.btn-dark { background: var(--fg); color: var(--bg); }
+.btn-primary { background: var(--primary); color: var(--on-primary); }
+.btn-ghost { background: transparent; border-color: var(--border); }
+.btn-ghost:hover { background: var(--subtle); }
+.btn-block { width: 100%; border-radius: 8px; padding: 11px 16px; font-size: 14px; }
+.avatar-me { width: 32px; height: 32px; border-radius: 50%; background: var(--primary-soft); color: var(--primary-ink); display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+
+/* article head */
+.head { padding-block: 40px 8px; display: grid; gap: 16px; }
+.crumb { font-size: 13px; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; }
+.crumb a { text-decoration: none; }
+.crumb a:hover { color: var(--fg); }
+h1 { font-size: clamp(30px, 5vw, 42px); line-height: 1.12; letter-spacing: -.025em; margin: 0; text-wrap: balance; font-weight: 700; }
+.byline { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.byline strong { color: var(--fg); font-weight: 600; }
+.dot { width: 3px; height: 3px; border-radius: 50%; background: var(--muted); }
+.lede { font-size: 17px; line-height: 1.65; margin: 0; }
+.prose p { margin: 0; }
+.prose-stack { display: grid; gap: 14px; padding-block: 8px 8px; }
+.note { font-size: 13px; color: var(--muted); }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; color: var(--muted); padding-block: 6px; }
+.facts b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+h2 { font-size: 22px; letter-spacing: -.015em; margin: 0; line-height: 1.25; text-wrap: balance; }
+section { padding-block: 32px; }
+.sec-head { display: grid; gap: 6px; margin-bottom: 18px; }
+.sec-head p { margin: 0; color: var(--muted); }
+
+/* matchmaker */
+.match { border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; display: grid; gap: 16px; }
+.match-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+.match h2 { font-size: 19px; }
+.tag-ai { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--primary-ink); background: var(--primary-soft); padding: 4px 8px; border-radius: 999px; }
+.field { display: grid; gap: 6px; }
+.field label { font-size: 13px; font-weight: 600; }
+.field .hint { font-size: 12px; color: var(--muted); }
+textarea, .input, select { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; background: var(--bg); font-size: 14px; }
+textarea:focus, .input:focus, select:focus { outline: none; border-color: var(--primary); }
+textarea { resize: vertical; min-height: 74px; line-height: 1.5; }
+.match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.match-foot { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.small { font-size: 12px; color: var(--muted); }
+.results { display: grid; gap: 10px; }
+.result { display: grid; grid-template-columns: 36px 1fr; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; }
+.result .r-name { font-weight: 600; }
+.result .r-meta { font-size: 13px; color: var(--muted); }
+.result .r-why { font-size: 13.5px; margin-top: 4px; }
+.result .r-sess { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+/* filters */
+.filters { display: grid; gap: 12px; }
+.search { position: relative; }
+.search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
+.search .input { padding-left: 36px; }
+.f-row { display: flex; gap: 8px 16px; flex-wrap: wrap; align-items: center; }
+.f-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; min-width: 76px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip-btn { border: 1px solid var(--border); background: var(--bg); border-radius: 999px; padding: 4px 12px; font-size: 13px; cursor: pointer; font-weight: 500; }
+.chip-btn[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.chip-btn .n { color: var(--muted); font-variant-numeric: tabular-nums; margin-left: 4px; font-size: 12px; }
+.chip-btn[aria-pressed="true"] .n { color: inherit; opacity: .7; }
+.f-track { max-width: 280px; padding-block: 7px; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-block: 14px 10px; }
+.count { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.count b { color: var(--fg); }
+.toolbar-r { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.linkbtn { background: none; border: 0; padding: 0; font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* table */
+.tbl-wrap { border-top: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.35; }
+th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 7px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th button { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
+th button[data-active="true"] { color: var(--fg); }
+td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr.row { cursor: pointer; }
+tr.row:hover td { background: var(--subtle); }
+tr.row[aria-expanded="true"] td { background: var(--subtle); border-bottom-color: transparent; }
+.who { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.ini { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 10px; background: var(--chip); color: var(--muted); }
+.who-name { font-weight: 600; line-height: 1.3; }
+.who { gap: 8px; }
+.who-name { white-space: nowrap; }
+.rc { max-width: 340px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc .co { color: var(--muted); }
+.pill { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; font-weight: 500; }
+.pill.hot { color: var(--primary); border-color: currentColor; }
+.pills { display: flex; gap: 4px; flex-wrap: wrap; }
+.when { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.when .t { color: var(--muted); font-size: 13px; }
+.li { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 4px; color: var(--muted); }
+.li svg { width: 14px !important; height: 14px !important; }
+.pill { padding: 0 6px !important; font-size: 11.5px !important; }
+.li:hover { color: #0A66C2; background: var(--chip); }
+.li svg { width: 16px; height: 16px; }
+.muted { color: var(--muted); }
+tr.detail td { padding: 4px 12px 20px 56px; background: var(--subtle); border-bottom: 1px solid var(--border); }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; }
+.detail-grid h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.bio { font-size: 14px; line-height: 1.65; max-width: 62ch; }
+.sess { display: grid; gap: 8px; font-size: 13.5px; }
+.sess div { display: grid; gap: 1px; }
+.sess .s-t { font-weight: 600; }
+.sess .s-m { color: var(--muted); font-size: 12.5px; }
+.d-foot { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 14px; font-size: 13px; }
+.d-foot a { color: var(--muted); }
+.pager { display: flex; justify-content: center; gap: 6px; padding-block: 16px; flex-wrap: wrap; }
+.pager button { min-width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-variant-numeric: tabular-nums; }
+.pager button[aria-current="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.fbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.fbar .search { flex: 1 1 240px; min-width: 0; }
+.dd { position: relative; }
+.dd-btn, .dl-btn { border: 1px solid var(--border); background: var(--bg); border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 500; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; white-space: nowrap; }
+.dd-btn:hover, .dl-btn:hover { background: var(--subtle); }
+.dd-btn[data-on="true"] { border-color: var(--fg); }
+.dd-btn .n { background: var(--fg); color: var(--bg); border-radius: 999px; font-size: 11px; padding: 0 6px; line-height: 16px; }
+.dd-btn svg { color: var(--muted); }
+.dd-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.08); padding: 6px; min-width: 220px; max-width: calc(100vw - 32px); max-height: 320px; overflow: auto; }
+.dd:nth-of-type(n+4) .dd-menu { left: auto; right: 0; }
+.dd-opt { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; font-size: 13px; cursor: pointer; }
+.dd-opt:hover { background: var(--subtle); }
+.dd-opt input { accent-color: var(--primary); margin: 0; }
+.dd-opt .c { margin-left: auto; padding-left: 12px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.active-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: -4px 0 14px; }
+.afil { border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px 2px 10px; font-size: 12px; display: inline-flex; gap: 6px; align-items: center; background: var(--bg); cursor: pointer; }
+.afil span { color: var(--muted); }
+.i { flex: none; display: block; }
+.pill { display: inline-flex !important; align-items: center; gap: 4px; }
+.pill .i { color: var(--muted); }
+.pill.hot .i { color: currentColor; }
+.dd-btn .i:first-child { color: var(--muted); }
+.dd-opt .i { color: var(--muted); }
+.afil .i { color: var(--muted); }
+.dl-link { display: inline-flex; gap: 6px; align-items: center; }
+.side-bg { position: fixed; inset: 0; background: rgba(20,20,20,.25); z-index: 34; }
+.side { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100%); background: var(--bg); border-left: 1px solid var(--border); z-index: 35; display: flex; flex-direction: column;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); padding-right: env(safe-area-inset-right, 0px); box-shadow: -12px 0 40px rgba(0,0,0,.08); }
+.side-top { display: flex; justify-content: flex-end; padding: 12px 12px 0; }
+.side .x { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 4px; border-radius: 6px; }
+.side .x:hover { color: var(--fg); background: var(--subtle); }
+.side-body { flex: 1; overflow: auto; padding: 4px 24px 24px; display: grid; gap: 16px; align-content: start; }
+.side-head { display: flex; gap: 12px; align-items: center; }
+.side-head h3 { margin: 0; font-size: 19px; letter-spacing: -.01em; line-height: 1.25; }
+.side-head .muted { font-size: 13.5px; }
+.ini-lg { width: 48px !important; height: 48px !important; font-size: 15px !important; }
+.side-li { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); text-decoration: none; width: fit-content; }
+.side-li svg { width: 14px; height: 14px; }
+.side-li:hover { color: var(--fg); }
+.side-sec h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
+.side-sec .bio { margin: 0; font-size: 14px; line-height: 1.65; }
+.s-item { display: grid; grid-template-columns: 52px 1fr; gap: 10px; padding-block: 8px; border-top: 1px solid var(--border); font-size: 13.5px; }
+.s-item:first-child { border-top: 0; padding-top: 0; }
+.s-when { color: var(--muted); font-size: 12.5px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.s-t { font-weight: 600; line-height: 1.35; }
+.s-m { color: var(--muted); font-size: 12.5px; }
+.side-src { font-size: 12.5px; color: var(--muted); }
+.li-user { display: inline-flex; gap: 3px; align-items: center; color: var(--muted); text-decoration: none; font-size: 12.5px; white-space: nowrap; }
+.li-user:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 2px; }
+.li-user .i { color: currentColor; }
+.li-user > svg:first-child { width: 13px; height: 13px; flex: none; color: #0A66C2; margin-right: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mm { display: grid; gap: 14px; padding-block: 28px 20px; }
+.mm-h { display: flex; gap: 10px; align-items: center; justify-content: center; font-size: 24px; font-weight: 500; letter-spacing: -.015em; text-align: center; }
+.mm-h .i { color: var(--primary); }
+.mm-box { border: 1px solid var(--border); border-radius: 14px; background: var(--bg); box-shadow: 0 1px 2px rgba(0,0,0,.03); transition: border-color .15s; }
+.mm-box:focus-within { border-color: #CFCFCF; }
+.mm-box textarea { border: 0; border-radius: 14px 14px 0 0; padding: 16px 18px 6px; min-height: 104px; resize: none; font-size: 15px; background: transparent; }
+.mm-box textarea:focus { outline: none; }
+.mm-bar { display: flex; gap: 8px; align-items: center; padding: 10px 12px 12px; flex-wrap: wrap; }
+.mm-sel { width: auto; border: 1px solid var(--border); border-radius: 8px; padding: 6px 28px 6px 10px; font-size: 13px; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B6B6B' stroke-width='1.5'%3E%3Cpath d='m19 9-7 6-7-6'/%3E%3C/svg%3E") no-repeat right 8px center / 12px; appearance: none; cursor: pointer; }
+.mm-sel:focus { border-color: var(--primary); outline: none; }
+.hl { color: inherit; background: linear-gradient(var(--primary), var(--primary)) no-repeat 0 100% / 100% 3px; padding: 0 0 2px; border-radius: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .hl { animation: hl 900ms cubic-bezier(0.23, 1, 0.32, 1) 300ms both; }
+  @keyframes hl { from { background-size: 0% 3px; } to { background-size: 100% 3px; } }
+}
+.mm-go { display: inline-flex; gap: 6px; align-items: center; margin-left: auto; border: 0; border-radius: 8px; padding: 8px 16px; font-weight: 600; font-size: 13px; background: var(--primary); color: var(--on-primary); cursor: pointer; }
+.mm-go:disabled { background: #FFD3BD; cursor: default; }
+.mm-sug { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.mm-sug button { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--border); background: var(--bg); border-radius: 999px; padding: 6px 12px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.mm-sug button:hover { color: var(--fg); border-color: #CFCFCF; }
+.mm-sug .i { color: var(--muted); }
+.mm-hint { margin: 0; text-align: center; font-size: 12px; color: var(--muted); }
+.tbl-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-block: 12px; }
+.tbl-foot .pager { padding-block: 0; }
+.foot-l { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.empty { padding: 40px 16px; text-align: center; color: var(--muted); }
+.loading { padding: 40px 16px; text-align: center; color: var(--muted); }
+
+@media (max-width: 760px) {
+  .match-grid, .detail-grid { grid-template-columns: 1fr; }
+  thead { display: none; }
+  table, tbody, tr, td { display: block; width: 100%; }
+  tr.row { padding: 12px 14px; border-bottom: 1px solid var(--border); position: relative; }
+  tr.row td { padding: 0; border: 0; background: none !important; }
+  tr.row td + td { margin-top: 6px; }
+  tr.row td.c-li { font-size: 12.5px; }
+  tr.row td.c-type, tr.row td.c-role { display: inline-block; width: auto; margin-right: 4px; }
+  tr.row td.c-track { font-size: 13px; color: var(--muted); }
+  tr.row[aria-expanded="true"] { background: var(--subtle); border-bottom: 0; }
+  tr.detail td { padding: 0 14px 18px; }
+  .f-label { min-width: 0; width: 100%; }
+  .rc { max-width: none; white-space: normal; }
+  tr.row { padding: 10px 12px; }
+}
+
+/* FAQ */
+.faq { display: grid; gap: 0; border-top: 1px solid var(--border); }
+.faq details { border-bottom: 1px solid var(--border); padding-block: 14px; }
+.faq summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+.faq summary::after { content: "+"; color: var(--muted); font-weight: 400; }
+.faq details[open] summary::after { content: "−"; }
+.faq p { margin: 8px 0 0; color: var(--muted); }
+
+.cta { border-top: 1px solid var(--border); padding-block: 24px; display: flex; gap: 16px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.cta p { margin: 4px 0 0; color: var(--muted); }
+footer { padding-block: 28px 48px; font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--border); margin-top: 24px; }
+
+/* modal + toast */
+.modal { position: fixed; inset: 0; background: var(--overlay); display: grid; place-items: center; padding: 16px; z-index: 40; }
+.sheet { background: var(--bg); border-radius: 14px; width: min(420px, 100%); padding: 24px; display: grid; gap: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.12); }
+.sheet h3 { margin: 0; font-size: 19px; letter-spacing: -.01em; }
+.sheet p { margin: 0; color: var(--muted); font-size: 14px; }
+.sheet .x { justify-self: end; margin: -8px -8px -4px 0; background: none; border: 0; font-size: 20px; color: var(--muted); cursor: pointer; line-height: 1; padding: 4px 8px; }
+.google { background: var(--surface); border: 1px solid var(--border); color: var(--fg); }
+.google svg { width: 16px; height: 16px; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 50; max-width: calc(100% - 32px); }
+.proto { font-size: 11px; color: var(--muted); border: 1px dashed var(--border); border-radius: 6px; padding: 2px 6px; }
+@media (prefers-reduced-motion: no-preference) { .btn, .chip-btn { transition: background .15s, color .15s; } }
+</style>
+
+<header class="top">
+  <a class="logo" href="#top" aria-label="Luhive">
+    <svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round"><path d="M5 6c3 0 4 3 7 3s4-3 7-3"/><path d="M5 12c3 0 4 3 7 3s4-3 7-3"/><path d="M5 18c3 0 4 3 7 3s4-3 7-3" opacity=".55"/></svg>
+    Luhive
+  </a>
+  <div class="top-actions" id="authArea"></div>
+</header>
+
+<main id="top">
+  <div class="prose head">
+    <div class="crumb"><nav aria-label="Breadcrumb" style="display:flex;gap:6px"><a href="#top">Directory</a><span>/</span><span>INMerge 2026</span></nav><span class="dot" style="align-self:center"></span><time datetime="2026-11-28">28 November 2026</time></div>
+    <h1>Ultimate database for INMerge 2026: speakers, investors and founders</h1>
+  </div>
+
+  <div class="prose prose-stack">
+    <p class="lede">INMerge Innovation Summit runs 30 November to 1 December 2026 at Baku Convention Center, with the Investment Forum on 29 November. This guide lists the people on stage and the people who said publicly they will be there, with their sessions, so you can plan who to meet.</p>
+  </div>
+
+  <div class="prose">
+    <section aria-labelledby="mm-h" class="mm">
+      <h2 id="mm-h" class="mm-h">Who <mark class="hl">should</mark> you meet at INMerge?</h2>
+      <div class="mm-box">
+        <label for="mmBio" class="sr-only">About you</label>
+        <textarea id="mmBio" rows="4" placeholder="Tell us what you do and what you are building…"></textarea>
+        <div class="mm-bar">
+          <button class="mm-go" id="mmGo" type="button" disabled><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><g style="color: var(--solar-secondary-color, currentColor); opacity: var(--solar-secondary-opacity, 0.5)"><path d="M20.001 8C20.2071 8.00047 20.3297 8.32865 20.5928 8.80078L20.6602 8.92383C20.7349 9.05789 20.7759 9.115 20.8311 9.16895C20.8863 9.22295 20.9429 9.26499 21.0771 9.33984L21.1992 9.4082C21.6715 9.67152 22 9.79359 22 10C22 10.2064 21.6715 10.3285 21.1992 10.5918L21.0771 10.6602C20.9429 10.735 20.883 10.7782 20.8311 10.8311C20.7792 10.8838 20.7349 10.9421 20.6602 11.0762L20.5928 11.1992C20.3297 11.6714 20.2071 11.9995 20.001 12C19.7946 12 19.6715 11.6717 19.4082 11.1992L19.3408 11.0762C19.2661 10.9421 19.2123 10.8761 19.1689 10.8311C19.1177 10.7805 19.0571 10.735 18.9229 10.6602L18.8008 10.5918C18.3285 10.3285 18 10.2064 18 10C18 9.79359 18.3285 9.67152 18.8008 9.4082L18.9229 9.33984C19.0571 9.26499 19.1239 9.21962 19.1689 9.16895C19.2228 9.1196 19.2661 9.05788 19.3408 8.92383L19.4082 8.80078C19.6715 8.3283 19.7946 8 20.001 8Z" fill="currentColor"/><path d="M15.001 2C15.3105 2.00018 15.4937 2.49345 15.8887 3.20215L15.9912 3.38477C16.1035 3.58619 16.1642 3.6729 16.2471 3.75391C16.3298 3.83479 16.4141 3.89761 16.6152 4.00977L16.7988 4.1123C17.5072 4.50728 18 4.69039 18 5C18 5.30961 17.5072 5.49272 16.7988 5.8877L16.6152 5.99023C16.4141 6.10239 16.325 6.167 16.2471 6.24609C16.1691 6.32531 16.1035 6.41381 15.9912 6.61523L15.8887 6.79785C15.4937 7.50655 15.3105 7.99982 15.001 8C14.6914 8 14.5083 7.50667 14.1133 6.79785L14.0107 6.61523C13.8985 6.41381 13.818 6.31376 13.7529 6.24609C13.6761 6.17038 13.5859 6.10239 13.3848 5.99023L13.2012 5.8877C12.4928 5.49273 12 5.30961 12 5C12 4.69039 12.4928 4.50728 13.2012 4.1123L13.3848 4.00977C13.5859 3.89762 13.6854 3.8298 13.7529 3.75391C13.8339 3.67983 13.8985 3.58619 14.0107 3.38477L14.1133 3.20215C14.5083 2.49333 14.6914 2 15.001 2Z" fill="currentColor"/></g><path d="M12.2123 11.7881C12.0131 11.5933 11.8669 11.386 11.597 10.9016L11.3512 10.4606C10.4013 8.75587 9.96076 7.57031 9.21627 7.57031C8.47178 7.57031 8.0311 8.75587 7.08116 10.4606L6.8354 10.9016C6.56545 11.3861 6.41103 11.6099 6.21633 11.788C6.05392 11.9709 5.81444 12.1336 5.33019 12.4036L4.88932 12.6495C3.18522 13.5998 2 14.0405 2 14.7853C2 15.53 3.18522 15.9708 4.88932 16.9211L5.33019 17.1669C5.81445 17.437 6.03141 17.6002 6.21633 17.7825C6.37271 17.9453 6.56546 18.1846 6.8354 18.669L7.08116 19.11C8.0311 20.8148 8.47178 22.0003 9.21627 22.0003C9.96076 22.0003 10.4013 20.8147 11.3512 19.11L11.597 18.669C11.8669 18.1846 12.0248 17.9731 12.2123 17.7825C12.3998 17.592 12.6142 17.437 13.0985 17.167L13.5393 16.9211C15.2434 15.9708 16.4286 15.5301 16.4286 14.7853C16.4286 14.0405 15.2434 13.5998 13.5393 12.6495L13.0985 12.4037C12.6142 12.1336 12.4115 11.9829 12.2123 11.7881Z" fill="currentColor"/></svg>Find matches</button>
+        </div>
+      </div>
+      <div class="mm-sug" id="mmSug" aria-label="Examples">
+        <button type="button" data-t="Seed-stage fintech from Baku, raising our first round" data-l="investors"><svg class="i" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><g fill="none" stroke="currentColor"><path stroke-width="1.5" d="M3.845 7.922a2.883 2.883 0 1 1 4.077-4.077l12.234 12.233a2.884 2.884 0 0 1-4.078 4.078z"/><path stroke-linecap="round" stroke-width="1.5" d="m6 10l4-4"/><path d="M16.1 2.307a.483.483 0 0 1 .9 0l.43 1.095a.48.48 0 0 0 .272.274l1.091.432a.486.486 0 0 1 0 .903l-1.09.432a.5.5 0 0 0-.273.273L17 6.81a.483.483 0 0 1-.9 0l-.43-1.095a.5.5 0 0 0-.273-.273l-1.09-.432a.486.486 0 0 1 0-.903l1.09-.432a.5.5 0 0 0 .273-.274zm3.867 6.823a.483.483 0 0 1 .9 0l.156.399c.05.125.148.224.273.273l.398.158a.486.486 0 0 1 0 .902l-.398.158a.5.5 0 0 0-.273.273l-.156.4a.483.483 0 0 1-.9 0l-.157-.4a.5.5 0 0 0-.272-.273l-.398-.158a.486.486 0 0 1 0-.902l.398-.158a.5.5 0 0 0 .272-.273zM5.133 15.307a.483.483 0 0 1 .9 0l.157.4a.48.48 0 0 0 .272.273l.398.157a.486.486 0 0 1 0 .903l-.398.158a.48.48 0 0 0-.272.273l-.157.4a.483.483 0 0 1-.9 0l-.157-.4a.48.48 0 0 0-.272-.273l-.398-.158a.486.486 0 0 1 0-.903l.398-.157a.48.48 0 0 0 .272-.274z"/></g></svg>Seed fintech raising a round</button>
+        <button type="button" data-t="Climate hardware startup piloting with energy companies" data-l="partners partnership"><svg class="i" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><g fill="none" stroke="currentColor"><path stroke-width="1.5" d="M3.845 7.922a2.883 2.883 0 1 1 4.077-4.077l12.234 12.233a2.884 2.884 0 0 1-4.078 4.078z"/><path stroke-linecap="round" stroke-width="1.5" d="m6 10l4-4"/><path d="M16.1 2.307a.483.483 0 0 1 .9 0l.43 1.095a.48.48 0 0 0 .272.274l1.091.432a.486.486 0 0 1 0 .903l-1.09.432a.5.5 0 0 0-.273.273L17 6.81a.483.483 0 0 1-.9 0l-.43-1.095a.5.5 0 0 0-.273-.273l-1.09-.432a.486.486 0 0 1 0-.903l1.09-.432a.5.5 0 0 0 .273-.274zm3.867 6.823a.483.483 0 0 1 .9 0l.156.399c.05.125.148.224.273.273l.398.158a.486.486 0 0 1 0 .902l-.398.158a.5.5 0 0 0-.273.273l-.156.4a.483.483 0 0 1-.9 0l-.157-.4a.5.5 0 0 0-.272-.273l-.398-.158a.486.486 0 0 1 0-.902l.398-.158a.5.5 0 0 0 .272-.273zM5.133 15.307a.483.483 0 0 1 .9 0l.157.4a.48.48 0 0 0 .272.273l.398.157a.486.486 0 0 1 0 .903l-.398.158a.48.48 0 0 0-.272.273l-.157.4a.483.483 0 0 1-.9 0l-.157-.4a.48.48 0 0 0-.272-.273l-.398-.158a.486.486 0 0 1 0-.903l.398-.157a.48.48 0 0 0 .272-.274z"/></g></svg>Climate startup looking for pilots</button>
+        <button type="button" data-t="AI startup selling to banks and insurers in the region" data-l="customers clients"><svg class="i" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><g fill="none" stroke="currentColor"><path stroke-width="1.5" d="M3.845 7.922a2.883 2.883 0 1 1 4.077-4.077l12.234 12.233a2.884 2.884 0 0 1-4.078 4.078z"/><path stroke-linecap="round" stroke-width="1.5" d="m6 10l4-4"/><path d="M16.1 2.307a.483.483 0 0 1 .9 0l.43 1.095a.48.48 0 0 0 .272.274l1.091.432a.486.486 0 0 1 0 .903l-1.09.432a.5.5 0 0 0-.273.273L17 6.81a.483.483 0 0 1-.9 0l-.43-1.095a.5.5 0 0 0-.273-.273l-1.09-.432a.486.486 0 0 1 0-.903l1.09-.432a.5.5 0 0 0 .273-.274zm3.867 6.823a.483.483 0 0 1 .9 0l.156.399c.05.125.148.224.273.273l.398.158a.486.486 0 0 1 0 .902l-.398.158a.5.5 0 0 0-.273.273l-.156.4a.483.483 0 0 1-.9 0l-.157-.4a.5.5 0 0 0-.272-.273l-.398-.158a.486.486 0 0 1 0-.902l.398-.158a.5.5 0 0 0 .272-.273zM5.133 15.307a.483.483 0 0 1 .9 0l.157.4a.48.48 0 0 0 .272.273l.398.157a.486.486 0 0 1 0 .903l-.398.158a.48.48 0 0 0-.272.273l-.157.4a.483.483 0 0 1-.9 0l-.157-.4a.48.48 0 0 0-.272-.273l-.398-.158a.486.486 0 0 1 0-.903l.398-.157a.48.48 0 0 0 .272-.274z"/></g></svg>AI startup selling to banks</button>
+        <button type="button" data-t="Early-stage investor looking at health and longevity startups" data-l="co-founder founder"><svg class="i" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><g fill="none" stroke="currentColor"><path stroke-width="1.5" d="M3.845 7.922a2.883 2.883 0 1 1 4.077-4.077l12.234 12.233a2.884 2.884 0 0 1-4.078 4.078z"/><path stroke-linecap="round" stroke-width="1.5" d="m6 10l4-4"/><path d="M16.1 2.307a.483.483 0 0 1 .9 0l.43 1.095a.48.48 0 0 0 .272.274l1.091.432a.486.486 0 0 1 0 .903l-1.09.432a.5.5 0 0 0-.273.273L17 6.81a.483.483 0 0 1-.9 0l-.43-1.095a.5.5 0 0 0-.273-.273l-1.09-.432a.486.486 0 0 1 0-.903l1.09-.432a.5.5 0 0 0 .273-.274zm3.867 6.823a.483.483 0 0 1 .9 0l.156.399c.05.125.148.224.273.273l.398.158a.486.486 0 0 1 0 .902l-.398.158a.5.5 0 0 0-.273.273l-.156.4a.483.483 0 0 1-.9 0l-.157-.4a.5.5 0 0 0-.272-.273l-.398-.158a.486.486 0 0 1 0-.902l.398-.158a.5.5 0 0 0 .272-.273zM5.133 15.307a.483.483 0 0 1 .9 0l.157.4a.48.48 0 0 0 .272.273l.398.157a.486.486 0 0 1 0 .903l-.398.158a.48.48 0 0 0-.272.273l-.157.4a.483.483 0 0 1-.9 0l-.157-.4a.48.48 0 0 0-.272-.273l-.398-.158a.486.486 0 0 1 0-.903l.398-.157a.48.48 0 0 0 .272-.274z"/></g></svg>Investor in health startups</button>
+      </div>
+      <p class="mm-hint"><span id="bioHint" hidden></span><span id="mmLimit">Free with a Luhive account, 10 runs a day</span></p>
+      <div class="results" id="mmResults" hidden></div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section aria-label="People at INMerge 2026" style="padding-top:8px">
+
+      <div class="fbar" role="search">
+        <div class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11.5" cy="11.5" r="9.5"/><path stroke-linecap="round" d="M18.5 18.5L22 22"/></g></svg>
+          <input class="input" id="q" type="search" placeholder="Search name, company or topic" aria-label="Search people" autocomplete="off">
+        </div>
+        <div class="dd" id="ddType"></div>
+        <div class="dd" id="ddRole"></div>
+        <div class="dd" id="ddDay"></div>
+        <div class="dd" id="ddTrack"></div>
+      </div>
+      <div class="active-row" id="activeRow" hidden></div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th><button data-sort="name">Name</button></th>
+            <th>Role and company</th>
+            <th>Type</th>
+            <th>At INMerge</th>
+            <th>LinkedIn</th>
+          </tr></thead>
+          <tbody id="rows"><tr><td colspan="5" class="loading">Loading people…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="tbl-foot">
+        <div class="foot-l">
+          <div class="count" id="count" aria-live="polite"></div>
+          <button class="linkbtn dl-link" id="dl" type="button"><svg class="i" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 15c0 2.828 0 4.243.879 5.121C4.757 21 6.172 21 9 21h6c2.828 0 4.243 0 5.121-.879C21 19.243 21 17.828 21 15M12 3v13m0 0l4-4.375M12 16l-4-4.375"/></svg>Download CSV</button>
+        </div>
+        <nav class="pager" id="pager" aria-label="Pages"></nav>
+      </div>
+    </section>
+  </div>
+
+  <div class="prose">
+    <section aria-labelledby="faq-h">
+      <div class="sec-head"><h2 id="faq-h">Questions</h2></div>
+      <div class="faq">
+        <details><summary>When and where is INMerge 2026?</summary><p>The Investment Forum is on 29 November. The Summit runs 30 November to 1 December 2026 at Baku Convention Center, Azerbaijan.</p></details>
+        <details><summary>Who is speaking at INMerge 2026?</summary><p id="faqSpeak">Speakers, moderators, keynotes and INBattle judges from the official agenda are in the table above. Filter by role or day to see who is on stage when.</p></details>
+        <details><summary>Which investors attend INMerge 2026?</summary><p>Pick “Investor” under Type. The list covers VCs, angels and fund managers on the agenda and those who posted that they attend.</p></details>
+        <details><summary>Where does the data come from?</summary><p>INMerge's public speaker pages and agenda, and posts people made public themselves. Each row links to its source. We do not list travel plans or private details.</p></details>
+      </div>
+    </section>
+
+    <section>
+      <div class="cta">
+        <div><strong>Running an event in Baku?</strong><p>Publish it on Luhive and reach people who come to events like this one.</p></div>
+        <button class="btn btn-dark" type="button" data-toast="Opens Create a community">Create a community</button>
+      </div>
+    </section>
+  </div>
+
+  <footer class="wrap"><span>© 2026 Luhive</span><span>Prototype of luhive.com/guides/inmerge-2026 <span class="proto">not live</span></span></footer>
+</main>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="side-bg" id="sideBg" hidden></div>
+<aside class="side" id="side" role="dialog" aria-modal="true" aria-labelledby="sName" hidden></aside>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* Solar icons, Linear style (solar-icons.dev, by 480 Design). Inlined because the preview cannot load icon files. In the app: @solar-icons/react. */
+const ICONS = {"magic-stick-3-linear": "<g fill=\"none\" stroke=\"currentColor\"><path stroke-width=\"1.5\" d=\"M3.845 7.922a2.883 2.883 0 1 1 4.077-4.077l12.234 12.233a2.884 2.884 0 0 1-4.078 4.078z\"/><path stroke-linecap=\"round\" stroke-width=\"1.5\" d=\"m6 10l4-4\"/><path d=\"M16.1 2.307a.483.483 0 0 1 .9 0l.43 1.095a.48.48 0 0 0 .272.274l1.091.432a.486.486 0 0 1 0 .903l-1.09.432a.5.5 0 0 0-.273.273L17 6.81a.483.483 0 0 1-.9 0l-.43-1.095a.5.5 0 0 0-.273-.273l-1.09-.432a.486.486 0 0 1 0-.903l1.09-.432a.5.5 0 0 0 .273-.274zm3.867 6.823a.483.483 0 0 1 .9 0l.156.399c.05.125.148.224.273.273l.398.158a.486.486 0 0 1 0 .902l-.398.158a.5.5 0 0 0-.273.273l-.156.4a.483.483 0 0 1-.9 0l-.157-.4a.5.5 0 0 0-.272-.273l-.398-.158a.486.486 0 0 1 0-.902l.398-.158a.5.5 0 0 0 .272-.273zM5.133 15.307a.483.483 0 0 1 .9 0l.157.4a.48.48 0 0 0 .272.273l.398.157a.486.486 0 0 1 0 .903l-.398.158a.48.48 0 0 0-.272.273l-.157.4a.483.483 0 0 1-.9 0l-.157-.4a.48.48 0 0 0-.272-.273l-.398-.158a.486.486 0 0 1 0-.903l.398-.157a.48.48 0 0 0 .272-.274z\"/></g>", "magnifer-linear": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><circle cx=\"11.5\" cy=\"11.5\" r=\"9.5\"/><path stroke-linecap=\"round\" d=\"M18.5 18.5L22 22\"/></g>", "alt-arrow-down-linear": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\" d=\"m19 9l-7 6l-7-6\"/>", "users-group-rounded-linear": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><circle cx=\"9\" cy=\"6\" r=\"4\"/><path stroke-linecap=\"round\" d=\"M15 9a3 3 0 1 0 0-6\"/><ellipse cx=\"9\" cy=\"17\" rx=\"7\" ry=\"4\"/><path stroke-linecap=\"round\" d=\"M18 14c1.754.385 3 1.359 3 2.5c0 1.03-1.014 1.923-2.5 2.37\"/></g>", "user-id-linear": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"M13 15c0 1.105 0 2-4 2s-4-.895-4-2s1.79-2 4-2s4 .895 4 2Z\"/><path d=\"M2 12c0-3.771 0-5.657 1.172-6.828S6.229 4 10 4h4c3.771 0 5.657 0 6.828 1.172S22 8.229 22 12s0 5.657-1.172 6.828S17.771 20 14 20h-4c-3.771 0-5.657 0-6.828-1.172S2 15.771 2 12Z\"/><path stroke-linecap=\"round\" d=\"M19 12h-4m4-3h-5m5 6h-3\"/></g>", "calendar-linear": "<g fill=\"none\"><path stroke=\"currentColor\" stroke-width=\"1.5\" d=\"M2 12c0-3.771 0-5.657 1.172-6.828S6.229 4 10 4h4c3.771 0 5.657 0 6.828 1.172S22 8.229 22 12v2c0 3.771 0 5.657-1.172 6.828S17.771 22 14 22h-4c-3.771 0-5.657 0-6.828-1.172S2 17.771 2 14z\"/><path stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"1.5\" d=\"M7 4V2.5M17 4V2.5M2.5 9h19\"/><path fill=\"currentColor\" d=\"M18 17a1 1 0 1 1-2 0a1 1 0 0 1 2 0m0-4a1 1 0 1 1-2 0a1 1 0 0 1 2 0m-5 4a1 1 0 1 1-2 0a1 1 0 0 1 2 0m0-4a1 1 0 1 1-2 0a1 1 0 0 1 2 0m-5 4a1 1 0 1 1-2 0a1 1 0 0 1 2 0m0-4a1 1 0 1 1-2 0a1 1 0 0 1 2 0\"/></g>", "layers-minimalistic-linear": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M4.979 9.685C2.993 8.891 2 8.494 2 8s.993-.89 2.979-1.685l2.808-1.123C9.773 4.397 10.767 4 12 4s2.227.397 4.213 1.192l2.808 1.123C21.007 7.109 22 7.506 22 8s-.993.89-2.979 1.685l-2.808 1.124C14.227 11.603 13.233 12 12 12s-2.227-.397-4.213-1.191z\"/><path stroke-linecap=\"round\" d=\"M22 12s-.993.89-2.979 1.685l-2.808 1.124C14.227 15.603 13.233 16 12 16s-2.227-.397-4.213-1.191L4.98 13.685C2.993 12.891 2 12 2 12m20 4s-.993.89-2.979 1.685l-2.808 1.124C14.227 19.603 13.233 20 12 20s-2.227-.397-4.213-1.192L4.98 17.685C2.993 16.891 2 16 2 16\"/></g>", "wallet-money-linear": "<g fill=\"none\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\" d=\"M6 10h4\"/><path stroke-width=\"1.5\" d=\"M20.833 11h-2.602C16.446 11 15 12.343 15 14s1.447 3 3.23 3h2.603c.084 0 .125 0 .16-.002c.54-.033.97-.432 1.005-.933c.002-.032.002-.071.002-.148v-3.834c0-.077 0-.116-.002-.148c-.036-.501-.465-.9-1.005-.933c-.035-.002-.076-.002-.16-.002Z\"/><path stroke-width=\"1.5\" d=\"M20.965 11c-.078-1.872-.328-3.02-1.137-3.828C18.657 6 16.771 6 13 6h-3C6.229 6 4.343 6 3.172 7.172S2 10.229 2 14s0 5.657 1.172 6.828S6.229 22 10 22h3c3.771 0 5.657 0 6.828-1.172c.809-.808 1.06-1.956 1.137-3.828\"/><path stroke-linecap=\"round\" stroke-width=\"1.5\" d=\"m6 6l3.735-2.477a3.24 3.24 0 0 1 3.53 0L17 6\"/><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M17.991 14h.01\"/></g>", "rocket-linear": "<path fill=\"currentColor\" d=\"m7.58 15.008l.53-.531zm0-5.477L7.05 9zm6.867 6.846l-.53-.531zm-5.494 0l-.53.531zm2.747 1.936v.75zm8.593-7.765l.53.53zM13.427 3.7l.53.532zm-2.571 10.47a.75.75 0 1 0-1.059-1.063zm-5.283-2.64l.53-.53zM9.92 7.422a.75.75 0 0 0 .811-1.261zm-.224-1.036l.406-.63zm-2.57-1.318l.11-.742zm-4.9 2.955l.529.531zm3.113-2.727l.288.693zm-2.476 4.13l-.276.697zm.123.05l.286-.694zm1.627 1.097l.53-.53zm-.095-.093l-.522.538zM2.484 9.276l.277-.697zM12.5 18.5l-.53.53l.036.034zm5.324-5.268a.75.75 0 1 0-1.26.815zm-.224 1.035l-.63.408zm1.323 2.562l.742-.11zm-2.964 4.886l.53.532zm2.735-3.104l.692.288zm-3.945 2.964l.697-.278zm-.474-1.092l.657-.36zm-1.252-1.525l.53-.53l-.018-.018l-.018-.015zm.818.867l.59-.463zm2.034 1.974l-.53-.53zM5.75 11.708l.695.28zm14.014-1.691l-5.847 5.829l1.06 1.062l5.846-5.83zM9.483 15.846l-1.374-1.37L7.05 15.54l1.374 1.37zm-1.374-5.784l5.847-5.83l-1.059-1.062L7.05 9zm9.438-7.312h.569v-1.5h-.57zm3.703 3.123v.567h1.5v-.567zM18.116 2.75c.936 0 1.564.002 2.031.064c.446.06.633.163.755.284l1.059-1.062c-.447-.446-1.003-.626-1.615-.708c-.59-.08-1.336-.078-2.23-.078zm4.634 3.123c0-.892.002-1.636-.078-2.225c-.082-.611-.264-1.166-.711-1.612L20.9 3.098c.122.121.225.307.285.75c.062.466.064 1.09.064 2.025zM8.11 14.477c-.663-.66-1.105-1.104-1.391-1.478c-.273-.356-.331-.56-.331-.73h-1.5c0 .632.265 1.152.64 1.642c.361.472.89.997 1.522 1.628zm.314 2.431c.632.63 1.159 1.158 1.632 1.518c.491.374 1.012.637 1.644.637v-1.5c-.173 0-.378-.059-.736-.33c-.374-.286-.819-.727-1.481-1.387zm12.399-5.83c.799-.795 1.355-1.332 1.648-2.036l-1.385-.575c-.151.364-.437.667-1.322 1.55zm.427-4.638c0 1.249-.013 1.663-.164 2.027l1.385.575c.292-.704.279-1.476.279-2.602zm-7.294-2.207c.885-.883 1.19-1.168 1.555-1.319l-.572-1.386c-.705.291-1.243.846-2.042 1.642zm3.59-2.983c-1.13 0-1.902-.013-2.607.278l.572 1.386c.366-.15.784-.164 2.036-.164zm-8.75 14.973l2.06-2.053l-1.059-1.063l-2.06 2.054zm1.935-10.062l-.629-.405l-.812 1.261l.63.405zm-.629-.405c-.621-.4-1.123-.724-1.554-.956c-.442-.238-.855-.407-1.312-.474L7.017 5.81c.22.032.46.117.819.31c.368.199.814.485 1.454.897zM2.755 8.554a57 57 0 0 1 1.71-1.658a12 12 0 0 1 .73-.623c.223-.172.365-.256.432-.284l-.575-1.386c-.257.107-.527.292-.773.482c-.258.199-.54.442-.826.703c-.572.522-1.2 1.149-1.757 1.704zm4.481-4.228a4.13 4.13 0 0 0-2.184.277l.575 1.386a2.63 2.63 0 0 1 1.39-.18zM2.208 9.973l.379.15l.552-1.394l-.378-.15zm1.875 1.131l.96.958L6.104 11l-.96-.958zm-1.496-.98l.114.045l.571-1.387l-.133-.053zm2.555-.082l-.101-.1l-1.045 1.076l.087.086zm-2.441.127c.482.198.921.487 1.295.85l1.045-1.077a5.6 5.6 0 0 0-1.769-1.16zM1.696 7.492a1.514 1.514 0 0 0 .512 2.481l.553-1.394l-.007-.004l-.003-.008V8.56l.004-.006zm14.869 6.555l.406.627l1.259-.815l-.406-.627zm-1.136 7.137l-.084.084l1.06 1.062l.083-.083zm1.542-6.51c.414.64.7 1.083.9 1.45c.193.358.278.597.31.815l1.484-.22c-.068-.457-.238-.87-.476-1.31c-.233-.43-.558-.93-.959-1.55zm-.483 7.573c.557-.556 1.186-1.183 1.71-1.753c.261-.285.505-.566.705-.823c.19-.245.376-.514.483-.771l-1.384-.578a2.3 2.3 0 0 1-.285.43a12 12 0 0 1-.624.728a57 57 0 0 1-1.664 1.704zm1.693-5.308c.068.456.008.934-.18 1.383l1.385.578a4.1 4.1 0 0 0 .279-2.182zm-4.664 1.456l-.523-.459l-.988 1.128l.522.458zm1.929 2.902c-.215-.539-.344-.866-.514-1.175l-1.315.721c.116.21.208.438.435 1.01zm-2.953-1.807c.436.434.61.609.758.798l1.18-.926c-.217-.277-.467-.525-.879-.935zm2.44.632a5.6 5.6 0 0 0-.502-.76l-1.18.926q.206.262.366.555zM16.662 9a1.196 1.196 0 0 1-1.687 0l-1.059 1.062a2.696 2.696 0 0 0 3.806 0zm-1.687 0a1.18 1.18 0 0 1 0-1.677l-1.059-1.062a2.68 2.68 0 0 0 0 3.8zm0-1.677a1.196 1.196 0 0 1 1.688 0l1.059-1.062a2.696 2.696 0 0 0-3.806 0zm1.688 0a1.18 1.18 0 0 1 0 1.677l1.059 1.062a2.68 2.68 0 0 0 0-3.8zm-1.319 13.945a.1.1 0 0 1 .028-.016l.023-.001l.024.012q.018.015.026.034l-1.394.555c.384.963 1.632 1.196 2.352.478zm-1.428-5.422c-.511.51-.896.893-1.227 1.178c-.331.287-.555.426-.73.491l.518 1.408c.428-.158.814-.436 1.193-.764s.808-.755 1.305-1.25zm-1.957 1.669a.7.7 0 0 1-.26.048v1.5q.404-.001.778-.14zm1.07.455l-.28-.281l-1.062 1.06l.282.281zM7.05 9c-.485.484-.904.901-1.23 1.272c-.324.37-.601.745-.766 1.156l1.391.56c.071-.177.217-.4.503-.727c.285-.325.663-.702 1.161-1.2zm-1.996 2.428a2.2 2.2 0 0 0-.166.841h1.5c0-.09.016-.179.057-.282zm-.011.634l.176.176l1.06-1.06L6.105 11z\"/>", "buildings-2-linear": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path stroke-linecap=\"round\" d=\"M22 22H2\"/><path d=\"M17 22V6c0-1.886 0-2.828-.586-3.414S14.886 2 13 2h-2c-1.886 0-2.828 0-3.414.586S7 4.114 7 6v16m14 0V11.5c0-1.405 0-2.107-.337-2.611a2 2 0 0 0-.552-.552C19.607 8 18.904 8 17.5 8M3 22V11.5c0-1.405 0-2.107.337-2.611a2 2 0 0 1 .552-.552C4.393 8 5.096 8 6.5 8\"/><path stroke-linecap=\"round\" d=\"M12 22v-3M10 5h4m-4 3h4m-4 3h4m-4 3h4\"/></g>", "microphone-3-linear": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M7 8a5 5 0 0 1 10 0v3a5 5 0 0 1-10 0z\"/><path stroke-linecap=\"round\" d=\"M11 8h2m-3 3h4m6-1v1a8 8 0 1 1-16 0v-1m8 9v3\"/></g>", "star-linear": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" d=\"M9.153 5.408C10.42 3.136 11.053 2 12 2s1.58 1.136 2.847 3.408l.328.588c.36.646.54.969.82 1.182s.63.292 1.33.45l.636.144c2.46.557 3.689.835 3.982 1.776c.292.94-.546 1.921-2.223 3.882l-.434.507c-.476.557-.715.836-.822 1.18c-.107.345-.071.717.001 1.46l.066.677c.253 2.617.38 3.925-.386 4.506s-1.918.051-4.22-1.009l-.597-.274c-.654-.302-.981-.452-1.328-.452s-.674.15-1.328.452l-.596.274c-2.303 1.06-3.455 1.59-4.22 1.01c-.767-.582-.64-1.89-.387-4.507l.066-.676c.072-.744.108-1.116 0-1.46c-.106-.345-.345-.624-.821-1.18l-.434-.508c-1.677-1.96-2.515-2.941-2.223-3.882S3.58 8.328 6.04 7.772l.636-.144c.699-.158 1.048-.237 1.329-.45s.46-.536.82-1.182z\"/>", "microphone-linear": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M7 8a5 5 0 0 1 10 0v3a5 5 0 0 1-10 0z\"/><path stroke-linecap=\"round\" d=\"M13 8h4m-4 3h4m3-1v1a8 8 0 1 1-16 0v-1m8 9v3\"/></g>", "chat-round-linear": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" d=\"M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2S2 6.477 2 12c0 1.6.376 3.112 1.043 4.453c.178.356.237.763.134 1.148l-.595 2.226a1.3 1.3 0 0 0 1.591 1.592l2.226-.596a1.63 1.63 0 0 1 1.149.133A9.96 9.96 0 0 0 12 22Z\"/>", "cup-star-linear": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M12 16c-5.76 0-6.78-5.74-6.96-10.294c-.051-1.266-.076-1.9.4-2.485c.475-.586 1.044-.682 2.183-.874A26.4 26.4 0 0 1 12 2c1.784 0 3.253.157 4.377.347c1.139.192 1.708.288 2.184.874s.45 1.219.4 2.485C18.781 10.26 17.761 16 12.001 16Z\"/><path stroke-linecap=\"round\" d=\"M12 16v3\"/><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M15.5 22h-7l.34-1.696a1 1 0 0 1 .98-.804h4.36a1 1 0 0 1 .98.804z\"/><path d=\"m19 5l.949.316c.99.33 1.485.495 1.768.888S22 7.12 22 8.162v.073c0 .86 0 1.291-.207 1.643s-.584.561-1.336.98L17.5 12.5M5 5l-.949.316c-.99.33-1.485.495-1.768.888S2 7.12 2 8.162v.073c0 .86 0 1.291.207 1.643s.584.561 1.336.98L6.5 12.5m4.646-6.477C11.526 5.34 11.716 5 12 5s.474.34.854 1.023l.098.176c.108.194.162.29.246.354c.085.064.19.088.4.135l.19.044c.738.167 1.107.25 1.195.532s-.164.577-.667 1.165l-.13.152c-.143.167-.215.25-.247.354s-.021.215 0 .438l.02.203c.076.785.114 1.178-.115 1.352c-.23.174-.576.015-1.267-.303l-.178-.082c-.197-.09-.295-.135-.399-.135s-.202.045-.399.135l-.178.082c-.691.319-1.037.477-1.267.303s-.191-.567-.115-1.352l.02-.203c.021-.223.032-.334 0-.438s-.104-.187-.247-.354l-.13-.152c-.503-.588-.755-.882-.667-1.165c.088-.282.457-.365 1.195-.532l.19-.044c.21-.047.315-.07.4-.135c.084-.064.138-.16.246-.354z\"/><path stroke-linecap=\"round\" d=\"M18 22H6\"/></g>", "user-check-rounded-linear": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><circle cx=\"12\" cy=\"6\" r=\"4\"/><circle cx=\"17\" cy=\"18\" r=\"4\"/><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"m15.667 18l.833 1l1.833-1.889\"/><path d=\"M14 20.834c-.634.108-1.305.166-2 .166c-3.866 0-7-1.79-7-4s3.134-4 7-4c1.713 0 3.283.352 4.5.936\"/></g>", "download-minimalistic-linear": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\" d=\"M3 15c0 2.828 0 4.243.879 5.121C4.757 21 6.172 21 9 21h6c2.828 0 4.243 0 5.121-.879C21 19.243 21 17.828 21 15M12 3v13m0 0l4-4.375M12 16l-4-4.375\"/>", "arrow-right-up-linear": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\" d=\"M6 18L18 6m0 0H9m9 0v9\"/>", "close-circle-linear": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path stroke-linecap=\"round\" d=\"m14.5 9.5l-5 5m0-5l5 5\"/></g>"};
+const ic = (n, z = 14) => `<svg class="i" viewBox="0 0 24 24" width="${z}" height="${z}" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+const liUser = u => { const m = /linkedin\.com\/(?:in|company)\/([^/?#]+)/i.exec(u || ''); return m ? decodeURIComponent(m[1]) : u; };
+const TYPE_ICON = { investor: 'wallet-money-linear', founder: 'rocket-linear', ecosystem: 'buildings-2-linear', speaker: 'microphone-3-linear' };
+const ROLE_ICON = { keynote: 'star-linear', speaker: 'microphone-linear', moderator: 'chat-round-linear', judge: 'cup-star-linear', attendee: 'user-check-rounded-linear' };
+const S = { all: [], q: '', type: new Set(), role: new Set(), day: new Set(), track: new Set(), trackOpts: [], trackCounts: {}, dd: null, sort: 'next', page: 1, open: null, signedIn: false, dlLeft: 3, runsLeft: 10, after: null };
+const PER = 50;
+const TYPE_LABEL = { investor: 'Investor', founder: 'Founder', ecosystem: 'Corporate and ecosystem', speaker: 'Speaker' };
+const ROLE_LABEL = { keynote: 'Keynote', speaker: 'Speaker', moderator: 'Moderator', judge: 'INBattle judge', attendee: 'Attendee' };
+const DAY_LABEL = { '2026-11-29': 'Nov 29 · Forum', '2026-11-30': 'Nov 30', '2026-12-01': 'Dec 1' };
+const MON = { '11': 'Nov', '12': 'Dec' };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fold = s => String(s || '').toLowerCase().replace(/ı/g, 'i').replace(/ə/g, 'e').normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+function parseCSV(text) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; }
+    else if (c !== '\r') f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  const h = rows.shift();
+  return rows.filter(r => r.length === h.length).map(r => Object.fromEntries(h.map((k, i) => [k, r[i]])));
+}
+function sessions(s) {
+  if (!s) return [];
+  return s.split(' || ').map(p => { const [when, track, title, role] = p.split(' | ').map(x => (x || '').trim()); return { when, track, title, role }; });
+}
+function fmtWhen(w) {
+  const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(w || ''); if (!m) return { d: '', t: '' };
+  return { d: `${MON[m[2]] || m[2]} ${+m[3]}`, t: m[4] };
+}
+const initials = n => n.replace(/^(Dr\.|Prof\.)\s+/i, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+
+function prep(r) {
+  const s = sessions(r.sessions);
+  return { ...r, s, roles: r.inmerge_roles ? r.inmerge_roles.split('|') : [], tracksArr: r.tracks ? r.tracks.split('|') : [], daysArr: r.days ? r.days.split('|') : [],
+    next: s.map(x => x.when).sort()[0] || '9999', hay: fold([r.name, r.role, r.company, r.summary, r.bio, s.map(x => x.title + ' ' + x.track).join(' ')].join(' ')) };
+}
+
+function filtered() {
+  const terms = fold(S.q).split(/\s+/).filter(Boolean);
+  let list = S.all.filter(p =>
+    (!S.type.size || S.type.has(p.type)) &&
+    (!S.role.size || p.roles.some(r => S.role.has(r))) &&
+    (!S.day.size || p.daysArr.some(d => S.day.has(d))) &&
+    (!S.track.size || p.tracksArr.some(t => S.track.has(t))) &&
+    terms.every(t => p.hay.includes(t)));
+  list.sort(S.sort === 'name' ? (a, b) => a.name.localeCompare(b.name) : (a, b) => a.next.localeCompare(b.next) || a.name.localeCompare(b.name));
+  return list;
+}
+
+const CHEV = ic('alt-arrow-down-linear', 12);
+function dd(id, label, set, opts, counts, icon, optIcons) {
+  const el = $(id), open = S.dd === id, sel = opts.filter(([v]) => set.has(v));
+  const text = sel.length === 1 ? sel[0][1] : label;
+  el.innerHTML = `<button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="${open}" data-on="${sel.length > 0}">${ic(icon)}${esc(text)}${sel.length > 1 ? `<span class="n">${sel.length}</span>` : ''}${CHEV}</button>` +
+    (open ? `<div class="dd-menu">${opts.map(([v, l]) => `<label class="dd-opt"><input type="checkbox" data-v="${esc(v)}"${set.has(v) ? ' checked' : ''}>${optIcons ? ic(optIcons[v]) : ''}${esc(l)}<span class="c">${counts[v] || 0}</span></label>`).join('')}</div>` : '');
+  el.onclick = e => e.stopPropagation();
+  el.querySelector('.dd-btn').onclick = () => { S.dd = open ? null : id; render(); };
+  el.querySelectorAll('input').forEach(i => i.onchange = () => { const v = i.dataset.v; i.checked ? set.add(v) : set.delete(v); S.page = 1; S.open = null; render(); el.querySelector(`input[data-v="${CSS.escape(v)}"]`)?.focus(); });
+}
+document.addEventListener('click', () => { if (S.dd) { S.dd = null; render(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.dd) { S.dd = null; render(); } });
+
+const LI = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>';
+
+function render() {
+  const list = filtered();
+  const base = S.all;
+  const cnt = key => base.reduce((m, p) => { (Array.isArray(p[key]) ? p[key] : [p[key]]).forEach(v => m[v] = (m[v] || 0) + 1); return m; }, {});
+  dd('ddType', 'Type', S.type, Object.entries(TYPE_LABEL), cnt('type'), 'users-group-rounded-linear', TYPE_ICON);
+  dd('ddRole', 'Role', S.role, Object.entries(ROLE_LABEL), cnt('roles'), 'user-id-linear', ROLE_ICON);
+  dd('ddDay', 'Day', S.day, Object.entries(DAY_LABEL), cnt('daysArr'), 'calendar-linear');
+  dd('ddTrack', 'Track', S.track, S.trackOpts, S.trackCounts, 'layers-minimalistic-linear');
+
+  const act = [[S.type, TYPE_LABEL], [S.role, ROLE_LABEL], [S.day, DAY_LABEL], [S.track, null]].flatMap(([set, L], g) => [...set].map(v => ({ g, v, l: L ? L[v] : v })));
+  $('activeRow').hidden = !act.length;
+  $('activeRow').innerHTML = act.map(a => `<button type="button" class="afil" data-g="${a.g}" data-v="${esc(a.v)}" aria-label="Remove ${esc(a.l)}">${esc(a.l)}${ic('close-circle-linear', 13)}</button>`).join('') + (act.length ? '<button class="linkbtn" type="button" onclick="clearAll()">Clear all</button>' : '');
+  $('count').innerHTML = `Showing <b>${list.length}</b> of ${base.length}`;
+  document.querySelectorAll('th button').forEach(b => b.dataset.active = b.dataset.sort === S.sort);
+
+  const pages = Math.max(1, Math.ceil(list.length / PER)); S.page = Math.min(S.page, pages);
+  const view = list.slice((S.page - 1) * PER, S.page * PER);
+  $('rows').innerHTML = view.length ? view.map(p => {
+    const w = fmtWhen(p.next === '9999' ? '' : p.next);
+    const roles = p.roles.map(r => `<span class="pill${r === 'keynote' || r === 'judge' ? ' hot' : ''}">${ic(ROLE_ICON[r], 12)}${esc(ROLE_LABEL[r] || r)}</span>`).join('');
+    const tr = p.tracksArr[0] ? esc(p.tracksArr[0]) + (p.tracksArr.length > 1 ? ` <span class="muted">+${p.tracksArr.length - 1}</span>` : '') : '<span class="muted">–</span>';
+    const open = S.open === p.slug;
+    let html = `<tr class="row" id="${esc(p.slug)}" data-slug="${esc(p.slug)}" aria-expanded="${open}" tabindex="0">
+      <td><div class="who"><span class="ini" aria-hidden="true">${esc(initials(p.name))}</span><span class="who-name">${esc(p.name)}</span></div></td>
+      <td class="rc" title="${esc(p.role)}, ${esc(p.company)}">${esc(p.role)} <span class="co">· ${esc(p.company)}</span></td>
+      <td class="c-type"><span class="pill">${ic(TYPE_ICON[p.type], 12)}${esc(TYPE_LABEL[p.type] || p.type)}</span></td>
+      <td class="c-role"><div class="pills">${roles}</div></td>
+      <td class="c-li">${p.linkedin_url ? `<a class="li-user" href="${esc(p.linkedin_url)}" target="_blank" rel="noopener" aria-label="${esc(p.name)} on LinkedIn" onclick="event.stopPropagation()">${LI}${esc(liUser(p.linkedin_url))}${ic('arrow-right-up-linear', 12)}</a>` : '<span class="muted">–</span>'}</td></tr>`;
+    return html;
+  }).join('') : `<tr><td colspan="5" class="empty">No one matches these filters. <button class="linkbtn" type="button" onclick="clearAll()">Clear filters</button></td></tr>`;
+
+  $('pager').innerHTML = pages > 1 ? Array.from({ length: pages }, (_, i) => `<button type="button" data-p="${i + 1}" aria-current="${i + 1 === S.page}">${i + 1}</button>`).join('') : '';
+}
+
+function clearAll() { S.q = ''; $('q').value = ''; S.type.clear(); S.role.clear(); S.day.clear(); S.track.clear(); S.page = 1; render(); }
+
+function renderAuth() {
+  $('authArea').innerHTML = S.signedIn
+    ? `<span class="small">Signed in</span><span class="avatar-me" aria-label="Your profile">AA</span>`
+    : `<button class="btn btn-ghost" type="button" onclick="openSignIn(null)">Sign in</button><button class="btn btn-dark" type="button" data-toast="Opens Create a community">Create a community</button>`;
+  $('bioHint').textContent = S.signedIn ? 'Prefilled from your Luhive profile. Changes are saved there.' : 'Saved to your Luhive profile.';
+}
+
+function modal(html) { $('sheet').innerHTML = `<button class="x" type="button" aria-label="Close" onclick="closeModal()">×</button>` + html; $('modal').hidden = false; const f = $('sheet').querySelector('input,textarea,button:not(.x)'); f && f.focus(); }
+function closeModal() { $('modal').hidden = true; }
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+let tt; function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => el.hidden = true, 3200); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-toast]'); if (b) toast(b.dataset.toast + ' (prototype)'); });
+
+const G = '<svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7Z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8l4-3.1Z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9Z"/></svg>';
+function openSignIn(after, why) {
+  S.after = after;
+  modal(`<h3 id="mTitle">${esc(why || 'Sign in to Luhive')}</h3><p>Free. Your Luhive account works for every guide and event.</p>
+    <button class="btn btn-block google" type="button" onclick="signIn()">${G} Continue with Google</button>
+    <button class="btn btn-block btn-ghost" type="button" onclick="signIn()">Continue with email</button>
+    <span class="small">By continuing you agree to the Terms and Privacy Policy.</span>`);
+}
+function signIn() {
+  S.signedIn = true; closeModal(); renderAuth();
+  setTimeout(syncGo); if (!$('mmBio').value.trim()) $('mmBio').value = 'Founder of Luhive, a platform for communities and event organizers in Baku. We help organizers find and bring back the right people to their events.';
+  toast('Signed in (prototype)'); const a = S.after; S.after = null; a && a();
+}
+
+/* Download */
+$('dl').onclick = () => S.signedIn ? confirmDownload() : openSignIn(confirmDownload, 'Sign in to download');
+function confirmDownload() {
+  const n = filtered().length;
+  if (S.dlLeft <= 0) return modal(`<h3 id="mTitle">Download limit reached</h3><p>You can download 3 times a day. Try again tomorrow.</p>`);
+  modal(`<h3 id="mTitle">Download ${n} people</h3><p>CSV with name, role, company, type, INMerge role, track, sessions, LinkedIn and source. Bios are not included.</p>
+    <p class="small">For personal networking, not bulk messaging.</p>
+    <button class="btn btn-block btn-primary" type="button" onclick="doDownload(${n})">Download CSV</button>
+    <span class="small">${S.dlLeft} of 3 downloads left today.</span>`);
+}
+function doDownload(n) { S.dlLeft--; closeModal(); toast(`Downloaded ${n} rows. Live page saves the file; preview blocks downloads.`); }
+
+
+/* Matchmaker. Prototype: keyword overlap stands in for embeddings + model ranking. */
+const STOP = new Set('a an and the of to in for on at with from by is are we our my i you your who what want looking raising this that it as be or need new'.split(' '));
+const syncGo = () => { $('mmGo').disabled = !$('mmBio').value.trim(); };
+$('mmBio').addEventListener('input', syncGo);
+$('mmSug').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('mmBio').value = b.dataset.t; syncGo(); $('mmBio').focus(); };
+$('mmGo').onclick = () => {
+  const run = () => {
+    const bio = $('mmBio').value.trim(), look = bio, day = '';
+    if (!bio) return toast('Write a line about what you do.');
+    if (S.runsLeft <= 0) return toast("You used today's 10 runs.");
+    S.runsLeft--;
+    const terms = [...new Set(fold(bio + ' ' + look).split(/[^a-z0-9$]+/).filter(t => t.length > 2 && !STOP.has(t)))];
+    const lookTerms = new Set(fold(look).split(/[^a-z0-9$]+/));
+    const scored = S.all.filter(p => !day || p.daysArr.includes(day)).map(p => {
+      let sc = 0, hit = [];
+      terms.forEach(t => { if (p.hay.includes(t)) { sc += lookTerms.has(t) ? 3 : 1; hit.push(t); } });
+      if (/invest|raising|seed|fund/.test(fold(look)) && p.type === 'investor') sc += 4;
+      return { p, sc, hit };
+    }).filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, 10);
+    const el = $('mmResults'); el.hidden = false;
+    el.innerHTML = `<div class="small">Your 10 matches · ${S.runsLeft} runs left today <span class="proto">prototype: keyword match stands in for the AI ranking</span></div>` +
+      (scored.length ? scored.map(({ p, hit }) => {
+        const sent = (p.bio || p.summary).split(/(?<=[.!?])\s+/).find(s => hit.some(h => fold(s).includes(h))) || p.summary;
+        const s0 = p.s[0], f = s0 ? fmtWhen(s0.when) : null;
+        return `<div class="result"><span class="ini">${esc(initials(p.name))}</span><div style="min-width:0">
+          <div class="r-name"><a href="#${esc(p.slug)}" onclick="jump('${esc(p.slug)}');return false">${esc(p.name)}</a></div>
+          <div class="r-meta">${esc(p.role)}, ${esc(p.company)}</div>
+          <div class="r-why">${esc(sent.length > 220 ? sent.slice(0, 217) + '…' : sent)}</div>
+          ${f ? `<div class="r-sess">Speaks ${f.d}, ${f.t} · ${esc(s0.track)}</div>` : ''}</div></div>`;
+      }).join('') + `<div class="match-foot"><button class="btn btn-ghost" type="button" onclick="toast('Saved as your INMerge list (prototype)')">Save as my INMerge list</button></div>`
+      : '<div class="empty">No clear matches. Add more about what you do.</div>');
+    $('mmLimit').textContent = `${S.runsLeft} of 10 runs left today.`; $('bioHint').textContent = 'Saved to your Luhive profile.';
+  };
+  S.signedIn ? run() : openSignIn(run, 'Sign in to get your matches');
+};
+function openPerson(slug) {
+  const p = S.all.find(x => x.slug === slug); if (!p) return;
+  S.open = slug; render();
+  const roles = p.roles.map(r => `<span class="pill${r === 'keynote' || r === 'judge' ? ' hot' : ''}">${ic(ROLE_ICON[r], 12)}${esc(ROLE_LABEL[r] || r)}</span>`).join('');
+  const sess = p.s.length ? p.s.map(x => { const f = fmtWhen(x.when); return `<div class="s-item"><span class="s-when">${f.d}<br>${f.t}</span><div><div class="s-t">${esc(x.title)}</div><div class="s-m">${esc(x.track)} · ${esc(x.role)}</div></div></div>`; }).join('') : '<p class="muted">No session on the agenda. Posted that they attend.</p>';
+  $('side').innerHTML = `<div class="side-top"><button class="x" type="button" aria-label="Close" onclick="closePerson()">${ic('close-circle-linear', 20)}</button></div>
+    <div class="side-body">
+      <div class="side-head"><span class="ini ini-lg" aria-hidden="true">${esc(initials(p.name))}</span>
+        <div style="min-width:0"><h3 id="sName">${esc(p.name)}</h3><div class="muted">${esc(p.role)}, ${esc(p.company)}</div></div></div>
+      <div class="pills"><span class="pill">${ic(TYPE_ICON[p.type], 12)}${esc(TYPE_LABEL[p.type] || p.type)}</span>${roles}</div>
+      ${p.linkedin_url ? `<a class="side-li" href="${esc(p.linkedin_url)}" target="_blank" rel="noopener">${LI}LinkedIn profile</a>` : ''}
+      <div class="side-sec"><h4>About</h4><p class="bio">${esc(p.bio || p.summary)}</p></div>
+      <div class="side-sec"><h4>At INMerge</h4><div class="sess">${sess}</div></div>
+      <a class="side-src" href="${esc(p.source_url)}" target="_blank" rel="noopener">Source: ${esc(p.source_label)}</a>
+    </div>`;
+  $('side').hidden = false; $('sideBg').hidden = false; document.body.style.overflow = 'hidden';
+  $('side').querySelector('.x').focus();
+}
+function closePerson() {
+  const slug = S.open; S.open = null; $('side').hidden = true; $('sideBg').hidden = true; document.body.style.overflow = ''; render();
+  document.getElementById(slug)?.focus();
+}
+$('sideBg').onclick = closePerson;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('side').hidden && $('modal').hidden) closePerson(); }, true);
+function jump(slug) { clearAll(); const i = filtered().findIndex(p => p.slug === slug); S.page = Math.floor(i / PER) + 1; render(); document.getElementById(slug)?.scrollIntoView({ block: 'center' }); openPerson(slug); }
+
+/* Table events */
+$('rows').addEventListener('click', e => { if (e.target.closest('a,button')) return; const tr = e.target.closest('tr.row'); if (!tr) return; openPerson(tr.dataset.slug); });
+$('rows').addEventListener('keydown', e => { const tr = e.target.closest('tr.row'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openPerson(tr.dataset.slug); } });
+$('pager').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.page = +b.dataset.p; S.open = null; render(); document.querySelector('.tbl-wrap').scrollIntoView({ block: 'start' }); };
+document.querySelectorAll('th button').forEach(b => b.onclick = () => { S.sort = b.dataset.sort; render(); });
+let qt; $('q').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { S.q = e.target.value; S.page = 1; S.open = null; render(); }, 120); };
+$('activeRow').onclick = e => { const b = e.target.closest('.afil'); if (!b) return; [S.type, S.role, S.day, S.track][+b.dataset.g].delete(b.dataset.v); S.page = 1; render(); };
+
+renderAuth();
+fetch('people.csv').then(r => r.text()).then(t => {
+  S.all = parseCSV(t).map(prep);
+  const tracks = {}; S.all.forEach(p => p.tracksArr.forEach(x => tracks[x] = (tracks[x] || 0) + 1));
+  S.trackOpts = Object.keys(tracks).sort().map(t => [t, t]); S.trackCounts = tracks;
+  render();
+}).catch(() => { $('rows').innerHTML = '<tr><td colspan="5" class="empty">Could not load the list. Reload the page.</td></tr>'; });
+</script>

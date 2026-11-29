@@ -96,6 +96,11 @@ function FooterFreeToolsColumn() {
             Free ICS File Generator
           </a>
         </li>
+        <li>
+          <Link to="/directory/inmerge-2026" className={footerFounderLinkClassName}>
+            INMerge 2026 directory
+          </Link>
+        </li>
       </ul>
     </div>
   );

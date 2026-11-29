@@ -2,6 +2,7 @@ import { redirect } from "react-router";
 import { publicOrigin } from "~/shared/lib/http/public-origin.server";
 import { createClient } from "~/shared/lib/supabase/server";
 import type { ActionFunctionArgs } from "react-router";
+import { getSafeReturnTo } from "~/modules/auth/server/safe-return-to.server";
 
 export async function action({ request }: ActionFunctionArgs) {
   const { supabase, headers } = createClient(request);
@@ -12,7 +13,10 @@ export async function action({ request }: ActionFunctionArgs) {
   const pendingReturnTo = pendingReturnToMatch
     ? decodeURIComponent(pendingReturnToMatch[1])
     : null;
-  const returnTo = (formData.get("returnTo") as string | null) || pendingReturnTo;
+  // The form value can come from `/login?returnTo=`, so only same-site paths pass.
+  const returnTo = getSafeReturnTo(
+    (formData.get("returnTo") as string | null) || pendingReturnTo,
+  );
 
   if (intent === "oauth") {
     const provider = formData.get("provider") as "google";

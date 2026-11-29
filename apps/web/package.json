@@ -18,7 +18,9 @@
     "prod-team-stats": "bash scripts/team-stats.sh --prod",
     "prod-logs": "tsx scripts/prod-logs.ts",
     "certificates:match": "tsx scripts/certificates-match.ts",
-    "certificates:issue": "tsx scripts/certificates-issue.ts"
+    "certificates:issue": "tsx scripts/certificates-issue.ts",
+    "directory:import": "tsx scripts/directory-import.ts",
+    "directory:embed": "tsx scripts/directory-embed.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -53,6 +55,7 @@
     "@react-email/img": "0.0.11",
     "@react-router/node": "^7.9.2",
     "@react-router/serve": "^7.9.2",
+    "@solar-icons/react": "^2.7.0",
     "@supabase/ssr": "^0.7.0",
     "@supabase/supabase-js": "^2.75.0",
     "@tabler/icons-react": "^3.35.0",

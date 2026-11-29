@@ -10,6 +10,7 @@ import type { HubLoaderData } from "~/modules/hub/model/hub-types";
 import { HubNavigation } from "~/modules/hub/components/hub-navigation";
 import { HubAccountActions } from "~/modules/hub/components/hub-account-actions";
 import { HubFooter } from "~/modules/hub/components/hub-footer";
+import { InmergeDirectoryBanner } from "~/modules/hub/components/inmerge-directory-banner";
 // import { HubBackdrop } from "~/modules/hub/components/hub-backdrop";
 import { HubSectionHeader } from "~/modules/hub/components/hub-section-header";
 import { ExploreCommunitiesSection } from "~/modules/hub/components/explore-communities-section";
@@ -62,20 +63,25 @@ export default function HubPage() {
       <main
         className={`mx-auto flex w-full max-w-[1040px] flex-1 flex-col gap-16 pb-24 pt-6 sm:gap-20 md:pt-10 lg:gap-[104px] lg:pb-32 ${safeAreaGutterClassName}`}
       >
-        <Suspense
-          fallback={
-            <div className={sectionClassName}>
-              <HubSectionHeader id="explore-communities-loading" title="Explore Communities" />
-              <CommunitySectionSkeleton />
-            </div>
-          }
-        >
-          <Await resolve={communities}>
-            {(resolved) => (
-              <ExploreCommunitiesSection communities={resolved} normalizedQuery={normalizedQuery} />
-            )}
-          </Await>
-        </Suspense>
+        {/* The INMerge banner sits tight above the first section, outside the page-level section gap. */}
+        <div className="flex flex-col gap-6 sm:gap-8">
+          <InmergeDirectoryBanner />
+
+          <Suspense
+            fallback={
+              <div className={sectionClassName}>
+                <HubSectionHeader id="explore-communities-loading" title="Explore Communities" />
+                <CommunitySectionSkeleton />
+              </div>
+            }
+          >
+            <Await resolve={communities}>
+              {(resolved) => (
+                <ExploreCommunitiesSection communities={resolved} normalizedQuery={normalizedQuery} />
+              )}
+            </Await>
+          </Suspense>
+        </div>
 
         <Suspense
           fallback={

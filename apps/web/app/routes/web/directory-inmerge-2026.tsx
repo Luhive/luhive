@@ -97,11 +97,19 @@ export default function Inmerge2026DirectoryPage() {
 					</h2>
 					<Accordion type="multiple" className="border-y border-border">
 						{FAQ.map((item) => (
-							<AccordionItem key={item.question} value={item.question}>
+							<AccordionItem
+								key={item.question}
+								value={item.question}
+								className="group"
+							>
 								<AccordionTrigger className="py-3.5 text-[15px] font-semibold hover:no-underline">
 									{item.question}
 								</AccordionTrigger>
-								<AccordionContent className="pb-3.5 text-[15px] leading-[1.6] text-muted-foreground">
+								{/* Kept in the server HTML while closed, so crawlers can read the answers. */}
+								<AccordionContent
+									forceMount
+									className="pb-3.5 text-[15px] leading-[1.6] text-muted-foreground group-data-[state=closed]:hidden"
+								>
 									{item.answer}
 								</AccordionContent>
 							</AccordionItem>

@@ -3,6 +3,7 @@ import { Instagram, Linkedin, Mail } from "lucide-react";
 import { useCalBookingUrl } from "~/shared/hooks/use-cal-booking-url";
 import { Routes } from "~/shared/lib/routing/routes";
 import { safeAreaGutterClassName } from "~/modules/hub/components/hub-grid-layout";
+import { PAGE_PATH as INMERGE_DIRECTORY_PATH } from "~/modules/directory/model/inmerge-2026-content";
 import luhiveMark from "~/assets/images/hub/luhive-mark.svg";
 
 const SOCIAL_LINKS = [
@@ -48,6 +49,9 @@ export function HubFooter({
           </a>
           <Link to={`${Routes.landing}#pricing`} className={linkClassName}>
             Pricing
+          </Link>
+          <Link to={INMERGE_DIRECTORY_PATH} className={linkClassName}>
+            INMerge 2026 directory
           </Link>
           <a href="#" className={linkClassName}>
             Help

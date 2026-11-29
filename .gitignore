@@ -26,3 +26,6 @@ package-lock.json
 dist/
 # Generated from wrangler.jsonc by `pnpm cf-typegen`, which `typecheck` runs first
 worker-configuration.d.ts
+
+# Directory people lists are loaded into the database, never committed (docs/inmerge-2026-directory.md).
+apps/web/app/modules/directory/data/

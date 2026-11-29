@@ -1194,3 +1194,21 @@ select:-webkit-autofill:active {
     animation: expand-editor-overlay-out 120ms ease;
   }
 }
+
+/* Directory matchmaker heading (docs/inmerge-2026-directory.md): the underline
+   under "should" draws left to right once on load. */
+.directory-underline {
+  background: linear-gradient(var(--primary), var(--primary)) no-repeat 0 100% / 100% 3px;
+  padding-bottom: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .directory-underline {
+    animation: directory-underline 900ms var(--ease-out-strong) 300ms both;
+  }
+}
+
+@keyframes directory-underline {
+  from { background-size: 0% 3px; }
+  to { background-size: 100% 3px; }
+}

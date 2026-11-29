@@ -20,6 +20,9 @@ export { links } from "~/modules/hub/model/hub-meta";
 
 const layoutWidthClassName = "container px-5";
 const hubWidthClassName = `max-w-[1040px] ${safeAreaGutterClassName}`;
+// Directory pages: 1080px of content plus a 16px gutter each side (docs/inmerge-2026-directory.md).
+const directoryWidthClassName =
+	"max-w-[1112px] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]";
 
 export async function loader({ context }: Route.LoaderArgs) {
 	const { supabase, findAuthUser } = context.get(requestSupabaseContext);
@@ -75,7 +78,12 @@ export default function TopNavigationLayout() {
 	);
 	const isCertificate = location.pathname.startsWith(Routes.certificate(""));
 	const usesHubWidth = location.pathname === Routes.profile || isCertificate;
-	const pageWidthClassName = usesHubWidth ? hubWidthClassName : layoutWidthClassName;
+	const isDirectory = location.pathname.startsWith("/directory/");
+	const pageWidthClassName = isDirectory
+		? directoryWidthClassName
+		: usesHubWidth
+			? hubWidthClassName
+			: layoutWidthClassName;
 
 	if (location.pathname === Routes.hubLegacy) {
 		return (

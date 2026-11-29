@@ -26,7 +26,10 @@ export default function LoginPage() {
   const isSubmittingOAuth = isSubmitting && submittingIntent === "oauth";
 
   const [showPassword, setShowPassword] = useState(false);
-  const [returnTo, setReturnTo] = useState("");
+  // `/login?returnTo=/path` wins over the path a sign-in button stored earlier.
+  const returnToParam = searchParams.get("returnTo") || "";
+  const [storedReturnTo, setStoredReturnTo] = useState("");
+  const returnTo = returnToParam || storedReturnTo;
 
   useEffect(() => {
     if (actionData && "error" in actionData && actionData.error) {
@@ -44,8 +47,7 @@ export default function LoginPage() {
   }, [searchParams]);
 
   useEffect(() => {
-    const storedReturnTo = window.localStorage.getItem("post_login_return_to") || "";
-    setReturnTo(storedReturnTo);
+    setStoredReturnTo(window.localStorage.getItem("post_login_return_to") || "");
   }, []);
 
   return (
@@ -162,7 +164,14 @@ export default function LoginPage() {
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
           No account?{" "}
-          <Link to="/signup" className="underline">
+          <Link
+            to={
+              returnToParam
+                ? `/signup?returnTo=${encodeURIComponent(returnToParam)}`
+                : "/signup"
+            }
+            className="underline"
+          >
             Sign up
           </Link>
         </p>

@@ -36,7 +36,7 @@ export async function generateSupabaseTypes(
       "--project-id",
       projectId,
       "--schema",
-      "public",
+      "public,directory",
     ],
     { maxBuffer: 32 * 1024 * 1024, env: process.env },
   );

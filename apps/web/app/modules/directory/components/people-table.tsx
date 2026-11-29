@@ -228,7 +228,7 @@ function PersonRow({
 						href={person.linkedinUrl}
 						target="_blank"
 						rel="noopener noreferrer"
-						aria-label={`${person.name} on LinkedIn`}
+						aria-label={`${linkedinUsername(person.linkedinUrl)}, ${person.name} on LinkedIn`}
 						className="inline-flex max-w-full items-center gap-1 rounded-sm text-[12.5px] text-muted-foreground outline-none hover:text-foreground hover:underline hover:underline-offset-2 focus-visible:ring-[3px] focus-visible:ring-ring/50"
 					>
 						<LinkedinMark />

@@ -102,7 +102,7 @@ export function PersonSheet({
 								href={shown.linkedinUrl}
 								target="_blank"
 								rel="noopener noreferrer"
-								aria-label={`${shown.name} on LinkedIn`}
+								aria-label={`${linkedinUsername(shown.linkedinUrl)}, ${shown.name} on LinkedIn`}
 								className="inline-flex w-fit max-w-full items-center gap-1.5 rounded-sm text-[13px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
 							>
 								<LinkedinMark size={14} />

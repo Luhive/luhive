@@ -31,7 +31,7 @@ function Pill({
 			variant="outline"
 			className={cn(
 				"gap-1 rounded-full px-1.5 py-0 text-[11.5px] leading-[18px] font-medium",
-				hot ? "border-primary text-primary" : "border-border text-foreground",
+				hot ? "border-primary bg-primary/10 text-foreground" : "border-border text-foreground",
 			)}
 		>
 			{Icon ? (

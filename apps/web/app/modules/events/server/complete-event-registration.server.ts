@@ -124,9 +124,10 @@ function closedRegistrationMessage(event: Event, registrationCount: number) {
     return "This event is not open for registration.";
   }
 
-  const registrationDeadline = event.registration_deadline
-    ? new Date(event.registration_deadline)
-    : new Date(event.start_time);
+  // No explicit deadline: registration stays open until the event ends
+  const registrationDeadline = new Date(
+    event.registration_deadline ?? event.end_time ?? event.start_time,
+  );
 
   if (Date.now() >= registrationDeadline.getTime()) {
     return "Registration for this event has closed.";

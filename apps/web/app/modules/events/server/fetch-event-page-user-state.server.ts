@@ -12,6 +12,7 @@ type CanRegisterEvent = {
 	status: string;
 	registration_deadline: string | null;
 	start_time: string;
+	end_time: string | null;
 	capacity: number | null;
 };
 
@@ -23,10 +24,10 @@ export function computeCanRegister(
 	if (isUserRegistered) return false;
 
 	const now = new Date();
-	const eventStartTime = new Date(event.start_time);
-	const registrationDeadline = event.registration_deadline
-		? new Date(event.registration_deadline)
-		: eventStartTime;
+	// No explicit deadline: registration stays open until the event ends
+	const registrationDeadline = new Date(
+		event.registration_deadline ?? event.end_time ?? event.start_time,
+	);
 
 	return (
 		event.status === "published" &&
@@ -53,7 +54,7 @@ export async function fetchEventPageUserState(
 		supabase
 			.from("events")
 			.select(
-				"status, registration_deadline, start_time, capacity, registration_type, price_minor",
+				"status, registration_deadline, start_time, end_time, capacity, registration_type, price_minor",
 			)
 			.eq("id", eventId)
 			.single(),

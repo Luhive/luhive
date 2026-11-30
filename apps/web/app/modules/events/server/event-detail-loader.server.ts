@@ -216,9 +216,10 @@ export async function loader({
 
   const now = new Date();
   const eventStartTime = new Date(event.start_time);
-  const registrationDeadline = event.registration_deadline
-    ? new Date(event.registration_deadline)
-    : eventStartTime;
+  // No explicit deadline: registration stays open until the event ends
+  const registrationDeadline = new Date(
+    event.registration_deadline ?? event.end_time ?? event.start_time,
+  );
 
   const canRegister =
     event.status === "published" &&
@@ -302,11 +303,11 @@ export async function loader({
       : "External Form";
 
   const tz = event.timezone ?? "UTC";
-  const registrationDeadlineFormatted = (
-    event.registration_deadline
-      ? dayjs(event.registration_deadline).tz(tz)
-      : dayjs(event.start_time).tz(tz)
-  ).format("h:mm A z");
+  const registrationDeadlineFormatted = dayjs(
+    event.registration_deadline ?? event.end_time ?? event.start_time,
+  )
+    .tz(tz)
+    .format("h:mm A z");
 
   let hostingCommunities: Array<{
     id: string;

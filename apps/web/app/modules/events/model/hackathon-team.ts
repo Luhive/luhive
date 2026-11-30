@@ -159,10 +159,10 @@ function finishedAt(event: HackathonEventWindow): number {
 }
 
 function registrationClosesAt(event: HackathonEventWindow): number {
-  const deadline = event.registrationDeadline
-    ? new Date(event.registrationDeadline)
-    : new Date(event.startTime);
-  return deadline.getTime();
+  // No explicit deadline: registration stays open until the event ends
+  return new Date(
+    event.registrationDeadline ?? event.endTime ?? event.startTime,
+  ).getTime();
 }
 
 function isPublishedHackathon(event: HackathonEventWindow): boolean {

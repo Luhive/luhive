@@ -272,7 +272,9 @@ export async function loader({
   });
 
   const regCountNum = regCount || 0;
-  const isPastEvent = eventStartTime < now;
+  // An event is "past" only once it has ended (fall back to start if no end time)
+  const eventEndTime = event.end_time ? new Date(event.end_time) : eventStartTime;
+  const isPastEvent = eventEndTime < now;
   const capacityPercentage = event.capacity
     ? Math.round((regCountNum / event.capacity) * 100)
     : 0;

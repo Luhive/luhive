@@ -27,7 +27,8 @@ export function EventPageSkeleton({ event, community }: EventPageSkeletonProps) 
 	const eventEndDate = event.end_time
 		? dayjs(event.end_time).tz(event.timezone)
 		: null;
-	const isPastEvent = eventDate.isBefore(dayjs());
+	// Past only once the event has ended (fall back to start if no end time)
+	const isPastEvent = (eventEndDate ?? eventDate).isBefore(dayjs());
 
 	return (
     <main className="py-6 md:py-10">

@@ -36,7 +36,8 @@ const typeIcons: Record<EventType, React.ReactNode> = {
 
 export function EventCard({ event, communitySlug, onDelete }: EventCardProps) {
   const eventDate = dayjs(event.start_time);
-  const isPastEvent = eventDate.isBefore(dayjs());
+  // Past only once the event has ended (fall back to start if no end time)
+  const isPastEvent = dayjs(event.end_time ?? event.start_time).isBefore(dayjs());
 
   // Check if this is an external event
   const isExternalEvent = event.registration_type === 'external';

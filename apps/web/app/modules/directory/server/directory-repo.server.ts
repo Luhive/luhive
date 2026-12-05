@@ -47,17 +47,50 @@ export async function recordIntent(input: {
 	if (error) throw new Error(`directory.intents insert failed: ${error.message}`);
 }
 
-/** Slugs of the entries closest to a prompt embedding, best first. */
+/** PostgREST's code for "no function with these argument names". */
+const FUNCTION_NOT_FOUND = "PGRST202";
+/** The most rows `directory.match_entries` returns, whatever limit is asked for. */
+const MATCH_ENTRIES_MAX = 100;
+let warnedNoTypeFilter = false;
+
+/**
+ * Slugs of the entries closest to a prompt embedding, best first. With `types`,
+ * only entries of those types are searched (migration 0022).
+ *
+ * A database that does not have 0022 yet has no `p_types` argument. The search
+ * then runs unfiltered at the function's maximum, and the caller, which always
+ * checks the type itself, keeps what qualifies.
+ */
 export async function matchEntries(input: {
 	listing: string;
 	embedding: number[];
 	limit: number;
+	types?: string[];
 }): Promise<string[]> {
-	const { data, error } = await directory().rpc("match_entries", {
+	const base = {
 		p_listing: input.listing,
 		p_query: JSON.stringify(input.embedding),
-		p_limit: input.limit,
-	});
+	};
+	const filtered = input.types !== undefined && input.types.length > 0;
+
+	let { data, error } = await directory().rpc(
+		"match_entries",
+		filtered
+			? { ...base, p_limit: input.limit, p_types: input.types }
+			: { ...base, p_limit: input.limit },
+	);
+	if (error && filtered && error.code === FUNCTION_NOT_FOUND) {
+		if (!warnedNoTypeFilter) {
+			warnedNoTypeFilter = true;
+			console.warn(
+				"directory.match_entries has no p_types argument (migration 0022 not applied); filtering by type in the app.",
+			);
+		}
+		({ data, error } = await directory().rpc("match_entries", {
+			...base,
+			p_limit: MATCH_ENTRIES_MAX,
+		}));
+	}
 	if (error) throw new Error(`directory.match_entries failed: ${error.message}`);
 	return ((data ?? []) as { entry_slug: string }[]).map((row) => row.entry_slug);
 }

@@ -1,5 +1,8 @@
 import { candidateText } from "~/modules/directory/model/directory-embedding-text";
-import type { DirectoryPerson } from "~/modules/directory/model/directory.types";
+import type {
+	DirectoryPerson,
+	PersonType,
+} from "~/modules/directory/model/directory.types";
 import type { DirectoryMatch } from "~/modules/directory/model/matchmaker.types";
 import {
 	completeJson,
@@ -24,6 +27,14 @@ const MIN_MATCHES = 20;
 const MAX_MATCHES = 30;
 /** Below this the model is saying "not a fit"; such people go only if 20 would not remain. */
 const IRRELEVANT_BELOW = 25;
+/**
+ * When the visitor ruled some kinds of people out, the model scores those
+ * below this, and nobody below it is returned: a short list is better than
+ * one padded with the people they asked not to see.
+ */
+const AVOIDED_BELOW = 30;
+/** What the model is told to give them at most: clear of the line above, so a near miss still drops. */
+const AVOIDED_SCORE = 20;
 /** Top-up rows never score above this, so they read as weaker than the model's picks. */
 const TOP_UP_CEILING = 40;
 const REASON_MAX_LENGTH = 380;
@@ -32,6 +43,9 @@ const PLACEHOLDER = /^(none|not stated|n\/a|unknown|-)$/i;
 
 /** Searches run per run: each is one description of a kind of person worth meeting. */
 const SEARCHES = 4;
+
+/** The directory's Type column, as the intent step is told about it. */
+const PERSON_TYPES: readonly PersonType[] = ["investor", "founder", "ecosystem", "speaker"];
 
 /**
  * Step one: work out who the visitor actually wants to meet. Embedding the raw
@@ -48,20 +62,34 @@ Rules:
 - "about": one or two sentences on who the visitor is and what they offer, using the page text when it says more than the visitor did. State only what the text supports.
 - "looking_for": one or two sentences on the kinds of people who would be useful to them here, given what they asked for. If they ask for customers, describe who buys or uses what they offer, not people like themselves. If they ask for investors, describe investors who fund that stage and sector. If they did not say, infer the most useful mix from what they do.
 - "searches": exactly ${SEARCHES} short profile descriptions (10 to 25 words each) of different kinds of people to look for, each written the way such a person's own conference bio would read (role, kind of organisation, what they work on). Make them distinct from one another, and concrete to this visitor's sector.
+- "avoid": the kinds of people the visitor said they do not want to be shown ("no investors", "not big corporates", "exclude banks"), as one short plain sentence. Empty string when they ruled nobody out. Only what the visitor themselves excluded; never add your own.
+- "looking_for" and "searches" describe only people the visitor wants. They never name, describe or allude to a kind of person listed in "avoid", not even to say it is unwanted: these texts are used for a similarity search, and a search for "not banks" finds banks.
+- "types": which of the directory's types of people to keep. The types are: "investor" (investors, VCs, angels, fund partners), "founder" (founders and co-founders of startups), "ecosystem" (everyone else who works or studies somewhere: corporates, banks, holdings, government agencies, universities, hubs, students, employees), "speaker" (other speakers and independent experts). Empty list means keep all, and is the answer whenever "avoid" is empty. Otherwise list every type that is not ruled out as a whole: for "no investors" the answer is the other three. When "avoid" rules out only part of a type (big corporates are part of "ecosystem"), keep the type.
 - No names of real people, no contact details, no links.`;
 
 const INTENT_SCHEMA = {
 	type: "object",
 	additionalProperties: false,
-	required: ["about", "looking_for", "searches"],
+	required: ["about", "looking_for", "searches", "avoid", "types"],
 	properties: {
 		about: { type: "string" },
 		looking_for: { type: "string" },
 		searches: { type: "array", items: { type: "string" } },
+		avoid: { type: "string" },
+		types: { type: "array", items: { type: "string", enum: PERSON_TYPES } },
 	},
 };
 
-type VisitorIntent = { said: string; about: string; lookingFor: string; searches: string[] };
+type VisitorIntent = {
+	said: string;
+	about: string;
+	lookingFor: string;
+	searches: string[];
+	/** Kinds of people the visitor ruled out. Empty when they ruled nobody out. */
+	avoid: string;
+	/** The directory types to search. Empty means all of them. */
+	types: PersonType[];
+};
 
 function shortText(value: unknown, max: number): string {
 	return typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, max) : "";
@@ -79,35 +107,65 @@ async function understandVisitor(
 		}),
 		schemaName: "visitor_intent",
 		schema: INTENT_SCHEMA,
-	})) as { about?: unknown; looking_for?: unknown; searches?: unknown };
+	})) as {
+		about?: unknown;
+		looking_for?: unknown;
+		searches?: unknown;
+		avoid?: unknown;
+		types?: unknown;
+	};
 
 	const searches = (Array.isArray(answer.searches) ? answer.searches : [])
 		.map((item) => shortText(item, 300))
 		.filter(Boolean)
 		.slice(0, SEARCHES);
+	const lookingFor = shortText(answer.looking_for, 500);
+	const avoid = shortText(answer.avoid, 300);
+	const kept = PERSON_TYPES.filter(
+		(type) => Array.isArray(answer.types) && answer.types.includes(type),
+	);
 	return {
 		said: prompt,
 		about: shortText(answer.about, 500),
-		lookingFor: shortText(answer.looking_for, 500),
-		// The visitor's own words stay in the search, so a plain prompt still works.
-		searches: [prompt, ...searches],
+		lookingFor,
+		// The visitor's own words stay in the search, so a plain prompt still
+		// works. Not when they ruled people out: "no banks" embeds close to banks,
+		// so the search then runs on the restatement of who they do want.
+		searches: [avoid ? lookingFor || prompt : prompt, ...searches],
+		avoid,
+		// Types narrow the search only for a stated exclusion, and never to nothing.
+		types: avoid && kept.length < PERSON_TYPES.length ? kept : [],
 	};
 }
 
 /**
  * The closest people across all searches, taken round-robin so every search
- * contributes its best before any contributes its tenth.
+ * contributes its best before any contributes its tenth. `types` narrows the
+ * search itself; `keep` drops anyone who still should not be a candidate.
  */
-async function gatherCandidates(listing: string, searches: string[]): Promise<string[]> {
-	const vectors = await embed(searches);
-	const lists = await Promise.all(
-		vectors.map((embedding) =>
-			matchEntries({ listing, embedding, limit: CANDIDATES }),
-		),
-	);
+async function gatherCandidates(input: {
+	listing: string;
+	searches: string[];
+	types: PersonType[];
+	keep: (slug: string) => boolean;
+}): Promise<string[]> {
+	const vectors = await embed(input.searches);
+	const lists = (
+		await Promise.all(
+			vectors.map((embedding) =>
+				matchEntries({
+					listing: input.listing,
+					embedding,
+					limit: CANDIDATES,
+					types: input.types,
+				}),
+			),
+		)
+	).map((list) => list.filter(input.keep));
+	const longest = Math.max(0, ...lists.map((list) => list.length));
 	const slugs: string[] = [];
 	const seen = new Set<string>();
-	for (let rank = 0; rank < CANDIDATES && slugs.length < CANDIDATES; rank++) {
+	for (let rank = 0; rank < longest && slugs.length < CANDIDATES; rank++) {
 		for (const list of lists) {
 			const slug = list[rank];
 			if (!slug || seen.has(slug)) continue;
@@ -121,7 +179,7 @@ async function gatherCandidates(listing: string, searches: string[]): Promise<st
 
 const SYSTEM = `You match a visitor of a conference with the people there who are most worth meeting.
 
-You get JSON with the visitor ("said" is what they typed, "about" is who they are, "looking_for" is who they want to meet) and a list of candidates.
+You get JSON with the visitor ("said" is what they typed, "about" is who they are, "looking_for" is who they want to meet, "avoid" is who they asked not to be shown, empty if nobody) and a list of candidates.
 Judge every candidate against "looking_for": someone asking for customers needs likely buyers or users of what they offer, not people who do the same thing they do.
 Return exactly ${PICKS_PER_BATCH} candidates (all of them if there are fewer; count them): the ones most useful for this visitor to meet, best first. For each give a closeness score and a reason.
 
@@ -135,6 +193,7 @@ Rules:
   30-49 a loose connection;
   below 30 not relevant.
   Use the whole range. Do not give everyone a similar score.
+- When "avoid" is not empty, a candidate who is one of the kinds of people it describes, or who works at one of the kinds of organisation it describes whatever their own role there, scores ${AVOIDED_SCORE} or lower, however well they fit otherwise (the right sector does not rescue them), and comes after everyone who is not. Judge it from the candidate's own role and organisation. "avoid" only ever lowers scores; it changes nothing else in these rules.
 - Each reason is one or two short plain sentences, at most 35 words. First the concrete thing this person does or runs, then why exactly that makes them someone the visitor is looking for.
 - Describe the person in the third person. "you" always means the visitor; never call the visitor "the startup" or "the investor".
 - No filler. Never write "valuable", "insight(s)", "perspectives", "crucial", "vital", "broaden your network", "could be beneficial", "networking opportunities", "great opportunity" or similar. If the only link is vague, say plainly what overlaps and score it low.
@@ -189,13 +248,15 @@ function clampCloseness(value: number): number {
 
 /**
  * Matchmaker logic (docs/inmerge-2026-directory.md): read any site the visitor
- * mentions, work out who they want to meet, search for those kinds of people,
- * take the 40 closest, have the model score and explain the best ~30, and drop
- * anything that is not one of those 40. `people` must hold visible rows only,
- * so a hidden row can never come back even if it were embedded.
+ * mentions, work out who they want to meet and who they ruled out, search for
+ * the kinds of people they want, take the 40 closest, have the model score and
+ * explain the best ~30, and drop anything that is not one of those 40. `people`
+ * must hold visible rows only, so a hidden row can never come back even if it
+ * were embedded.
  *
  * Returns 20 to 30 people, best first, closeness never increasing down the
- * list (fewer only when the listing has fewer candidates).
+ * list. Fewer when the listing has fewer candidates, or when the visitor ruled
+ * people out and fewer than twenty of the rest fit.
  */
 export async function findMatches(input: {
 	listing: string;
@@ -204,9 +265,22 @@ export async function findMatches(input: {
 }): Promise<DirectoryMatch[]> {
 	const sites = await readMentionedSites(input.prompt);
 	const visitor = await understandVisitor(input.prompt, sites);
-	const slugs = await gatherCandidates(input.listing, visitor.searches);
 
 	const bySlug = new Map(input.people.map((person) => [person.slug, person]));
+	const slugs = await gatherCandidates({
+		listing: input.listing,
+		searches: visitor.searches,
+		types: visitor.types,
+		// Checked here as well as in the search, so an excluded type cannot
+		// come back whichever database function answered.
+		keep: (slug) => {
+			const person = bySlug.get(slug);
+			return (
+				person !== undefined &&
+				(visitor.types.length === 0 || visitor.types.includes(person.type))
+			);
+		},
+	});
 	const candidates = slugs
 		.map((slug) => bySlug.get(slug))
 		.filter((person): person is DirectoryPerson => person !== undefined);
@@ -225,6 +299,7 @@ export async function findMatches(input: {
 							said: visitor.said,
 							about: visitor.about,
 							looking_for: visitor.lookingFor,
+							avoid: visitor.avoid,
 						},
 						candidates: batch.map((person) => ({
 							slug: person.slug,
@@ -258,6 +333,14 @@ export async function findMatches(input: {
 
 	// Stable sort: ties keep the model's order (the first batch holds the closest by similarity).
 	scored.sort((a, b) => b.closeness - a.closeness);
+	// With exclusions, the list is not padded: neither with people scored as
+	// excluded or irrelevant, nor with people the model left unscored.
+	if (visitor.avoid) {
+		return scored
+			.filter((match) => match.closeness >= AVOIDED_BELOW)
+			.slice(0, MAX_MATCHES);
+	}
+
 	const matches = scored
 		.filter((match, index) => index < MIN_MATCHES || match.closeness >= IRRELEVANT_BELOW)
 		.slice(0, MAX_MATCHES);

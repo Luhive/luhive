@@ -18,8 +18,9 @@ export type MatchActionData =
 			runsLeft: number;
 			/**
 			 * Best first (closeness never increases down the list), 20 to 30 people
-			 * when the listing has that many good candidates. Null when ranking is
-			 * not set up: the prompt was stored and nothing more.
+			 * when the listing has that many good candidates. Fewer, possibly none,
+			 * when the visitor ruled kinds of people out and few of the rest fit.
+			 * Null when ranking is not set up: the prompt was stored and nothing more.
 			 */
 			matches: DirectoryMatch[] | null;
 	  }

@@ -8,6 +8,7 @@ Owner: Ali.
 > - **The list grew to 1,742 people.** Speakers and people who posted that they attend are public; everyone else shows only after sign-in, behind a blurred paywall.
 > - **No CSV download.** `directory.downloads` exists but is unused.
 > - **Matchmaker:** OpenAI (`OPENAI_API_KEY`, `OPENAI_CHAT_MODEL`), 20 to 30 people with a closeness score and a reason, shown in the table as a filter. It reads links in the prompt. Sign-in happens in an overlay, not on `/login`.
+> - **Exclusions (5 December 2026):** a prompt can rule people out ("no investors", "not big corporates"). The intent step extracts them as `avoid` and as the directory types to keep; the search runs on a positive-only restatement and filters by type in `directory.match_entries` (migration 0022, `p_types`); the scoring step puts anyone who fits `avoid` below 30, and such a run returns only people at 30 or above, so it can return fewer than 20.
 > - **Page changes:** intro moved into the FAQ, "not affiliated" and removal lines added, illustrated closing panel.
 UI prototype: https://claude.ai/artifact/HERzedNmwDuTLkFhEVMgNa (version 27), copy in `docs/prototypes/inmerge-2026-directory.html`. The prototype sets the layout and behavior. The build uses the app's own components and tokens 1:1, not the prototype's CSS.
 

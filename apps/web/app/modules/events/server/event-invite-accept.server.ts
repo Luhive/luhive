@@ -296,26 +296,10 @@ async function sendInviteRegistrationEmails({
   }
 
   try {
-    const { data: collaborations } = await serviceClient
-      .from("event_collaborations")
-      .select("community_id, community:communities(name)")
-      .eq("event_id", event.id)
-      .eq("status", "accepted")
-      .neq("role", "host");
-
-    const coHostCommunityNames =
-      collaborations
-        ?.map((c: { community?: { name?: string } | { name?: string }[] }) =>
-          Array.isArray((c as { community?: { name?: string }[] }).community)
-            ? (c as { community?: { name?: string }[] }).community?.[0]?.name
-            : (c as { community?: { name?: string } }).community?.name,
-        )
-        .filter(Boolean) as string[] ?? [];
-
     await sendRegistrationOrganizerNotifications({
+      eventId: event.id,
       hostCommunityId: event.community_id,
       hostCommunityName: hostCommunity?.name ?? "Community",
-      coHostCommunityNames,
       eventTitle: event.title,
       registrantName: inviteName,
       registrantEmail: userEmail,

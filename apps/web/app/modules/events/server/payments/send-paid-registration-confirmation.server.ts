@@ -68,25 +68,18 @@ export async function sendPaidRegistrationConfirmation(
     return { sent: false, reason: "no_email" };
   }
 
-  const [{ data: community }, { data: profile }, { data: collaborations }] =
-    await Promise.all([
-      db
-        .from("communities")
-        .select("id, name, slug")
-        .eq("id", event.community_id)
-        .maybeSingle(),
-      db
-        .from("profiles")
-        .select("full_name")
-        .eq("id", registration.user_id)
-        .maybeSingle(),
-      db
-        .from("event_collaborations")
-        .select("community:communities(name)")
-        .eq("event_id", event.id)
-        .eq("status", "accepted")
-        .neq("role", "host"),
-    ]);
+  const [{ data: community }, { data: profile }] = await Promise.all([
+    db
+      .from("communities")
+      .select("id, name, slug")
+      .eq("id", event.community_id)
+      .maybeSingle(),
+    db
+      .from("profiles")
+      .select("full_name")
+      .eq("id", registration.user_id)
+      .maybeSingle(),
+  ]);
 
   const communityName = community?.name ?? "Community";
   const recipientName =
@@ -141,20 +134,11 @@ export async function sendPaidRegistrationConfirmation(
     paidOrders?.reduce((sum, paidOrder) => sum + paidOrder.amount_minor, 0) ?? 0;
   const totalGain = formatMoney(totalGainMinor, order.currency);
 
-  const coHostCommunityNames =
-    collaborations
-      ?.map((collaboration) => {
-        const host = collaboration.community;
-        if (Array.isArray(host)) return host[0]?.name;
-        return host?.name;
-      })
-      .filter((name): name is string => Boolean(name)) ?? [];
-
   try {
     await sendRegistrationOrganizerNotifications({
+      eventId: event.id,
       hostCommunityId: event.community_id,
       hostCommunityName: communityName,
-      coHostCommunityNames,
       eventTitle: event.title,
       registrantName: recipientName,
       registrantEmail: recipientEmail,

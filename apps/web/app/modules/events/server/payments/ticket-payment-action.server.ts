@@ -129,25 +129,11 @@ async function notifyReceiptSent(order: TicketOrder, origin: string) {
     const recipientEmail = authUser.user?.email;
     if (!event || !recipientEmail) return;
 
-    const { data: collaborations } = await db
-      .from("event_collaborations")
-      .select("community:communities(name)")
-      .eq("event_id", order.event_id)
-      .eq("status", "accepted")
-      .neq("role", "host");
-
     const eventStart = dayjs(event.start_time).tz(event.timezone);
     await sendRegistrationOrganizerNotifications({
+      eventId: order.event_id,
       hostCommunityId: event.community_id,
       hostCommunityName: community?.name ?? "Community",
-      coHostCommunityNames:
-        collaborations
-          ?.map((collaboration) => {
-            const host = collaboration.community;
-            if (Array.isArray(host)) return host[0]?.name;
-            return host?.name;
-          })
-          .filter((name): name is string => Boolean(name)) ?? [],
       eventTitle: event.title,
       registrantName: profile?.full_name || recipientEmail.split("@")[0] || "there",
       registrantEmail: recipientEmail,

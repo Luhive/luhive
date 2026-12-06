@@ -166,10 +166,6 @@ export default [
     "routes/api/events/new-event-notification.tsx",
   ),
   route(
-    "api/events/registration-confirmation",
-    "routes/api/events/registration-confirmation.tsx",
-  ),
-  route(
     "api/internal/paid-registration-email",
     "routes/api/internal/paid-registration-email.tsx",
   ),

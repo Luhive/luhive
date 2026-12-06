@@ -72,15 +72,11 @@ export async function choosePayAtDoor(
     return { ok: true };
   }
 
-  const [{ data: community }, { data: collaborations }] = await Promise.all([
-    db.from("communities").select("name, slug").eq("id", event.community_id).maybeSingle(),
-    db
-      .from("event_collaborations")
-      .select("community:communities(name)")
-      .eq("event_id", event.id)
-      .eq("status", "accepted")
-      .neq("role", "host"),
-  ]);
+  const { data: community } = await db
+    .from("communities")
+    .select("name, slug")
+    .eq("id", event.community_id)
+    .maybeSingle();
 
   const communityName = community?.name ?? "Community";
   const recipientName = profile?.full_name || recipientEmail.split("@")[0] || "there";
@@ -125,20 +121,11 @@ export async function choosePayAtDoor(
     console.error("Failed to send the pay-at-the-door confirmation:", error);
   }
 
-  const coHostCommunityNames =
-    collaborations
-      ?.map((collaboration) => {
-        const host = collaboration.community;
-        if (Array.isArray(host)) return host[0]?.name;
-        return host?.name;
-      })
-      .filter((name): name is string => Boolean(name)) ?? [];
-
   try {
     await sendRegistrationOrganizerNotifications({
+      eventId: event.id,
       hostCommunityId: event.community_id,
       hostCommunityName: communityName,
-      coHostCommunityNames,
       eventTitle: event.title,
       registrantName: recipientName,
       registrantEmail: recipientEmail,

@@ -1,7 +1,11 @@
 import type { ActionFunctionArgs } from "react-router";
 import { createServiceRoleClient } from "~/shared/lib/supabase/server";
 import { requestSupabaseContext } from "~/shared/lib/supabase/request-supabase-context.server";
-import { updateNotifyRegistrations } from "~/modules/dashboard/data/notification-settings-repo.server";
+import {
+  MEMBERSHIP_NOT_FOUND,
+  createOwnerMembershipWithPreference,
+  updateNotifyRegistrations,
+} from "~/modules/dashboard/data/notification-settings-repo.server";
 
 export async function action({ request, params, context }: ActionFunctionArgs) {
   if (request.method !== "POST") {
@@ -55,11 +59,20 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
   }
 
   const serviceClient = createServiceRoleClient();
-  const { error: updateError } = await updateNotifyRegistrations(serviceClient, {
+  const preference = {
     communityId: community.id,
     userId: user.id,
     notifyRegistrations,
-  });
+  };
+  let { error: updateError } = await updateNotifyRegistrations(serviceClient, preference);
+
+  // The creator may have no membership row to hold the preference yet.
+  if (updateError?.message === MEMBERSHIP_NOT_FOUND && isOwner) {
+    ({ error: updateError } = await createOwnerMembershipWithPreference(
+      serviceClient,
+      preference,
+    ));
+  }
 
   if (updateError) {
     console.error("Failed to update notification preference:", updateError);

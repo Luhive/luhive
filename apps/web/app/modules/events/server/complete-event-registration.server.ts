@@ -585,26 +585,10 @@ export async function completeEventRegistration({
   }
 
   try {
-    const { data: collaborations } = await supabase
-      .from("event_collaborations")
-      .select("community_id, community:communities(name)")
-      .eq("event_id", event.id)
-      .eq("status", "accepted")
-      .neq("role", "host");
-
-    const coHostCommunityNames =
-      collaborations
-        ?.map((c: { community?: { name?: string } | { name?: string }[] }) => {
-          const collabCommunity = c.community;
-          if (Array.isArray(collabCommunity)) return collabCommunity[0]?.name;
-          return collabCommunity?.name;
-        })
-        .filter(Boolean) as string[] || [];
-
     await sendRegistrationOrganizerNotifications({
+      eventId: event.id,
       hostCommunityId: event.community_id,
       hostCommunityName: resolvedCommunity?.name ?? "Community",
-      coHostCommunityNames,
       eventTitle: event.title,
       registrantName: recipientName,
       registrantEmail: user.email || "",

@@ -1,8 +1,8 @@
 import type { LoaderFunctionArgs } from "react-router";
 import { createServiceRoleClient } from "~/shared/lib/supabase/server";
-import { requireEventManager } from "~/modules/events/server/require-event-manager.server";
+import { requireEventCapability } from "~/modules/events/server/event-access.server";
 
-/** Emails of an event's registered users, for that event's organizers only. */
+/** Emails of an event's registered users, for that event's host and co-host admins only. */
 export async function loader({ request }: LoaderFunctionArgs) {
 	const url = new URL(request.url);
 	const eventId = url.searchParams.get("eventId");
@@ -11,10 +11,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
 		return Response.json({ error: "eventId and userIds parameters are required" }, { status: 400 });
 	}
 
-	const manager = await requireEventManager(request, eventId);
-	if (!manager.ok) {
-		const status = manager.error === "Unauthorized" ? 401 : 403;
-		return Response.json({ error: manager.error }, { status });
+	const access = await requireEventCapability(request, eventId, "viewAttendees");
+	if (!access.ok) {
+		return Response.json({ error: access.error }, { status: access.status });
 	}
 
 	try {

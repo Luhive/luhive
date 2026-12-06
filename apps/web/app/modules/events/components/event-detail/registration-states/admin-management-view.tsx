@@ -8,14 +8,20 @@ interface AdminManagementViewProps {
 	event: Event;
 	community: Community;
 	isExternalEvent: boolean;
+	/**
+	 * Slug of the admin's own community. A co-host manages the event from their
+	 * own dashboard, not from the community in the page URL.
+	 */
+	dashboardSlug?: string | null;
 }
 
-export function AdminManagementView({ event, community, isExternalEvent }: AdminManagementViewProps) {
+export function AdminManagementView({ event, community, isExternalEvent, dashboardSlug }: AdminManagementViewProps) {
+	const slug = dashboardSlug || community.slug;
 	return (
     <>
       <p className="text-sm text-muted-foreground">
-        You are an admin of this community. Manage this event from the
-        dashboard.
+        You are an admin of a community hosting this event. Manage it from
+        the dashboard.
       </p>
       <div className="space-y-2">
         <Button
@@ -23,7 +29,7 @@ export function AdminManagementView({ event, community, isExternalEvent }: Admin
           className="w-full bg-primary hover:bg-primary/80"
           size="lg"
         >
-          <Link to={`/dashboard/${community.slug}/events`}>
+          <Link to={`/dashboard/${slug}/events`}>
             <Settings className="h-4 w-4 mr-2" />
             Manage Event
           </Link>
@@ -33,7 +39,7 @@ export function AdminManagementView({ event, community, isExternalEvent }: Admin
             <InviteSomeoneButton eventId={event.id} />
             <Button asChild variant="outline" className="w-full" size="lg">
               <Link
-                to={`/dashboard/${community.slug}/attenders?eventId=${event.id}`}
+                to={`/dashboard/${slug}/attenders?eventId=${event.id}`}
               >
                 <Users className="h-4 w-4 mr-2" />
                 Check Attendance List

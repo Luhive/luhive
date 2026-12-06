@@ -1,6 +1,6 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import * as HackathonTeams from "~/modules/events/server/hackathon-team.server";
-import { requireEventManager } from "~/modules/events/server/require-event-manager.server";
+import { requireEventCapability } from "~/modules/events/server/event-access.server";
 import { createClient } from "~/shared/lib/supabase/server";
 import { publicOrigin } from "~/shared/lib/http/public-origin.server";
 import { logHackathon, logHackathonResponse } from "~/modules/events/server/hackathon-log.server";
@@ -42,7 +42,7 @@ async function readHackathon(request: Request) {
     return Response.json({ sheet });
   }
 
-  const manager = await requireEventManager(request, eventId);
+  const manager = await requireEventCapability(request, eventId, "manageHackathon");
   if (!manager.ok) return Response.json({ error: manager.error }, { status: 403 });
 
   if (view === "dashboard") {
@@ -141,7 +141,7 @@ async function runIntent(request: Request, userId: string, intent: string, formD
 
   if (intent === "remove") {
     const eventId = String(formData.get("eventId") || "");
-    const manager = eventId ? await requireEventManager(request, eventId) : { ok: false as const };
+    const manager = eventId ? await requireEventCapability(request, eventId, "manageHackathon") : { ok: false as const };
     const result = await HackathonTeams.removeHackathonMember({
       memberId: String(formData.get("memberId") || ""),
       userId: user.id,
@@ -155,7 +155,7 @@ async function runIntent(request: Request, userId: string, intent: string, formD
 
   if (intent === "decide") {
     const eventId = String(formData.get("eventId") || "");
-    const manager = await requireEventManager(request, eventId);
+    const manager = await requireEventCapability(request, eventId, "manageHackathon");
     if (!manager.ok) {
       return Response.json({ success: false, error: manager.error }, { status: 403 });
     }

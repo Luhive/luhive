@@ -5,6 +5,10 @@ import type { AttendersTableHandle } from "~/modules/events/components/attenders
 import { getCommunityBySlugClient } from "~/modules/dashboard/data/dashboard-repo.client";
 import { getEventByIdClient } from "~/modules/events/data/events-repo.client";
 import { createClient } from "~/shared/lib/supabase/client";
+import {
+  fetchEventAccessClient,
+  type ClientEventAccess,
+} from "~/modules/events/data/event-access.client";
 import type { Database } from "~/shared/models/database.types";
 import { ScanQrCode, UserRound, UsersRound } from "lucide-react";
 import { InviteSomeoneButton } from "~/modules/events/components/registration/invite-modal";
@@ -21,6 +25,8 @@ type AttendersLoaderData = {
   eventId: string | null;
   error: string | null;
   isHackathon: boolean;
+  /** What the signed-in user may do here; null means treat them as the host. */
+  access: ClientEventAccess | null;
 };
 
 const AttendersTable = lazy(() =>
@@ -41,18 +47,18 @@ async function clientLoader({
   const eventId = url.searchParams.get("eventId");
 
   if (!slug) {
-    return { event: null, eventId: null, error: null, isHackathon: false };
+    return { event: null, eventId: null, error: null, isHackathon: false, access: null };
   }
 
   const { community, error: communityError } =
     await getCommunityBySlugClient(slug);
 
   if (communityError || !community) {
-    return { event: null, eventId: null, error: "Community not found", isHackathon: false };
+    return { event: null, eventId: null, error: "Community not found", isHackathon: false, access: null };
   }
 
   if (!eventId) {
-    return { event: null, eventId: null, error: null, isHackathon: false };
+    return { event: null, eventId: null, error: null, isHackathon: false, access: null };
   }
 
   // First, try to get the event as host (community owns the event)
@@ -62,7 +68,11 @@ async function clientLoader({
   );
 
   if (event) {
-    return { event, eventId, error: null, isHackathon: await readHackathon(eventId) };
+    const [isHackathon, access] = await Promise.all([
+      readHackathon(eventId),
+      fetchEventAccessClient(eventId),
+    ]);
+    return { event, eventId, error: null, isHackathon, access };
   }
 
   // If not found as host, check if community is a co-host
@@ -86,12 +96,11 @@ async function clientLoader({
         .single();
 
       if (collaboration) {
-        return {
-          event: coHostEvent as Event,
-          eventId,
-          error: null,
-          isHackathon: await readHackathon(eventId),
-        };
+        const [isHackathon, access] = await Promise.all([
+          readHackathon(eventId),
+          fetchEventAccessClient(eventId),
+        ]);
+        return { event: coHostEvent as Event, eventId, error: null, isHackathon, access };
       }
     }
   } catch (err) {
@@ -105,6 +114,7 @@ async function clientLoader({
       eventId,
       error: eventError.message || "Event not found",
       isHackathon: false,
+      access: null,
     };
   }
 
@@ -113,6 +123,7 @@ async function clientLoader({
     eventId,
     error: "You do not have permission to view this event's attenders",
     isHackathon: false,
+    access: null,
   };
 }
 
@@ -139,7 +150,9 @@ export function meta() {
 }
 
 export default function AttendersPage() {
-  const { event, eventId, error, isHackathon } = useLoaderData<AttendersLoaderData>();
+  const { event, eventId, error, isHackathon, access } = useLoaderData<AttendersLoaderData>();
+  const canManagePayments = access?.can.managePayments ?? true;
+  const canRemoveAttendees = access?.can.removeAttendees ?? true;
   const { slug } = useParams();
   const attendersTableRef = useRef<AttendersTableHandle>(null);
   const hackathon = useHackathonDashboard(eventId, isHackathon);
@@ -207,7 +220,9 @@ export default function AttendersPage() {
           <div className="space-y-1">
             <h2 className="text-lg font-medium">{event.title}</h2>
             <p className="text-sm text-muted-foreground">
-              Manage and view all registered attenders for this event
+              {access?.role === "co-host"
+                ? "You co-host this event. Payments and removing attenders are handled by the host."
+                : "Manage and view all registered attenders for this event"}
             </p>
           </div>
         </div>
@@ -268,13 +283,20 @@ export default function AttendersPage() {
                   eventId={eventId}
                   hidePersonApproval
                   teamByRegistration={teamByRegistration}
+                  canManagePayments={canManagePayments}
+                  canRemoveAttendees={canRemoveAttendees}
                 />
               </Suspense>
             </TabsContent>
           </Tabs>
         ) : (
           <Suspense fallback={<AttendersTableSkeleton />}>
-            <AttendersTable ref={attendersTableRef} eventId={eventId} />
+            <AttendersTable
+              ref={attendersTableRef}
+              eventId={eventId}
+              canManagePayments={canManagePayments}
+              canRemoveAttendees={canRemoveAttendees}
+            />
           </Suspense>
         )}
       </div>

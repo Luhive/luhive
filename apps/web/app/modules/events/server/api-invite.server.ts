@@ -7,6 +7,7 @@ import { Routes } from "~/shared/lib/routing/routes";
 import { publicEventSlug } from "~/modules/events/utils/event-slug";
 import { sendEventInviteEmail } from "~/shared/lib/email.server";
 import { publicOrigin } from "~/shared/lib/http/public-origin.server";
+import { requireEventCapability } from "~/modules/events/server/event-access.server";
 import {
   canUserInviteToEvent,
   createInvite,
@@ -110,12 +111,10 @@ export async function action({ request }: ActionFunctionArgs) {
     );
   }
 
-  const canInvite = await canUserInviteToEvent(
-    serviceClient,
-    event.id,
-    community.id,
-    user.id,
-  );
+  // Host admins and registered attendees, or a co-host community's admins.
+  const canInvite =
+    (await canUserInviteToEvent(serviceClient, event.id, community.id, user.id)) ||
+    (await requireEventCapability(request, event.id, "inviteAttendees")).ok;
 
   if (!canInvite) {
     return Response.json(

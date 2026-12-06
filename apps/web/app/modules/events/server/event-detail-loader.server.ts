@@ -12,6 +12,7 @@ import { getEventCollaborations } from "~/modules/events/data/collaborations-rep
 import { findPendingTicketPayment } from "~/modules/events/server/payments/find-pending-ticket-payment.server";
 import type { PendingTicketPayment } from "~/modules/events/model/ticket-order.types";
 import { resolvePublicEvent } from "~/modules/events/server/resolve-public-event.server";
+import { getEventAccess } from "~/modules/events/server/event-access.server";
 import { Routes } from "~/shared/lib/routing/routes";
 import { isUuid } from "~/modules/events/utils/event-slug";
 import { dehydrateSeed } from "~/shared/lib/query/dehydrate-loader.server";
@@ -43,7 +44,10 @@ export interface UserData {
   canRegister: boolean;
   user: { id: string; email?: string | null } | null;
   userProfile: Profile | null;
+  /** True for admins of the host or of an accepted co-host community. */
   isOwnerOrAdmin: boolean;
+  /** Slug of the admin's own community, whose dashboard manages this event. */
+  manageCommunitySlug: string | null;
   isCommunityMember: boolean;
   pendingTicketPayment: PendingTicketPayment | null;
   /** OAuth sign-ups got their name from the provider; ask them once to confirm it before registering. */
@@ -157,6 +161,7 @@ export async function loader({
   let userRegistrationStatus: string | null = null;
   let userCheckinToken: string | null = null;
   let isOwnerOrAdmin = false;
+  let manageCommunitySlug: string | null = null;
   let isCommunityMember = false;
   let userProfile: Profile | null = null;
   let pendingTicketPayment: PendingTicketPayment | null = null;
@@ -204,8 +209,24 @@ export async function loader({
       }
     }
 
-    isOwnerOrAdmin =
-      membership?.role === "owner" || membership?.role === "admin";
+    // Host and co-host admins manage the event whichever community's URL they
+    // are on, so this follows the event, not the community in the URL.
+    const access = await getEventAccess(request, event.id);
+    if (access.ok) {
+      isOwnerOrAdmin = true;
+      if (access.communityId === community.id) {
+        manageCommunitySlug = community.slug;
+      } else if (access.communityId === hostCommunity?.id) {
+        manageCommunitySlug = hostCommunity.slug;
+      } else {
+        const { data: ownCommunity } = await supabase
+          .from("communities")
+          .select("slug")
+          .eq("id", access.communityId)
+          .maybeSingle();
+        manageCommunitySlug = ownCommunity?.slug ?? null;
+      }
+    }
     isCommunityMember = !!membership;
     userProfile = (profile as Profile | null) || null;
   }
@@ -246,6 +267,7 @@ export async function loader({
     user: u || null,
     userProfile,
     isOwnerOrAdmin,
+    manageCommunitySlug,
     isCommunityMember,
     pendingTicketPayment,
     needsNameConfirmation,

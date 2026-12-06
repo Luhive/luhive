@@ -130,6 +130,8 @@ export class Routes {
       sendReminders: `${API_BASE}/events/send-reminders`,
       newEventNotification: `${API_BASE}/events/new-event-notification`,
       checkIn: `${API_BASE}/events/check-in`,
+      access: `${API_BASE}/events/access`,
+      deleteRegistration: `${API_BASE}/events/delete-registration`,
     },
     hub: {
       eventPreview: (eventId: string) => `${API_BASE}/hub/events/${eventId}/preview`,

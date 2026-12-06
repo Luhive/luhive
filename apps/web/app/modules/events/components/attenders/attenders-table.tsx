@@ -74,6 +74,7 @@ import {
   DrawerTitle,
 } from "~/shared/components/ui/drawer";
 import { createClient } from "~/shared/lib/supabase/client";
+import { Routes } from "~/shared/lib/routing/routes";
 import type { EventApprovalStatus, EventRegistration, RSVPStatus } from "~/shared/models/entity.types";
 import { useEffect, useState } from "react";
 import { AttendersTableSkeleton } from "~/modules/events/components/attenders/attenders-table-skeleton";
@@ -254,13 +255,24 @@ interface AttendersTableProps {
   hidePersonApproval?: boolean;
   /** Hackathon only: registration id → team. Adds a Team column and filter. */
   teamByRegistration?: Map<string, { name: string; isCaptain: boolean }>;
+  /** Host only: mark paid, refund, resend and receipts. Hidden from co-hosts. */
+  canManagePayments?: boolean;
+  /** Host only: remove an attendee. Hidden from co-hosts. */
+  canRemoveAttendees?: boolean;
 }
 
 export const AttendersTable = React.forwardRef<
   AttendersTableHandle,
   AttendersTableProps
 >(function AttendersTable(
-  { eventId, isExternalEvent = false, hidePersonApproval = false, teamByRegistration },
+  {
+    eventId,
+    isExternalEvent = false,
+    hidePersonApproval = false,
+    teamByRegistration,
+    canManagePayments = true,
+    canRemoveAttendees = true,
+  },
   ref,
 ) {
   const [data, setData] = useState<Attender[]>([]);
@@ -507,18 +519,24 @@ export const AttendersTable = React.forwardRef<
     if (!attenderToDelete) return;
 
     setIsDeleting(true);
-    const supabase = createClient();
 
     try {
-      const { error } = await supabase
-        .from("event_registrations")
-        .delete()
-        .eq("id", attenderToDelete.id)
-        .eq("event_id", eventId);
+      // Goes through the server so the ticket order is released and a refused
+      // delete is reported instead of looking like a success.
+      const formData = new FormData();
+      formData.append("registrationId", attenderToDelete.id);
+      formData.append("eventId", eventId);
+      const response = await fetch(Routes.api.events.deleteRegistration, {
+        method: "POST",
+        body: formData,
+      });
+      const result = (await response.json().catch(() => null)) as {
+        success?: boolean;
+        error?: string;
+      } | null;
 
-      if (error) {
-        console.error("Error deleting registration:", error);
-        toast.error("Failed to remove attender");
+      if (!response.ok || !result?.success) {
+        toast.error(result?.error || "Failed to remove attender");
         setIsDeleting(false);
         return;
       }
@@ -872,7 +890,7 @@ export const AttendersTable = React.forwardRef<
 
           return (
             <div className="flex items-center gap-2">
-              {isUnpaid && attender.ticket_has_receipt && (
+              {canManagePayments && isUnpaid && attender.ticket_has_receipt && (
                 <Button size="sm" variant="outline" className="h-8" asChild>
                   <a
                     href={`/api/events/ticket-receipt?registrationId=${encodeURIComponent(attender.id)}`}
@@ -883,7 +901,7 @@ export const AttendersTable = React.forwardRef<
                   </a>
                 </Button>
               )}
-              {isUnpaid && (
+              {canManagePayments && isUnpaid && (
                 <Button
                   size="sm"
                   variant="outline"
@@ -949,7 +967,7 @@ export const AttendersTable = React.forwardRef<
                     Show Answers
                   </DropdownMenuCheckboxItem>
                   <DropdownMenuSeparator />
-                  {attender.ticket_order_status === "paid" && (
+                  {canManagePayments && attender.ticket_order_status === "paid" && (
                     <>
                       <DropdownMenuCheckboxItem
                         onClick={() => handleTicketAction(attender.id, "resend")}
@@ -992,15 +1010,17 @@ export const AttendersTable = React.forwardRef<
                         Reject Registration
                       </DropdownMenuCheckboxItem>
                     )}
-                  <DropdownMenuCheckboxItem
-                    className="text-destructive focus:text-destructive"
-                    onClick={() =>
-                      handleDeleteClick(attender.id, attender.name)
-                    }
-                  >
-                    <IconTrash className="mr-2 h-4 w-4" />
-                    Remove
-                  </DropdownMenuCheckboxItem>
+                  {canRemoveAttendees && (
+                    <DropdownMenuCheckboxItem
+                      className="text-destructive focus:text-destructive"
+                      onClick={() =>
+                        handleDeleteClick(attender.id, attender.name)
+                      }
+                    >
+                      <IconTrash className="mr-2 h-4 w-4" />
+                      Remove
+                    </DropdownMenuCheckboxItem>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -1008,7 +1028,7 @@ export const AttendersTable = React.forwardRef<
         },
       },
     ],
-    [handleDeleteClick, handleTicketAction, ticketFetcher.state, hidePersonApproval, isExternalEvent, teamByRegistration],
+    [handleDeleteClick, handleTicketAction, ticketFetcher.state, hidePersonApproval, isExternalEvent, teamByRegistration, canManagePayments, canRemoveAttendees],
   );
 
   const table = useReactTable({

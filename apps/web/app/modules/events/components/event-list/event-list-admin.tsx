@@ -612,6 +612,14 @@ export function EventList({ events, communitySlug, ticketRevenue, showRevenue = 
                                           : 'Link event'}
                                       </Badge>
                                     )}
+                                    {event.communityRole === 'co-host' && (
+                                      <Badge
+                                        variant="outline"
+                                        className="h-5 px-1.5 text-[10px] uppercase tracking-wider font-semibold rounded-md"
+                                      >
+                                        Co-host
+                                      </Badge>
+                                    )}
                                   </div>
                                   <h3 className="text-lg font-bold text-gray-900 line-clamp-2 break-words group-hover:text-primary transition-colors">
                                     {event.title}
@@ -761,7 +769,23 @@ export function EventList({ events, communitySlug, ticketRevenue, showRevenue = 
                                                 </Link>
                                               </Button>
                                             </TooltipTrigger>
-                                            <TooltipContent>View participants</TooltipContent>
+                                            <TooltipContent>Manage guests</TooltipContent>
+                                          </Tooltip>
+                                          <div className="w-px h-4 bg-gray-200"></div>
+                                          <Tooltip>
+                                            <TooltipTrigger asChild>
+                                              <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="h-8 w-8 text-gray-500 hover:text-gray-900 hover:bg-white hover:shadow-sm rounded-md"
+                                                asChild
+                                              >
+                                                <Link to={`/dashboard/${communitySlug}/events/${event.id}/statistics`}>
+                                                  <BarChart3 className="w-4 h-4" />
+                                                </Link>
+                                              </Button>
+                                            </TooltipTrigger>
+                                            <TooltipContent>View analytics</TooltipContent>
                                           </Tooltip>
                                         </>
                                       ) : (

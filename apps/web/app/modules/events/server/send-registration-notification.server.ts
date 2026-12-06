@@ -64,23 +64,23 @@ export async function sendRegistrationOrganizerNotifications(
 	const [{ data: admins }, { data: communities }] = await Promise.all([
 		serviceClient
 			.from("community_members")
-			.select("user_id")
+			.select("community_id, user_id")
 			.in("community_id", communityIds)
 			.in("role", ["owner", "admin"])
 			.eq("notify_registrations", true),
 		serviceClient
 			.from("communities")
-			.select("id, created_by")
+			.select("id, slug, created_by")
 			.in("id", communityIds),
 	]);
 
 	// A community's creator is its owner even without a membership row, so
 	// they are notified unless their own row turns notifications off.
 	const creators = (communities ?? []).filter(
-		(community): community is { id: string; created_by: string } =>
+		(community): community is { id: string; slug: string; created_by: string } =>
 			Boolean(community.created_by),
 	);
-	let creatorIds: string[] = [];
+	let notifiedCreators: typeof creators = [];
 	if (creators.length > 0) {
 		const { data: creatorRows } = await serviceClient
 			.from("community_members")
@@ -88,28 +88,41 @@ export async function sendRegistrationOrganizerNotifications(
 			.in("community_id", creators.map((c) => c.id))
 			.in("user_id", creators.map((c) => c.created_by));
 
-		creatorIds = creators
-			.filter(({ id, created_by }) => {
-				const row = creatorRows?.find(
-					(r) => r.community_id === id && r.user_id === created_by,
-				);
-				return row ? row.notify_registrations : true;
-			})
-			.map((c) => c.created_by);
+		notifiedCreators = creators.filter(({ id, created_by }) => {
+			const row = creatorRows?.find(
+				(r) => r.community_id === id && r.user_id === created_by,
+			);
+			return row ? row.notify_registrations : true;
+		});
 	}
 
-	const allAdminIds = [
-		...new Set([
-			...(admins ?? [])
-				.map((a) => a.user_id)
-				.filter((id): id is string => !!id),
-			...creatorIds,
-		]),
-	];
+	// Each recipient is addressed through one community: the host's if they
+	// administer it, since only the host handles payments.
+	const communityByRecipient = new Map<string, string>();
+	const addRecipient = (userId: string | null, communityId: string | null) => {
+		if (!userId || !communityId) return;
+		if (communityByRecipient.get(userId) === hostCommunityId) return;
+		if (communityId === hostCommunityId || !communityByRecipient.has(userId)) {
+			communityByRecipient.set(userId, communityId);
+		}
+	};
+	for (const admin of admins ?? []) addRecipient(admin.user_id, admin.community_id);
+	for (const creator of notifiedCreators) addRecipient(creator.created_by, creator.id);
+
+	const slugByCommunity = new Map(
+		(communities ?? []).map((community) => [community.id, community.slug]),
+	);
+	let origin: string | null = null;
+	try {
+		origin = new URL(eventLink).origin;
+	} catch {
+		origin = null;
+	}
 
 	const registrationPayloads = [];
 
-	for (const adminId of allAdminIds) {
+	for (const [adminId, communityId] of communityByRecipient) {
+		const slug = slugByCommunity.get(communityId);
 		try {
 			const { data: ownerData } =
 				await serviceClient.auth.admin.getUserById(adminId);
@@ -133,6 +146,11 @@ export async function sendRegistrationOrganizerNotifications(
 					registrationCount,
 					totalGain,
 					paymentStatus,
+					canManagePayments: communityId === hostCommunityId,
+					manageLink:
+						origin && slug
+							? `${origin}/dashboard/${slug}/attenders?eventId=${eventId}`
+							: undefined,
 					recipientEmail: ownerData.user.email,
 					recipientName:
 						profile?.full_name || ownerData.user.email.split("@")[0],

@@ -1,5 +1,6 @@
 import type { ActionFunctionArgs } from "react-router";
-import { createClient } from "~/shared/lib/supabase/server";
+import { createServiceRoleClient } from "~/shared/lib/supabase/server";
+import { requireEventCapability } from "~/modules/events/server/event-access.server";
 import { sendEventStatusUpdateEmail } from "~/shared/lib/email.server";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
@@ -16,12 +17,6 @@ export async function action({ request }: ActionFunctionArgs) {
 		return { success: false, error: "Method not allowed" };
 	}
 
-	const { supabase } = createClient(request);
-	const { data: { user }, error: authError } = await supabase.auth.getUser();
-	if (authError || !user) {
-		return { success: false, error: "Unauthorized" };
-	}
-
 	const formData = await request.formData();
 	const registrationId = formData.get("registrationId") as string;
 	const eventId = formData.get("eventId") as string;
@@ -33,6 +28,15 @@ export async function action({ request }: ActionFunctionArgs) {
 	if (!["approved", "rejected"].includes(status)) {
 		return { success: false, error: "Invalid status" };
 	}
+
+	// Hosts and co-hosts may decide registrations. RLS only lets the host
+	// community update them, so the writes below use the service role and this
+	// check is what authorises them.
+	const access = await requireEventCapability(request, eventId, "decideRegistrations");
+	if (!access.ok) {
+		return { success: false, error: access.error };
+	}
+	const supabase = createServiceRoleClient();
 
 	try {
 		const { data: existingRegistration, error: existingRegistrationError } = await supabase
@@ -52,39 +56,6 @@ export async function action({ request }: ActionFunctionArgs) {
 			.single();
 		if (eventError || !event) {
 			return { success: false, error: "Event not found" };
-		}
-
-		// Check if user's community is host or co-host
-		const { data: collaboration } = await supabase
-			.from("event_collaborations")
-			.select("role")
-			.eq("event_id", eventId)
-			.eq("community_id", event.community_id)
-			.in("role", ["host", "co-host"])
-			.eq("status", "accepted")
-			.single();
-
-		if (!collaboration) {
-			return { success: false, error: "You do not have permission to manage this event" };
-		}
-
-		// Verify user is owner/admin of the community
-		const { data: membership, error: membershipError } = await supabase
-			.from("community_members")
-			.select("role")
-			.eq("community_id", event.community_id)
-			.eq("user_id", user.id)
-			.single();
-		if (membershipError || !membership || !["owner", "admin"].includes(membership.role || "")) {
-			// Also check if user is the community creator
-			const { data: community } = await supabase
-				.from("communities")
-				.select("created_by")
-				.eq("id", event.community_id)
-				.single();
-			if (!community || community.created_by !== user.id) {
-				return { success: false, error: "You do not have permission to manage this event" };
-			}
 		}
 
 		if (status === "approved") {
@@ -142,9 +113,7 @@ export async function action({ request }: ActionFunctionArgs) {
 		let recipientName = registration.anonymous_name;
 
 		if (!recipientEmail && registration.user_id) {
-			const { createServiceRoleClient } = await import("~/shared/lib/supabase/server");
-			const adminSupabase = createServiceRoleClient();
-			const { data: targetUser, error: userError } = await adminSupabase.auth.admin.getUserById(registration.user_id);
+			const { data: targetUser, error: userError } = await supabase.auth.admin.getUserById(registration.user_id);
 			if (!userError && targetUser?.user) {
 				recipientEmail = targetUser.user.email!;
 				recipientName = (registration as any).profiles?.full_name || recipientName || "there";

@@ -1,4 +1,3 @@
-import { Link } from "@react-email/components";
 import * as React from "react";
 import {
 	CtaButton,
@@ -24,7 +23,6 @@ interface NewCollaborationEventEmailProps {
 	recipientName: string;
 	isNewEvent: boolean;
 	locationAddress?: string;
-	onlineMeetingLink?: string;
 	unsubscribeUrl?: string;
 }
 
@@ -38,7 +36,6 @@ export const NewCollaborationEventEmail = ({
 	recipientName = "there",
 	isNewEvent = true,
 	locationAddress,
-	onlineMeetingLink,
 	unsubscribeUrl,
 }: NewCollaborationEventEmailProps) => {
 	const rows: DetailRowData[] = [
@@ -48,18 +45,8 @@ export const NewCollaborationEventEmail = ({
 		{ label: "Co-host", value: coHostCommunityName },
 	];
 	if (locationAddress) rows.push({ label: "Location", value: locationAddress });
-	if (onlineMeetingLink)
-		rows.push({
-			label: "Online",
-			value: (
-				<Link
-					href={onlineMeetingLink}
-					style={{ color: emailColors.accent, textDecoration: "underline" }}
-				>
-					Join meeting
-				</Link>
-			),
-		});
+	// No meeting link here on purpose: this goes to every member, and the link
+	// is only for people whose registration is confirmed.
 
 	return (
 		<EmailLayout

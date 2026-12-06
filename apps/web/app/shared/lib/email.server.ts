@@ -20,6 +20,7 @@ import { HackathonTeammateJoinedEmail } from "~/templates/hackathon-teammate-joi
 import { HackathonRemovedFromTeamEmail } from "~/templates/hackathon-removed-from-team-email";
 import { HackathonCertificateEmail } from "~/templates/hackathon-certificate-email";
 import { CollaborationAcceptedEmail } from "~/templates/collaboration-accepted-email";
+import { CollaborationStatusEmail } from "~/templates/collaboration-status-email";
 import { NewEventNotificationEmail } from "~/templates/new-event-notification-email";
 import { NewCollaborationEventEmail } from "~/templates/new-collaboration-event-email";
 import { EventRegistrationNotificationEmail } from "~/templates/event-registration-notification-email";
@@ -696,7 +697,6 @@ interface NewEventNotificationEmailData {
   emailOrigin?: string;
   locationAddress?: string;
   locationMapUrl?: string;
-  onlineMeetingLink?: string;
 }
 
 interface NewCollaborationEventEmailData {
@@ -714,7 +714,6 @@ interface NewCollaborationEventEmailData {
   emailOrigin?: string;
   isNewEvent: boolean;
   locationAddress?: string;
-  onlineMeetingLink?: string;
 }
 
 interface EventRegistrationNotificationEmailData {
@@ -1790,6 +1789,52 @@ export async function sendCollaborationAcceptedEmail(
 }
 
 /**
+ * Tells one admin that a collaboration ended without the community taking
+ * part: "declined" goes to the host's admins, "removed" to the co-host's.
+ */
+export async function sendCollaborationStatusEmail(data: {
+  kind: "declined" | "removed";
+  eventTitle: string;
+  hostCommunityName: string;
+  coHostCommunityName: string;
+  recipientEmail: string;
+  link?: string;
+}) {
+  const { kind, eventTitle, hostCommunityName, coHostCommunityName, recipientEmail, link } = data;
+
+  const result = await sendEmail({
+    to: recipientEmail,
+    subject:
+      kind === "declined"
+        ? `Collaboration declined: ${eventTitle}`
+        : `No longer co-hosting: ${eventTitle}`,
+    from: fromCommunity(hostCommunityName),
+    react: CollaborationStatusEmail({
+      kind,
+      eventTitle,
+      hostCommunityName,
+      coHostCommunityName,
+      link,
+    }),
+    metadata: {
+      template: "CollaborationStatusEmail",
+      kind,
+      eventTitle,
+      hostCommunityName,
+      coHostCommunityName,
+    },
+  });
+
+  if (!result.success) {
+    throw new Error(
+      `Failed to send collaboration ${kind} email: ${result.error?.message || "Unknown error"}`,
+    );
+  }
+
+  return { success: true, data: { id: result.id } };
+}
+
+/**
  * Send notification to community members about a new event created by their community.
  * Supports both single and batch sending.
  */
@@ -1813,7 +1858,6 @@ export async function sendNewEventNotificationEmail(
       emailOrigin,
       locationAddress,
       locationMapUrl,
-      onlineMeetingLink,
     }) => {
       const origin = emailOrigin ?? getEmailOrigin();
       const unsubscribeUrl = buildUnsubscribeUrl(
@@ -1836,7 +1880,6 @@ export async function sendNewEventNotificationEmail(
         recipientName,
         locationAddress,
         locationMapUrl,
-        onlineMeetingLink,
         unsubscribeUrl,
       }),
       metadata: {
@@ -1981,7 +2024,6 @@ export async function sendNewCollaborationEventEmail(
       emailOrigin,
       isNewEvent,
       locationAddress,
-      onlineMeetingLink,
     }) => {
       const eventType = isNewEvent ? "New Event" : "Event Update";
       const origin = emailOrigin ?? getEmailOrigin();
@@ -2006,7 +2048,6 @@ export async function sendNewCollaborationEventEmail(
           recipientName,
           isNewEvent,
           locationAddress,
-          onlineMeetingLink,
           unsubscribeUrl,
         }),
         metadata: {

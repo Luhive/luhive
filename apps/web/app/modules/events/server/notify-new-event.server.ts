@@ -11,7 +11,6 @@ export interface NotifyNewEventParams {
   eventLink: string;
   locationAddress?: string;
   locationMapUrl?: string;
-  onlineMeetingLink?: string;
 }
 
 export async function notifyNewEvent(params: NotifyNewEventParams): Promise<void> {
@@ -24,7 +23,6 @@ export async function notifyNewEvent(params: NotifyNewEventParams): Promise<void
     eventLink,
     locationAddress,
     locationMapUrl,
-    onlineMeetingLink,
   } = params;
 
   const serviceClient = createServiceRoleClient();
@@ -56,7 +54,6 @@ export async function notifyNewEvent(params: NotifyNewEventParams): Promise<void
     recipientUserId: userId,
     locationAddress,
     locationMapUrl,
-    onlineMeetingLink,
   }));
 
   const { successCount, errorCount } = await sendNewEventNotificationEmail(payloads);

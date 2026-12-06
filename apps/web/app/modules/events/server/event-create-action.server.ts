@@ -240,7 +240,6 @@ export async function eventCreateAction({
               placeId: locationPlaceId,
             })
           : undefined,
-        onlineMeetingLink: onlineMeetingLink || undefined,
       });
     } catch (notifyError) {
       console.error("Failed to send new event notification emails:", notifyError);

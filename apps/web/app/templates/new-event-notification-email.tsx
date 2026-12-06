@@ -23,7 +23,6 @@ interface NewEventNotificationEmailProps {
 	recipientName: string;
 	locationAddress?: string;
 	locationMapUrl?: string;
-	onlineMeetingLink?: string;
 	unsubscribeUrl?: string;
 }
 
@@ -36,7 +35,6 @@ export const NewEventNotificationEmail = ({
 	recipientName = "there",
 	locationAddress,
 	locationMapUrl,
-	onlineMeetingLink,
 	unsubscribeUrl,
 }: NewEventNotificationEmailProps) => {
 	const rows: DetailRowData[] = [
@@ -60,18 +58,8 @@ export const NewEventNotificationEmail = ({
 				locationAddress
 			),
 		});
-	if (onlineMeetingLink)
-		rows.push({
-			label: "Online",
-			value: (
-				<Link
-					href={onlineMeetingLink}
-					style={{ color: emailColors.accent, textDecoration: "underline" }}
-				>
-					Join meeting
-				</Link>
-			),
-		});
+	// No meeting link here on purpose: this goes to every member, and the link
+	// is only for people whose registration is confirmed.
 	rows.push({ label: "Host", value: communityName });
 
 	return (

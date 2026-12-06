@@ -13,7 +13,6 @@ export interface CollaborationAcceptedNotification {
   eventLink: string;
   emailOrigin: string;
   locationAddress?: string;
-  onlineMeetingLink?: string;
 }
 
 /**
@@ -34,7 +33,6 @@ export async function notifyCollaborationAccepted({
   eventLink,
   emailOrigin,
   locationAddress,
-  onlineMeetingLink,
 }: CollaborationAcceptedNotification): Promise<void> {
   const serviceClient = createServiceRoleClient();
 
@@ -72,7 +70,6 @@ export async function notifyCollaborationAccepted({
         emailOrigin,
         isNewEvent,
         locationAddress,
-        onlineMeetingLink,
       })),
     );
   }

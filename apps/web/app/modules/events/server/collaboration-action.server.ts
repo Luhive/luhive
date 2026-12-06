@@ -15,6 +15,7 @@ import { resolvePublicEvent } from "~/modules/events/server/resolve-public-event
 import { publicEventSlug } from "~/modules/events/utils/event-slug";
 import { publicOrigin } from "~/shared/lib/http/public-origin.server";
 import { notifyCollaborationAccepted } from "~/modules/events/server/notify-collaboration-accepted.server";
+import { notifyCoHostRemoved } from "~/modules/events/server/collaboration-invite.server";
 
 export type CollaborationActionData = {
   success?: boolean;
@@ -316,7 +317,6 @@ export async function collaborationAction({
         eventLink,
         emailOrigin: publicOrigin(request),
         locationAddress: event.location_address || undefined,
-        onlineMeetingLink: event.online_meeting_link || undefined,
       });
     } catch (notifyError) {
       console.error("Failed to send collaboration notifications:", notifyError);
@@ -392,6 +392,15 @@ export async function collaborationAction({
       }
     }
 
+    // Read who is being removed first: afterwards the row is gone.
+    const serviceClient = createServiceRoleClient();
+    const { data: removed } = await serviceClient
+      .from("event_collaborations")
+      .select("role, status, event_id, community:communities!event_collaborations_community_id_fkey (id, name, slug, created_by)")
+      .eq("id", collaborationId)
+      .eq("event_id", eventId)
+      .maybeSingle();
+
     // Remove collaboration
     const { error: removeError } = await removeCollaboration(
       supabase,
@@ -403,6 +412,35 @@ export async function collaborationAction({
         success: false,
         error: removeError.message || "Failed to remove collaboration",
       };
+    }
+
+    // Tell an accepted co-host it was taken off the event. A pending invite
+    // that is withdrawn stays quiet, and so does anything that was not deleted.
+    const removedCommunity = Array.isArray(removed?.community)
+      ? removed?.community[0]
+      : removed?.community;
+    if (removed?.role === "co-host" && removed.status === "accepted" && removedCommunity) {
+      const { data: stillThere } = await serviceClient
+        .from("event_collaborations")
+        .select("id")
+        .eq("id", collaborationId)
+        .maybeSingle();
+      if (!stillThere) {
+        const { data: hostCommunity } = await serviceClient
+          .from("communities")
+          .select("name")
+          .eq("id", event.community_id)
+          .maybeSingle();
+        await notifyCoHostRemoved({
+          eventTitle: event.title,
+          hostCommunityName: hostCommunity?.name || "The host community",
+          coHostCommunity: removedCommunity,
+          dashboardLink: Routes.absolute(
+            publicOrigin(request),
+            Routes.dashboard.events(removedCommunity.slug),
+          ),
+        });
+      }
     }
 
     return { success: true };

@@ -42,7 +42,6 @@ export async function action({ request }: ActionFunctionArgs) {
         location_address,
         location_name,
         location_place_id,
-        online_meeting_link,
         communities!inner ( slug )
       `)
       .eq("id", eventId)
@@ -70,7 +69,6 @@ export async function action({ request }: ActionFunctionArgs) {
             placeId: event.location_place_id,
           })
         : undefined,
-      onlineMeetingLink: event.online_meeting_link ?? undefined,
     });
 
     return { success: true, eventId };

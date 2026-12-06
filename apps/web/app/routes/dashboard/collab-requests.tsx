@@ -80,22 +80,27 @@ export default function CollabRequestsPage() {
         ) : (
           <ul className="space-y-4">
             {invites.map((invite) => {
+              // The host's event is hidden from this community while it is a
+              // draft, so the invite arrives without it. Still list it: the
+              // invite page shows the details and lets them answer.
               const ev = invite.event;
-              if (!ev) return null;
-              const eventDate = ev.start_time
+              const eventDate = ev?.start_time
                 ? new Date(ev.start_time).toLocaleDateString()
                 : "TBD";
-              const hostName = ev.community?.name;
+              const hostName = ev?.community?.name;
               return (
                 <li
                   key={invite.id}
                   className="p-4 border rounded-md flex justify-between items-center"
                 >
                   <div>
-                    <p className="font-medium">{ev.title}</p>
+                    <p className="font-medium">
+                      {ev ? ev.title : "Event not published yet"}
+                    </p>
                     <p className="text-sm text-muted-foreground">
-                      {eventDate}
-                      {hostName ? ` · Hosted by ${hostName}` : ""}
+                      {ev
+                        ? `${eventDate}${hostName ? ` · Hosted by ${hostName}` : ""}`
+                        : "Open the invitation to see the details"}
                     </p>
                   </div>
                   <a

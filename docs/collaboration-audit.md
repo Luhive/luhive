@@ -6,13 +6,13 @@ Date: 2026-12-06. Read-only audit of the event collaboration (co-host) flow: pub
 
 ## Fix status
 
-Updated 2026-12-06, after five PRs merged to `main` and deployed to luhive.com, and migration 0023 applied to the production database.
+Updated 2026-12-06, after six PRs merged to `main` and deployed to luhive.com, and migration 0023 applied to the production database.
 
 | | Count | Issues |
 |---|---|---|
-| Fixed | 20 | SEC-1 to SEC-7, SEC-11, PUB-1, PUB-2, DSH-1 to DSH-6, DSH-10, EML-1, EML-4, EML-11 |
+| Fixed | 23 | SEC-1 to SEC-7, SEC-11, INV-1, EML-3, EML-7, PUB-1, PUB-2, DSH-1 to DSH-6, DSH-10, EML-1, EML-4, EML-11 |
 | Partly fixed | 2 | DSH-7, EML-2 |
-| Open | 29 | Everything else, including highs INV-1 and EML-3. No critical issue is open |
+| Open | 26 | Everything else. No critical or high issue is open |
 
 | PR | Contents |
 |---|---|
@@ -21,6 +21,7 @@ Updated 2026-12-06, after five PRs merged to `main` and deployed to luhive.com, 
 | [#208](https://github.com/Luhive/luhive/pull/208) | PUB-1, EML-1, EML-4 |
 | [#209](https://github.com/Luhive/luhive/pull/209) | Co-host permissions: PUB-2, DSH-1 to DSH-6, DSH-10, part of DSH-7 and EML-2 |
 | [#210](https://github.com/Luhive/luhive/pull/210) | RLS migration 0023: SEC-1, SEC-3, SEC-5, SEC-6 |
+| [#213](https://github.com/Luhive/luhive/pull/213) | Invites for draft events, host and co-host notifications, no meeting link in member emails: INV-1, EML-3, EML-7 |
 
 Shipped but not verified:
 
@@ -126,7 +127,7 @@ Implemented in `modules/events/model/event-access.ts` (`eventCapabilities`) and 
 
 | ID | Degree | Problem | Where | St. | Fix |
 |---|---|---|---|---|---|
-| INV-1 | High | Invites for draft events can't be opened (404); sidebar badge counts them but the list is empty; a direct accept flips the row then errors | `collaboration-invite-loader.server.ts:75`, `routes/dashboard/collab-requests.tsx:84` | C | Open |
+| INV-1 | High | Invites for draft events can't be opened (404); sidebar badge counts them but the list is empty; a direct accept flips the row then errors | `collaboration-invite-loader.server.ts:75`, `routes/dashboard/collab-requests.tsx:84` | C | **Fixed** (#213) |
 | INV-2 | Medium | Accept/reject has no "still pending" check: double click sends the member blast twice; accepted↔rejected can be flipped any time | `modules/events/data/collaborations-repo.server.ts:175` | C | Open |
 | INV-3 | Medium | After a rejection the community can never be re-invited; pending invites can't be cancelled | `collaborations-repo.server.ts:142`, `collaboration-list.tsx:117` | C | Open |
 | INV-4 | Medium | Co-host cannot leave a collaboration; invites never expire | baseline:1563 | C | Open |
@@ -139,11 +140,11 @@ Implemented in `modules/events/model/event-access.ts` (`eventCapabilities`) and 
 |---|---|---|---|---|---|
 | EML-1 | High | Registration notification only goes to owner/admin membership rows with `notify_registrations = true`; a community creator without that row gets nothing, the toggle shows ON and saving it fails | `send-registration-notification.server.ts:41`, `notification-settings-repo.server.ts:23` | C (code); S as cause for Luhive | **Fixed** (#208) |
 | EML-2 | High | Paid / receipt / pay-at-door emails tell co-hosts to "mark them as paid" but they get 403; CTA goes to the public page; approval-required registrations carry no "needs approval" signal | `templates/event-registration-notification-email.tsx:97` | C | **Partly** (#209): co-host wording and dashboard link done; no "needs approval" signal yet |
-| EML-3 | High | "Collaboration accepted" email to the host is never sent (only wired to an unused intent); reject and remove notify nobody | `collaboration-invite-action.server.ts:47` | C | Open |
+| EML-3 | High | "Collaboration accepted" email to the host is never sent (only wired to an unused intent); reject and remove notify nobody | `collaboration-invite-action.server.ts:47` | C | **Fixed** (#213) |
 | EML-4 | Medium | Co-hosts resolved by community name, which isn't unique: a same-named community receives registrant name and email; a `"` in the name drops the co-host | `send-registration-notification.server.ts:49` | C | **Fixed** (#208) |
 | EML-5 | Medium | Accepting an invite created with the event re-sends "New event" to all host members, whenever it is accepted | `collaboration-invite-action.server.ts:84` | C | Open |
 | EML-6 | Medium | Collaboration blasts show time in server UTC, not the event timezone | `collaboration-invite-action.server.ts:95` | C | Open |
-| EML-7 | Medium | Collaboration and new-event blasts include the online meeting link for all members, bypassing approval and payment | `templates/new-collaboration-event-email.tsx:51` | C | Open |
+| EML-7 | Medium | Collaboration and new-event blasts include the online meeting link for all members, bypassing approval and payment | `templates/new-collaboration-event-email.tsx:51` | C | **Fixed** (#213) |
 | EML-8 | Medium | Registering via the co-host URL labels the co-host as host (and again as co-host); real host missing; paid path brands differently | `complete-event-registration.server.ts:606` | C | Open |
 | EML-9 | Medium | Reschedule email skipped when any other field changes in the same save; other host admins not notified | `event-form.tsx:374` | C | Open |
 | EML-10 | Medium | No email to anyone on event cancellation or deletion | `routes/dashboard/events.tsx:98` | C | Open |
@@ -165,7 +166,7 @@ Implemented in `modules/events/model/event-access.ts` (`eventCapabilities`) and 
    - `kysely_migration` and `kysely_migration_lock` are writable by `anon` (seen on validation, production not checked).
    - DSH-8, DSH-9, SEC-8, SEC-9.
 3. **Co-host event editing**: a co-host mode for the edit page and form, and the rest of DSH-7.
-4. **Invite lifecycle and emails**: INV-*, EML-3, EML-7 (worth treating as high: it leaks the meeting link past payment), then the remaining EML-* and PUB-*.
+4. **Invite lifecycle and emails**: INV-1, EML-3 and EML-7 are done (#213). Left: the remaining INV-*, EML-* and PUB-*, all medium or low.
 
 ## Not covered
 

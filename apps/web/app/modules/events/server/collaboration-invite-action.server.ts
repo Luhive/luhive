@@ -4,13 +4,15 @@ import { createClient } from "~/shared/lib/supabase/server";
 import { Routes } from "~/shared/lib/routing/routes";
 import { publicEventSlug } from "~/modules/events/utils/event-slug";
 import {
-  getCollaborationById,
   acceptCollaboration,
   rejectCollaboration,
 } from "~/modules/events/data/collaborations-repo.server";
-import type { CollaborationInviteEventPreview } from "~/modules/events/model/collaboration-invite.types";
 import { publicOrigin } from "~/shared/lib/http/public-origin.server";
 import { notifyCollaborationAccepted } from "~/modules/events/server/notify-collaboration-accepted.server";
+import {
+  loadCollaborationInvite,
+  notifyHostOfInviteAnswer,
+} from "~/modules/events/server/collaboration-invite.server";
 
 export async function action({ request, params }: ActionFunctionArgs) {
   const { supabase } = createClient(request);
@@ -22,6 +24,9 @@ export async function action({ request, params }: ActionFunctionArgs) {
   if (!collaborationId) {
     return { success: false, error: "Collaboration ID required" };
   }
+  if (intent !== "accept" && intent !== "reject") {
+    return { success: false, error: "Invalid intent" };
+  }
 
   const {
     data: { user },
@@ -31,124 +36,81 @@ export async function action({ request, params }: ActionFunctionArgs) {
     return { success: false, error: "Authentication required" };
   }
 
-  const { collaboration, error: collabError } = await getCollaborationById(supabase, collaborationId);
+  // Everything is checked before the row is touched, so an answer can no
+  // longer be saved and then fail halfway.
+  const result = await loadCollaborationInvite(user.id, collaborationId, slug);
+  if (!result.ok) {
+    return { success: false, error: result.error };
+  }
+  const { invite } = result;
+  const { collaboration, event, coHostCommunity, hostCommunity } = invite;
 
-  if (collabError || !collaboration) {
-    return { success: false, error: "Collaboration not found" };
+  if (collaboration.status !== "pending") {
+    return { success: false, error: "This invitation has already been answered." };
   }
 
-  const communityData = Array.isArray(collaboration.community)
-    ? collaboration.community[0]
-    : collaboration.community;
-
-  if (!communityData || communityData.slug !== slug) {
-    return { success: false, error: "Invalid collaboration" };
-  }
-
-  if (intent === "accept") {
-    const { collaboration: acceptedCollab, error: acceptError } = await acceptCollaboration(
-      supabase,
-      collaborationId,
-    );
-
-    if (acceptError || !acceptedCollab) {
-      return {
-        success: false,
-        error: acceptError?.message || "Failed to accept collaboration",
-      };
-    }
-
-    const rawEvent = Array.isArray(collaboration.event)
-      ? collaboration.event[0]
-      : collaboration.event;
-
-    if (!rawEvent) {
-      return { success: false, error: "Event not found" };
-    }
-
-    const eventData = rawEvent as CollaborationInviteEventPreview;
-
-    const coHostCommunityData = Array.isArray(collaboration.community)
-      ? collaboration.community[0]
-      : collaboration.community;
-
-    const { data: hostCommunity } = await supabase
-      .from("communities")
-      .select("id, name, slug, created_by")
-      .eq("id", eventData.community_id)
-      .single();
-
-    if (!hostCommunity) {
-      return { success: false, error: "Host community not found" };
-    }
-
-    const collaborationCreatedAt = collaboration.created_at
-      ? new Date(collaboration.created_at)
-      : null;
-    const eventCreatedAt = eventData.created_at ? new Date(eventData.created_at) : null;
-
-    let isNewEvent = false;
-    if (eventCreatedAt && collaborationCreatedAt) {
-      const timeDiff = Math.abs(collaborationCreatedAt.getTime() - eventCreatedAt.getTime());
-      isNewEvent = timeDiff < 5 * 60 * 1000;
-    }
-
-    const eventDateTime = eventData.start_time ? new Date(eventData.start_time) : null;
-    const eventDate = eventDateTime
-      ? eventDateTime.toLocaleDateString("en-US", {
-          weekday: "long",
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        })
-      : "TBD";
-    const eventTime = eventDateTime
-      ? eventDateTime.toLocaleTimeString("en-US", {
-          hour: "numeric",
-          minute: "2-digit",
-          timeZoneName: "short",
-        })
-      : "TBD";
-
-    const eventLink = Routes.absolute(publicOrigin(request), Routes.community.event(hostCommunity.slug, publicEventSlug(eventData)));
-
-    if (coHostCommunityData?.id) {
-      try {
-        await notifyCollaborationAccepted({
-          hostCommunityId: hostCommunity.id,
-          coHostCommunityId: coHostCommunityData.id,
-          isNewEvent,
-          eventTitle: eventData.title,
-          eventDate,
-          eventTime,
-          eventLink,
-          emailOrigin: publicOrigin(request),
-          locationAddress: eventData.location_address || undefined,
-          onlineMeetingLink: eventData.online_meeting_link || undefined,
-        });
-      } catch (notifyError) {
-        console.error("Failed to send collaboration notifications:", notifyError);
-      }
-    }
-
-    return redirect(Routes.community.event(hostCommunity.slug, publicEventSlug(eventData)));
-  }
+  const eventPath = Routes.community.event(hostCommunity.slug, publicEventSlug(event));
+  const eventLink = Routes.absolute(publicOrigin(request), eventPath);
 
   if (intent === "reject") {
-    const { collaboration: rejectedCollab, error: rejectError } = await rejectCollaboration(
-      supabase,
-      collaborationId,
-    );
-
-    if (rejectError || !rejectedCollab) {
-      return {
-        success: false,
-        error: rejectError?.message || "Failed to reject collaboration",
-      };
+    const { collaboration: rejected, error } = await rejectCollaboration(supabase, collaborationId);
+    if (error || !rejected) {
+      return { success: false, error: error?.message || "Failed to reject collaboration" };
     }
 
-    return redirect(Routes.community.detail(slug ?? communityData.slug));
+    await notifyHostOfInviteAnswer({ answer: "declined", invite, eventLink });
+    return redirect(Routes.community.detail(coHostCommunity.slug));
   }
 
-  return { success: false, error: "Invalid intent" };
+  const { collaboration: accepted, error } = await acceptCollaboration(supabase, collaborationId);
+  if (error || !accepted) {
+    return { success: false, error: error?.message || "Failed to accept collaboration" };
+  }
+
+  await notifyHostOfInviteAnswer({ answer: "accepted", invite, eventLink });
+
+  // A draft is not announced to members, and its public page does not exist
+  // yet: stay on the invite, which now shows it as accepted.
+  if (event.status !== "published") {
+    return redirect(Routes.community.collaborationInvite(coHostCommunity.slug, collaborationId));
+  }
+
+  const invitedAt = collaboration.created_at ? new Date(collaboration.created_at).getTime() : null;
+  const eventCreatedAt = event.created_at ? new Date(event.created_at).getTime() : null;
+  // Invited within five minutes of creating the event: treat it as a new event.
+  const isNewEvent =
+    invitedAt !== null && eventCreatedAt !== null && Math.abs(invitedAt - eventCreatedAt) < 5 * 60 * 1000;
+
+  const start = event.start_time ? new Date(event.start_time) : null;
+
+  try {
+    await notifyCollaborationAccepted({
+      hostCommunityId: hostCommunity.id,
+      coHostCommunityId: coHostCommunity.id,
+      isNewEvent,
+      eventTitle: event.title,
+      eventDate: start
+        ? start.toLocaleDateString("en-US", {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+          })
+        : "TBD",
+      eventTime: start
+        ? start.toLocaleTimeString("en-US", {
+            hour: "numeric",
+            minute: "2-digit",
+            timeZoneName: "short",
+          })
+        : "TBD",
+      eventLink,
+      emailOrigin: publicOrigin(request),
+      locationAddress: event.location_address || undefined,
+    });
+  } catch (notifyError) {
+    console.error("Failed to send collaboration notifications:", notifyError);
+  }
+
+  return redirect(eventPath);
 }

@@ -96,7 +96,12 @@ export function EventRegistrationCard({
 					}
 				>
 					<Activity mode={isOwnerOrAdmin ? "visible" : "hidden"}>
-						<AdminManagementView event={event} community={community} isExternalEvent={isExternalEvent} />
+						<AdminManagementView
+							event={event}
+							community={community}
+							isExternalEvent={isExternalEvent}
+							dashboardSlug={userData.manageCommunitySlug}
+						/>
 					</Activity>
 
 					<Activity

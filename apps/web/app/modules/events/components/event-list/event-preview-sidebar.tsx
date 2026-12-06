@@ -1,3 +1,4 @@
+import { fetchEventAccessClient } from "~/modules/events/data/event-access.client";
 import { useNavigate, Form, useNavigation, useFetcher } from "react-router";
 import { useState, useEffect, useRef, useMemo } from "react";
 import dayjs from "dayjs";
@@ -94,6 +95,7 @@ export function EventPreviewSidebar({
     role: "host" | "co-host";
   }>>([]);
   const [isOwnerOrAdmin, setIsOwnerOrAdmin] = useState(false);
+  const [manageSlug, setManageSlug] = useState<string | null>(null);
   const lastSubmittedIntentRef = useRef<SubmissionIntent | null>(null);
   const prevEventIdRef = useRef<string | null>(null);
   const trackingContext = useMemo(
@@ -413,34 +415,22 @@ export function EventPreviewSidebar({
     trackingContext,
   ]);
 
-  // Check if current user is owner/admin of the community (for Manage CTA)
+  // Host and co-host admins get the Manage CTA, linked to their own dashboard.
   useEffect(() => {
-    if (!open || !user || !community) return;
+    if (!open || !user || !event?.id) return;
 
     let mounted = true;
     (async () => {
-      try {
-        const supabase = createClient();
-        const { data: membership } = await supabase
-          .from("community_members")
-          .select("role")
-          .eq("community_id", community.id)
-          .eq("user_id", user.id)
-          .maybeSingle();
-
-        if (!mounted) return;
-        setIsOwnerOrAdmin(
-          !!membership && (membership.role === "owner" || membership.role === "admin")
-        );
-      } catch (err) {
-        console.error("Error checking community membership:", err);
-      }
+      const access = await fetchEventAccessClient(event.id);
+      if (!mounted) return;
+      setIsOwnerOrAdmin(!!access);
+      setManageSlug(access?.dashboardSlug ?? null);
     })();
 
     return () => {
       mounted = false;
     };
-  }, [open, user?.id, community?.id]);
+  }, [open, user?.id, event?.id]);
 
   // Monitor fetcher data for successful registration
   useEffect(() => {
@@ -829,7 +819,7 @@ export function EventPreviewSidebar({
               </div>
               {isOwnerOrAdmin ? (
                 <Button asChild className="w-[20rem]" size="lg">
-                  <a href={`/dashboard/${community.slug}/events`}>
+                  <a href={`/dashboard/${manageSlug ?? community.slug}/events`}>
                     Manage Event
                   </a>
                 </Button>

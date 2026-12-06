@@ -732,6 +732,8 @@ interface EventRegistrationNotificationEmailData {
   registrationCount?: number;
   totalGain?: string;
   paymentStatus?: "receipt_sent" | "pays_at_door" | "marked_paid";
+  canManagePayments?: boolean;
+  manageLink?: string;
 }
 
 interface PaymentRequestEmailData {
@@ -2070,6 +2072,8 @@ export async function sendEventRegistrationNotificationEmail(
       registrationCount,
       totalGain,
       paymentStatus,
+      canManagePayments,
+      manageLink,
     }) => {
       return {
         to: recipientEmail,
@@ -2094,6 +2098,8 @@ export async function sendEventRegistrationNotificationEmail(
           registrationCount,
           totalGain,
           paymentStatus,
+          canManagePayments,
+          manageLink,
         }),
         metadata: {
           template: "EventRegistrationNotificationEmail",

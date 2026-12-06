@@ -170,6 +170,11 @@ export default [
     "routes/api/internal/paid-registration-email.tsx",
   ),
   route("api/events/check-in", "routes/api/events/check-in.tsx"),
+  route("api/events/access", "routes/api/events/access.tsx"),
+  route(
+    "api/events/delete-registration",
+    "routes/api/events/delete-registration.tsx",
+  ),
   route(
     "api/announcements/new-announcement-notification",
     "routes/api/announcements/new-announcement-notification.tsx",

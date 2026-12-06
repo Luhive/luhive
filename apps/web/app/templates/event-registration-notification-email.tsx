@@ -30,6 +30,13 @@ interface EventRegistrationNotificationEmailProps {
 	 * yet. `marked_paid`: an organiser confirmed the payment.
 	 */
 	paymentStatus?: "receipt_sent" | "pays_at_door" | "marked_paid";
+	/**
+	 * False for a co-host's admins: only the host marks payments as paid, so
+	 * the email must not ask them to. Defaults to true.
+	 */
+	canManagePayments?: boolean;
+	/** The recipient's own dashboard page for this event's registrants. */
+	manageLink?: string;
 }
 
 export const EventRegistrationNotificationEmail = ({
@@ -46,6 +53,8 @@ export const EventRegistrationNotificationEmail = ({
 	registrationCount,
 	totalGain,
 	paymentStatus,
+	canManagePayments = true,
+	manageLink,
 }: EventRegistrationNotificationEmailProps) => {
 	const isReceiptSent = paymentStatus === "receipt_sent";
 	const isPayAtDoor = paymentStatus === "pays_at_door";
@@ -94,11 +103,15 @@ export const EventRegistrationNotificationEmail = ({
 	if (isReceiptSent) {
 		eyebrow = "Receipt received";
 		preview = `${registrantName} sent a receipt for ${eventTitle}`;
-		summary = ` sent a receipt for ${ticketPrice}. Check it and mark them as paid.`;
+		summary = canManagePayments
+			? ` sent a receipt for ${ticketPrice}. Check it and mark them as paid.`
+			: ` sent a receipt for ${ticketPrice}. ${hostCommunityName} will check it and confirm the payment.`;
 	} else if (isPayAtDoor) {
 		eyebrow = "Pays at the door";
 		preview = `${registrantName} will pay ${ticketPrice} in cash at the door`;
-		summary = ` will pay ${ticketPrice} in cash at the door. Their spot is already confirmed. Mark them as paid when you have the cash.`;
+		summary = canManagePayments
+			? ` will pay ${ticketPrice} in cash at the door. Their spot is already confirmed. Mark them as paid when you have the cash.`
+			: ` will pay ${ticketPrice} in cash at the door. Their spot is already confirmed. ${hostCommunityName} collects the payment.`;
 	} else if (isMarkedPaid) {
 		eyebrow = "Payment confirmed";
 		preview =
@@ -131,7 +144,7 @@ export const EventRegistrationNotificationEmail = ({
 			</Paragraph>
 			<SectionLabel>Registration details</SectionLabel>
 			<DetailsCard rows={rows} />
-			<CtaButton href={eventLink}>View registrants →</CtaButton>
+			<CtaButton href={manageLink ?? eventLink}>View registrants →</CtaButton>
 		</EmailLayout>
 	);
 };

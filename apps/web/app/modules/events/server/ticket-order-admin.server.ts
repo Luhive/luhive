@@ -6,6 +6,7 @@ import {
 } from "~/modules/events/data/ticket-orders-repo.server";
 import { createServiceRoleClient } from "~/shared/lib/supabase/server";
 import { requireEventManager } from "~/modules/events/server/require-event-manager.server";
+import { requireEventCapability } from "~/modules/events/server/event-access.server";
 import { confirmTicketOrder } from "~/modules/events/server/payments/confirm-ticket-order.server";
 import { sendPaidRegistrationConfirmation } from "~/modules/events/server/payments/send-paid-registration-confirmation.server";
 import { publicOrigin } from "~/shared/lib/http/public-origin.server";
@@ -16,10 +17,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
     return Response.json({ error: "Missing eventId" }, { status: 400 });
   }
 
-  const manager = await requireEventManager(request, eventId);
-  if (!manager.ok) {
-    const status = manager.error === "Unauthorized" ? 401 : 403;
-    return Response.json({ error: manager.error }, { status });
+  // Co-hosts may see who has paid; changing it stays with the host (action below).
+  const access = await requireEventCapability(request, eventId, "viewPaymentStatus");
+  if (!access.ok) {
+    return Response.json({ error: access.error }, { status: access.status });
   }
 
   const orders = await listTicketOrderStatusesForEvent(eventId);

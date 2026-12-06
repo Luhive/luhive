@@ -33,7 +33,7 @@ interface SendRemindersRequest {
   secret?: string;
 }
 
-const CRON_SECRET = process.env.CRON_SECRET || "development-secret";
+const CRON_SECRET = process.env.CRON_SECRET;
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const EMAIL_SENDER = process.env.EMAIL_SENDER || "events@events.luhive.com";
 const FROM_EMAIL_ADDRESS = process.env.EMAIL_SENDER?.includes("<")
@@ -132,7 +132,8 @@ interface EventRegistration {
 async function sendRemindersHandler(body: SendRemindersRequest) {
   const { reminderTime, secret } = body;
 
-  if (secret !== CRON_SECRET) {
+  // Fails closed: without a configured secret nobody can trigger a run.
+  if (!CRON_SECRET || secret !== CRON_SECRET) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 

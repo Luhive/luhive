@@ -10,6 +10,7 @@ import {
 } from "~/modules/events/data/collaborations-repo.server";
 import type { CollaborationInviteEventPreview } from "~/modules/events/model/collaboration-invite.types";
 import { publicOrigin } from "~/shared/lib/http/public-origin.server";
+import { notifyCollaborationAccepted } from "~/modules/events/server/notify-collaboration-accepted.server";
 
 export async function action({ request, params }: ActionFunctionArgs) {
   const { supabase } = createClient(request);
@@ -111,46 +112,23 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
     const eventLink = Routes.absolute(publicOrigin(request), Routes.community.event(hostCommunity.slug, publicEventSlug(eventData)));
 
-    console.log("=== Collaboration Notification Debug ===");
-    console.log("isNewEvent:", isNewEvent);
-    console.log("event.created_at:", eventData.created_at);
-    console.log("collaboration.created_at:", collaboration.created_at);
-    console.log("hostCommunity.id:", hostCommunity.id);
-    console.log("hostCommunity.name:", hostCommunity.name);
-    console.log("coHostCommunityId:", coHostCommunityData?.id);
-
-    const notificationType = isNewEvent
-      ? "collaboration-accepted-new-event"
-      : "collaboration-accepted-existing-event";
-    console.log("notificationType:", notificationType);
-
-    try {
-      const response = await fetch(
-        `${publicOrigin(request)}/api/events/collaboration-notification`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            type: notificationType,
-            eventId: eventData.id,
-            hostCommunityId: hostCommunity.id,
-            hostCommunityName: hostCommunity.name,
-            coHostCommunityId: coHostCommunityData?.id,
-            eventTitle: eventData.title,
-            eventDate,
-            eventTime,
-            eventLink,
-            locationAddress: eventData.location_address || undefined,
-            onlineMeetingLink: eventData.online_meeting_link || undefined,
-          }),
-        },
-      );
-
-      const responseText = await response.text();
-      console.log("Notification API response status:", response.status);
-      console.log("Notification API response:", responseText);
-    } catch (notifyError) {
-      console.error("Failed to trigger community notifications:", notifyError);
+    if (coHostCommunityData?.id) {
+      try {
+        await notifyCollaborationAccepted({
+          hostCommunityId: hostCommunity.id,
+          coHostCommunityId: coHostCommunityData.id,
+          isNewEvent,
+          eventTitle: eventData.title,
+          eventDate,
+          eventTime,
+          eventLink,
+          emailOrigin: publicOrigin(request),
+          locationAddress: eventData.location_address || undefined,
+          onlineMeetingLink: eventData.online_meeting_link || undefined,
+        });
+      } catch (notifyError) {
+        console.error("Failed to send collaboration notifications:", notifyError);
+      }
     }
 
     return redirect(Routes.community.event(hostCommunity.slug, publicEventSlug(eventData)));

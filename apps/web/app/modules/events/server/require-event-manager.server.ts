@@ -4,15 +4,43 @@ export type EventManagerResult =
   | { ok: true; userId: string }
   | { ok: false; error: string };
 
+export type EventHostAdminResult =
+  | { ok: true; userId: string; communityId: string }
+  | { ok: false; error: string };
+
 /**
- * Who may manage an event's payments: a host or co-host community's owner or
- * admin, or the community's creator. Same rule as the registration status
- * update.
+ * Who may manage an event's payments. Today this is the host community's
+ * owner, admin or creator only: co-hosts are not admitted.
  */
 export async function requireEventManager(
   request: Request,
   eventId: string,
 ): Promise<EventManagerResult> {
+  const host = await requireHostCommunityAdmin(request, eventId, ["host", "co-host"]);
+  return host.ok ? { ok: true, userId: host.userId } : host;
+}
+
+/**
+ * Proves the caller is an owner or admin (or the creator) of the community
+ * that hosts the event, and returns that community's id as stored on the
+ * event. Use the returned id, never one sent by the client.
+ */
+export async function requireEventHostAdmin(
+  request: Request,
+  eventId: string,
+): Promise<EventHostAdminResult> {
+  return requireHostCommunityAdmin(request, eventId, ["host"]);
+}
+
+/**
+ * `roles` is the role the host community's own collaboration row may carry.
+ * It does not admit other communities: only the event's community is checked.
+ */
+async function requireHostCommunityAdmin(
+  request: Request,
+  eventId: string,
+  roles: Array<"host" | "co-host">,
+): Promise<EventHostAdminResult> {
   const { supabase } = createClient(request);
   const {
     data: { user },
@@ -36,7 +64,7 @@ export async function requireEventManager(
     .select("role")
     .eq("event_id", eventId)
     .eq("community_id", event.community_id)
-    .in("role", ["host", "co-host"])
+    .in("role", roles)
     .eq("status", "accepted")
     .single();
   if (!collaboration) {
@@ -60,5 +88,5 @@ export async function requireEventManager(
     }
   }
 
-  return { ok: true, userId: user.id };
+  return { ok: true, userId: user.id, communityId: event.community_id };
 }

@@ -6,7 +6,7 @@ import type { Database, Json } from "~/shared/models/database.types";
 import { resolveEventPrice } from "~/modules/events/server/resolve-event-price.server";
 import { resolveEventPaymentInstructions } from "~/modules/events/server/payments/resolve-event-payment-instructions.server";
 import { saveEventPaymentInstructions } from "~/modules/events/data/event-payment-instructions-repo.server";
-import { requireEventManager } from "~/modules/events/server/require-event-manager.server";
+import { requireEventHostAdmin } from "~/modules/events/server/require-event-manager.server";
 
 type EventType = Database["public"]["Enums"]["event_type"];
 type EventStatus = Database["public"]["Enums"]["event_status"];
@@ -60,14 +60,6 @@ export async function eventUpdateAction({
 }: ActionFunctionArgs): Promise<EventUpdateResult | EventUpdateError | Response> {
   const { supabase } = createClient(request);
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { success: false, error: "You must be logged in" };
-  }
-
   let payload: EventUpdatePayload;
   try {
     payload = await request.json();
@@ -77,7 +69,6 @@ export async function eventUpdateAction({
 
   const {
     eventId,
-    communityId,
     communitySlug,
     title,
     description,
@@ -106,19 +97,24 @@ export async function eventUpdateAction({
     reminderMessage,
   } = payload;
 
-  // Verify caller is host community
-  const { data: collaboration } = await supabase
-    .from("event_collaborations")
-    .select("role")
-    .eq("event_id", eventId)
-    .eq("community_id", communityId)
-    .eq("role", "host")
-    .eq("status", "accepted")
-    .single();
-
-  if (!collaboration) {
-    return { success: false, error: "Only host community can update event details" };
+  // Reminders, hackathon settings and payment instructions are written with
+  // the service role below, so the caller must be proven to administer the
+  // host community first. The community id comes from the stored event, not
+  // from the request body.
+  if (!eventId) {
+    return { success: false, error: "Event ID required" };
   }
+  const host = await requireEventHostAdmin(request, eventId);
+  if (!host.ok) {
+    return {
+      success: false,
+      error:
+        host.error === "Unauthorized"
+          ? "You must be logged in"
+          : "Only host community can update event details",
+    };
+  }
+  const communityId = host.communityId;
 
   const { data: existingEvent } = await supabase
     .from("events")
@@ -149,15 +145,6 @@ export async function eventUpdateAction({
   });
   if (!paymentInstructions.ok) {
     return { success: false, error: paymentInstructions.error };
-  }
-
-  // The instructions are written with the service role, so the caller must be
-  // proven to manage this event before anything is saved.
-  if (paymentInstructions.instructions) {
-    const manager = await requireEventManager(request, eventId);
-    if (!manager.ok) {
-      return { success: false, error: manager.error };
-    }
   }
 
   const { error: eventError } = await supabase

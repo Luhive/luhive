@@ -129,7 +129,6 @@ export class Routes {
       scheduleUpdate: `${API_BASE}/events/schedule-update`,
       sendReminders: `${API_BASE}/events/send-reminders`,
       newEventNotification: `${API_BASE}/events/new-event-notification`,
-      collaborationNotification: `${API_BASE}/events/collaboration-notification`,
       registrationConfirmation: `${API_BASE}/events/registration-confirmation`,
       checkIn: `${API_BASE}/events/check-in`,
     },

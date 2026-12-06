@@ -166,10 +166,6 @@ export default [
     "routes/api/events/new-event-notification.tsx",
   ),
   route(
-    "api/events/collaboration-notification",
-    "routes/api/events/collaboration-notification.tsx",
-  ),
-  route(
     "api/events/registration-confirmation",
     "routes/api/events/registration-confirmation.tsx",
   ),

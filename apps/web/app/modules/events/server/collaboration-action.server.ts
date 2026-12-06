@@ -14,6 +14,7 @@ import { sendCollaborationInviteEmail, sendCollaborationAcceptedEmail } from "~/
 import { resolvePublicEvent } from "~/modules/events/server/resolve-public-event.server";
 import { publicEventSlug } from "~/modules/events/utils/event-slug";
 import { publicOrigin } from "~/shared/lib/http/public-origin.server";
+import { notifyCollaborationAccepted } from "~/modules/events/server/notify-collaboration-accepted.server";
 
 export type CollaborationActionData = {
   success?: boolean;
@@ -304,44 +305,21 @@ export async function collaborationAction({
 
     const eventLink = Routes.absolute(publicOrigin(request), Routes.community.event(slug, publicEventSlug(event)));
 
-    // Trigger community member notifications
-    console.log("=== Collaboration Notification Debug ===");
-    console.log("isNewEvent:", isNewEvent);
-    console.log("event.created_at:", event.created_at);
-    console.log("collaboration.created_at:", collaboration.created_at);
-    console.log("event.community_id:", event.community_id);
-    console.log("hostCommunity.name:", hostCommunity.name);
-    console.log("coHostCommunityId:", collaboration.community_id);
-    
-    const notificationType = isNewEvent ? 'collaboration-accepted-new-event' : 'collaboration-accepted-existing-event';
-    console.log("notificationType:", notificationType);
-    
     try {
-      const response = await fetch(`${publicOrigin(request)}/api/events/collaboration-notification`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          type: notificationType,
-          eventId,
-          hostCommunityId: event.community_id,
-          hostCommunityName: hostCommunity.name,
-          coHostCommunityId: collaboration.community_id,
-          eventTitle: event.title,
-          eventDate,
-          eventTime,
-          eventLink,
-          locationAddress: event.location_address || undefined,
-          onlineMeetingLink: event.online_meeting_link || undefined,
-        }),
+      await notifyCollaborationAccepted({
+        hostCommunityId: event.community_id,
+        coHostCommunityId: collaboration.community_id,
+        isNewEvent,
+        eventTitle: event.title,
+        eventDate,
+        eventTime,
+        eventLink,
+        emailOrigin: publicOrigin(request),
+        locationAddress: event.location_address || undefined,
+        onlineMeetingLink: event.online_meeting_link || undefined,
       });
-      
-      const responseText = await response.text();
-      console.log("Notification API response status:", response.status);
-      console.log("Notification API response:", responseText);
     } catch (notifyError) {
-      console.error("Failed to trigger community notifications:", notifyError);
+      console.error("Failed to send collaboration notifications:", notifyError);
       // Don't fail the request if notification fails
     }
 

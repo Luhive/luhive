@@ -145,6 +145,39 @@ export interface CommunityVisits {
   visited_at: Generated<Timestamp | null>;
 }
 
+export interface DirectoryDownloads {
+  created_at: Generated<Timestamp>;
+  filters: Generated<Json>;
+  id: Generated<string>;
+  listing: string;
+  row_count: number;
+  user_id: string;
+}
+
+export interface DirectoryEmbeddings {
+  content_hash: string;
+  embedding: string;
+  entry_slug: string;
+  listing: string;
+}
+
+export interface DirectoryEntries {
+  data: Json;
+  listing: string;
+  position: number;
+  slug: string;
+}
+
+export interface DirectoryIntents {
+  created_at: Generated<Timestamp>;
+  id: Generated<string>;
+  listing: string;
+  matched_slugs: Generated<string[]>;
+  prompt: string;
+  saved: Generated<boolean>;
+  user_id: string;
+}
+
 export interface EventCertificateEvents {
   certificate_code: string;
   channel: string;
@@ -545,6 +578,10 @@ export interface DB {
   community_invites: CommunityInvites;
   community_members: CommunityMembers;
   community_visits: CommunityVisits;
+  "directory.downloads": DirectoryDownloads;
+  "directory.embeddings": DirectoryEmbeddings;
+  "directory.entries": DirectoryEntries;
+  "directory.intents": DirectoryIntents;
   event_certificate_events: EventCertificateEvents;
   event_certificates: EventCertificates;
   event_collaborations: EventCollaborations;

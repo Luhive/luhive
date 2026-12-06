@@ -6,13 +6,13 @@ Date: 2026-12-06. Read-only audit of the event collaboration (co-host) flow: pub
 
 ## Fix status
 
-Updated 2026-12-06, after four PRs merged to `main` and deployed to luhive.com.
+Updated 2026-12-06, after five PRs merged to `main` and deployed to luhive.com, and migration 0023 applied to the production database.
 
 | | Count | Issues |
 |---|---|---|
-| Fixed | 16 | SEC-2, SEC-4, SEC-7, SEC-11, PUB-1, PUB-2, DSH-1 to DSH-6, DSH-10, EML-1, EML-4, EML-11 |
+| Fixed | 20 | SEC-1 to SEC-7, SEC-11, PUB-1, PUB-2, DSH-1 to DSH-6, DSH-10, EML-1, EML-4, EML-11 |
 | Partly fixed | 2 | DSH-7, EML-2 |
-| Open | 33 | Everything else, including criticals SEC-1 and SEC-3 and highs SEC-5, SEC-6, INV-1, EML-3 |
+| Open | 29 | Everything else, including highs INV-1 and EML-3. No critical issue is open |
 
 | PR | Contents |
 |---|---|
@@ -20,6 +20,7 @@ Updated 2026-12-06, after four PRs merged to `main` and deployed to luhive.com.
 | [#207](https://github.com/Luhive/luhive/pull/207) | SEC-11 |
 | [#208](https://github.com/Luhive/luhive/pull/208) | PUB-1, EML-1, EML-4 |
 | [#209](https://github.com/Luhive/luhive/pull/209) | Co-host permissions: PUB-2, DSH-1 to DSH-6, DSH-10, part of DSH-7 and EML-2 |
+| [#210](https://github.com/Luhive/luhive/pull/210) | RLS migration 0023: SEC-1, SEC-3, SEC-5, SEC-6 |
 
 Shipped but not verified:
 
@@ -51,12 +52,12 @@ Shipped but not verified:
 
 | ID | Degree | Problem | Where | St. | Fix |
 |---|---|---|---|---|---|
-| SEC-1 | Critical | Any user can insert themselves into any community as `owner` (policy only checks `user_id`); "Admins can update memberships" has no WITH CHECK | baseline:1647, 1294 | S (depends on table grants) | Open |
+| SEC-1 | Critical | Any user can insert themselves into any community as `owner` (policy only checks `user_id`); "Admins can update memberships" has no WITH CHECK | baseline:1647, 1294 | S (depends on table grants) | **Fixed** (#210) |
 | SEC-2 | Critical | `/api/events/collaboration-notification` has no auth: anyone can email all members of any community from Luhive's sender with arbitrary title and link; also logs member emails | `routes/api/events/collaboration-notification.tsx:8` | C | **Fixed** (#206) |
-| SEC-3 | Critical | Collaboration UPDATE policy lets an admin rewrite `event_id`, `role`, `status` on their own row: become host or accepted co-host of any event, read its registrations, check people in | baseline:1529 | C (policy text) | Open |
+| SEC-3 | Critical | Collaboration UPDATE policy lets an admin rewrite `event_id`, `role`, `status` on their own row: become host or accepted co-host of any event, read its registrations, check people in | baseline:1529 | C (policy text) | **Fixed** (#210) |
 | SEC-4 | Critical | Event update checks the `communityId` in the payload, not the caller; reminders, hackathon flags and custom questions are then written with the service role, so any logged-in user can overwrite them | `modules/events/server/event-update-action.server.ts:109` | C | **Fixed** (#206) |
-| SEC-5 | High | Collaboration INSERT policy does not constrain `status` or target: a host admin can attach any community as an accepted co-host without consent | baseline:1515 | C | Open |
-| SEC-6 | High | Registrations SELECT policy ignores collaboration status: pending and rejected invitees (and moderators) can read attendee names, emails, phones, answers. Same gap on `event_visits` | baseline:1320, 1544 | C | Open |
+| SEC-5 | High | Collaboration INSERT policy does not constrain `status` or target: a host admin can attach any community as an accepted co-host without consent | baseline:1515 | C | **Fixed** (#210) |
+| SEC-6 | High | Registrations SELECT policy ignores collaboration status: pending and rejected invitees (and moderators) can read attendee names, emails, phones, answers. Same gap on `event_visits` | baseline:1320, 1544 | C | **Fixed** (#210) |
 | SEC-7 | Medium | `CRON_SECRET` falls back to `"development-secret"`; if the env var is missing, anyone can trigger reminder runs | `modules/events/server/api-send-reminders.server.tsx:36` | S | **Fixed** (#206) |
 | SEC-8 | Low | All collaboration rows are publicly readable, including pending/rejected and `invited_by` ids | baseline:1597 | C | Open |
 | SEC-9 | Low | `event_reminders` / `sent_reminders` policies compare membership id to community id, so they never match (harmless today, writes use service role) | baseline:1543, 1686 | C | Open |
@@ -157,13 +158,17 @@ Implemented in `modules/events/model/event-access.ts` (`eventCapabilities`) and 
 ## Remaining work, in suggested order
 
 1. **Verify what shipped**: the four items under "Shipped but not verified" above.
-2. **RLS migration**: SEC-1, SEC-3, SEC-5, SEC-6, plus DSH-8, DSH-9, SEC-8, SEC-9. Needs the production policy and grants check first. The app no longer depends on RLS for co-host writes, so the policies can be tightened freely.
+2. **RLS**: SEC-1, SEC-3, SEC-5 and SEC-6 are done (#210, migration `0023_tighten_collaboration_rls.sql`, 52 tests in `apps/core-api/test/rls.db.test.ts`). Further RLS hardening is parked on purpose, because data access is moving to separate backend APIs. Known and left open:
+   - A registrant can update their own `event_registrations` row (`approval_status`, `is_verified`, `is_attended`, `checkin_token`) and insert an already-approved one, skipping approval and payment. Worth watching until the API move.
+   - An admin can delete the owner's `community_members` row.
+   - A community can be inserted already `verified`.
+   - `kysely_migration` and `kysely_migration_lock` are writable by `anon` (seen on validation, production not checked).
+   - DSH-8, DSH-9, SEC-8, SEC-9.
 3. **Co-host event editing**: a co-host mode for the edit page and form, and the rest of DSH-7.
 4. **Invite lifecycle and emails**: INV-*, EML-3, EML-7 (worth treating as high: it leaks the meeting link past payment), then the remaining EML-* and PUB-*.
 
 ## Not covered
 
-- Live production RLS and table grants (decides SEC-1 and SEC-3).
 - Luhive's actual `community_members` rows and `notify_registrations` values (decides EML-1 as the cause).
 - Attendee broadcasts, which live in the separate mail-service repo.
 - Delivery and spam placement of the emails.

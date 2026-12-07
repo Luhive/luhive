@@ -72,6 +72,11 @@ export default [
   // Mobile app waitlist (docs/mobile-app-waitlist.md)
   route("app", "routes/web/mobile-app.tsx"),
 
+  // Brand assets and guidelines
+  route("branding", "routes/web/branding.tsx"),
+  route("brand", "routes/web/branding-redirect.tsx", { id: "brand-redirect" }),
+  route("press", "routes/web/branding-redirect.tsx", { id: "press-redirect" }),
+
   // Dashboard: parent route owns :slug, children are relative
   route("dashboard/:slug", "routes/dashboard/layout.tsx", [
     index("routes/dashboard/overview.tsx"),

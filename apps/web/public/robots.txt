@@ -3,6 +3,8 @@
 User-agent: *
 Allow: /
 Allow: /app
+Allow: /branding
+Allow: /brand/
 Allow: /login
 Allow: /signup
 Allow: /create-community

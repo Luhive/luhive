@@ -29,6 +29,7 @@ export class Routes {
   static termsOfService = "/terms-of-service";
   static unsubscribe = "/unsubscribe";
   static mobileApp = "/app";
+  static branding = "/branding";
   static createCommunity = "/create-community";
   static createCommunitySuccess = "/create-community/success";
   static certificate = (code: string) => `/certificate/${code}`;

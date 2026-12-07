@@ -133,6 +133,12 @@ function FooterLegalLinks() {
       >
         Terms of Service
       </Link>
+      <Link
+        to="/branding"
+        className="text-[0.8125rem] leading-4 font-normal text-[#737373] underline decoration-[#737373] underline-offset-[0.2em]"
+      >
+        Brand assets
+      </Link>
     </>
   );
 }

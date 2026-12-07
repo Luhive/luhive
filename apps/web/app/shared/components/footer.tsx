@@ -20,6 +20,9 @@ export default function Footer() {
         <a href="#" className="hover:text-black transition text-xs opacity-70 font-sans">
           Help
         </a>
+        <Link to="/branding" className="hover:text-black transition text-xs opacity-70 font-sans">
+          Brand
+        </Link>
       </div>
 
       <div className="flex items-center gap-4 sm:gap-5">

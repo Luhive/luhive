@@ -1,4 +1,5 @@
 export { loader } from '~/modules/announcements/server/announcement-detail-loader.server';
+export { meta } from '~/modules/announcements/model/announcement-detail-meta';
 
 import { useLoaderData, Link } from 'react-router';
 import { ChevronLeft, Share2 } from 'lucide-react';
@@ -148,7 +149,7 @@ export default function AnnouncementDetail() {
                 size="sm"
                 className="w-fit"
               >
-                <time dateTime={announcement.created_at} className="text-xs">
+                <time dateTime={announcement.created_at} itemProp="datePublished" className="text-xs">
                   {formattedDate}
                 </time>
               </Button>

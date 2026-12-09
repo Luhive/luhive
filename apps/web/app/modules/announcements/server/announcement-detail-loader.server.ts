@@ -8,6 +8,7 @@ export type AnnouncementDetailLoaderData = {
     title: string;
     description: string;
     created_at: string;
+    updated_at: string;
     published: boolean;
     images: { id: string; image_url: string; sort_order: number }[];
   } | null;
@@ -73,6 +74,7 @@ export async function loader({
       title: announcement.title,
       description: announcement.description,
       created_at: announcement.created_at,
+      updated_at: announcement.updated_at ?? announcement.created_at,
       published: announcement.published,
       images: (images || []).map((img: any) => ({
         id: img.id,

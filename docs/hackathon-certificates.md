@@ -135,6 +135,18 @@ The point of a certificate is that people share it and tag Luhive.
 - **Links are tagged** `utm_source=linkedin|copy`, `utm_medium=certificate`, `utm_content=profile|post`.
 - **Measuring.** `event_certificate_events` (migration 0018) records a row per visitor view (with its utm_source, link-preview crawlers skipped) and per share action. `pnpm test-db certificates <event-slug>` (or `prod-db`) shows emailed, shared, shares by channel, views by source, and per person.
 
+## Attendance certificates
+
+Regular events (talks, meetups) reuse the same table, page, OG image and badge with one more award, `attendee` (migration 0024: `team_name` becomes nullable, required for every award except `attendee`). The card reads "Certificate of attendance", shows the date without a team line, and the LinkedIn caption drops the team and `#hackathon`.
+
+```
+pnpm certificates:attendance --event <slug> --community <slug> [--who attended|approved] [--dry-run] [--contacts out.csv] [--prod]
+```
+
+- `--who attended` (default) certifies people checked in at the door; `--who approved` certifies every approved registrant whose RSVP is going. With nobody checked in, the default refuses and says so.
+- Refuses hackathons. Safe to re-run; codes stay.
+- `--contacts` writes `Name,Email,Greeting,Event_title,Certificate_link` (owner-keyed links). Emails go through LuhiveMailService with the `attendance-certificate` template, not from the web app.
+
 ## Not doing
 
-Organizer UI, PDF, public leaderboard, claim flow, template editor, certificates for events that aren't hackathons. Revoking a certificate is a one-line SQL update to `revoked_at`.
+Organizer UI, PDF, public leaderboard, claim flow, template editor. Revoking a certificate is a one-line SQL update to `revoked_at`.

@@ -9,7 +9,9 @@ export const meta: MetaFunction = ({ data }) => {
 
   const { cert, pageUrl, imageUrl } = loaded;
   const title = `${cert.recipientName}: ${Certificate.headline(cert)}`;
-  const description = `${Certificate.label(cert.award)} with ${Certificate.teamLabel(cert.teamName)}. Issued by ${cert.communityName} on Luhive.`;
+  const description = cert.teamName
+    ? `${Certificate.label(cert.award)} with ${Certificate.teamLabel(cert.teamName)}. Issued by ${cert.communityName} on Luhive.`
+    : `Certificate of attendance. Issued by ${cert.communityName} on Luhive.`;
 
   return [
     { title },

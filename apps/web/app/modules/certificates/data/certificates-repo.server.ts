@@ -10,7 +10,7 @@ type CertificateRecord = {
   user_id: string | null;
   recipient_email: string;
   recipient_name: string;
-  team_name: string;
+  team_name: string | null;
   award: Award;
   event_title: string;
   event_date: string;

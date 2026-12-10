@@ -9,7 +9,7 @@ export function CertificateVisitorCta({ communityName, communitySlug }: { commun
   return (
     <div className="flex flex-col items-center gap-3 text-center">
       <p className="text-[15px] text-balance text-[#111]">
-        <span className="font-medium">{communityName}</span> runs hackathons like this on Luhive.
+        <span className="font-medium">{communityName}</span> runs events like this on Luhive.
       </p>
       <Link
         to={Routes.community.detail(communitySlug)}

@@ -1,15 +1,16 @@
-// Hackathon certificate rules. Pure, no I/O.
+// Certificate rules (hackathon placements and event attendance). Pure, no I/O.
 // import * as Certificate from "~/modules/certificates/model/certificate"
 // Spec: docs/hackathon-certificates.md
 
-export const AWARDS = ["place_1", "place_2", "place_3", "participant"] as const;
+export const AWARDS = ["place_1", "place_2", "place_3", "participant", "attendee"] as const;
 export type Award = (typeof AWARDS)[number];
 
 /** What the public page, OG image and profile badge show. No email, no ids beyond `code`. */
 export type PublicCertificate = {
   code: string;
   recipientName: string;
-  teamName: string;
+  /** Null for attendance certificates: regular events have no teams. */
+  teamName: string | null;
   award: Award;
   eventTitle: string;
   /** `YYYY-MM-DD`, the event's local date. */
@@ -27,6 +28,7 @@ const LABELS: Record<Award, string> = {
   place_2: "2nd Place",
   place_3: "3rd Place",
   participant: "Participant",
+  attendee: "Attendee",
 };
 
 /** One accent per award; the design is otherwise identical. */
@@ -35,6 +37,7 @@ const ACCENTS: Record<Award, string> = {
   place_2: "#8A949E",
   place_3: "#B06A35",
   participant: "#FF6D23",
+  attendee: "#FF6D23",
 };
 
 export function label(award: Award): string {
@@ -65,9 +68,25 @@ export function parseRank(raw: unknown): number | null {
 
 /** Sentence used as the certificate's headline: "1st Place at Spring Hackathon". */
 export function headline(cert: Pick<PublicCertificate, "award" | "eventTitle">): string {
+  if (cert.award === "attendee") return `Attended ${cert.eventTitle}`;
   return cert.award === "participant"
     ? `Participant in ${cert.eventTitle}`
     : `${label(cert.award)} at ${cert.eventTitle}`;
+}
+
+/** The small caps line at the top of the card and the OG image. */
+export function eyebrow(award: Award): string {
+  if (award === "attendee") return "Certificate of attendance";
+  return award === "participant" ? "Certificate of participation" : "Certificate of achievement";
+}
+
+/** "Team Uno · 12 October 2026", or just the date when there is no team. */
+export function detailLine(
+  cert: Pick<PublicCertificate, "teamName" | "eventDate">,
+  fitTeam: (team: string) => string = (team) => team,
+): string {
+  const date = formatDate(cert.eventDate);
+  return cert.teamName ? `${fitTeam(teamLabel(cert.teamName))} · ${date}` : date;
 }
 
 /** "Team Lubot", but "Team Uno" stays as is rather than "Team Team Uno". */
@@ -153,6 +172,14 @@ export const SHARE_HASHTAG = "#BuiltOnLuhive";
  * it ends on "@Luhive" for the person to pick from the list; the hint says so.
  */
 export function postCaption(cert: PublicCertificate, url: string): string {
+  if (cert.award === "attendee" || !cert.teamName) {
+    return [
+      `I attended ${cert.eventTitle}, hosted by ${cert.communityName}.`,
+      "Thanks to the speakers and the organizers for a great event.",
+      `My certificate: ${url}`,
+      `Issued via @Luhive ${SHARE_HASHTAG}`,
+    ].join("\n\n");
+  }
   const opening =
     cert.award === "participant"
       ? `I took part in ${cert.eventTitle}, hosted by ${cert.communityName}, building with ${teamLabel(cert.teamName)}.`

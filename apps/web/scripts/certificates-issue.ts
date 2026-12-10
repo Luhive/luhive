@@ -9,13 +9,11 @@
 // Validation by default; --prod for production (people only, never agents).
 // --dry-run prints every name and award and writes nothing.
 // --send also emails everyone whose certificate hasn't been emailed yet.
-import { randomInt } from "node:crypto";
 import { sql, type NodeClient } from "@luhive/db/node";
 import * as Certificate from "../app/modules/certificates/model/certificate";
 import { fail, readFlags } from "./test-env";
-import { findHackathon, loadAppEnv, openDb, readCsv, tidyName } from "./certificates-lib";
+import { findHackathon, loadAppEnv, newCode, openDb, readCsv, tidyName } from "./certificates-lib";
 
-const CODE_ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789"; // no 0/o, 1/l
 const SEND_GAP_MS = 600; // stays under Resend's per-second limit
 
 type Recipient = {
@@ -34,10 +32,6 @@ const eventSlug = typeof flags.event === "string" ? flags.event : undefined;
 const prod = flags.prod === true;
 if (!csvPath || !eventSlug) {
   fail("Usage: pnpm certificates:issue <certificates-review.csv> --event <slug> [--dry-run] [--send] [--prod]");
-}
-
-function newCode(): string {
-  return Array.from({ length: 10 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join("");
 }
 
 /** Reviewed rows → award per team id. Refuses anything still undecided. */
@@ -155,14 +149,14 @@ async function send(db: NodeClient, eventId: string) {
     code: string;
     recipient_email: string;
     recipient_name: string;
-    team_name: string;
+    team_name: string | null;
     award: Certificate.Award;
     event_title: string;
     community_name: string;
   }>`
     select id, code, recipient_email, recipient_name, team_name, award, event_title, community_name
     from event_certificates
-    where event_id = ${eventId} and revoked_at is null and emailed_at is null
+    where event_id = ${eventId} and revoked_at is null and emailed_at is null and award <> 'attendee'
     order by award, team_name`.execute(db);
 
   console.log(`\nEmailing ${rows.length} people from ${origin}`);
@@ -172,7 +166,7 @@ async function send(db: NodeClient, eventId: string) {
       await sendHackathonCertificateEmail({
         eventTitle: row.event_title,
         communityName: row.community_name,
-        teamName: row.team_name,
+        teamName: row.team_name ?? "",
         recipientName: row.recipient_name,
         place: row.award === "participant" ? null : Number(row.award.replace("place_", "")),
         certificateLink: `${origin}/certificate/${row.code}?k=${CertificateOwner.key(row.code)}`,

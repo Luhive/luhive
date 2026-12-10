@@ -27,7 +27,7 @@ const stampShadow = Art.perforatedStampSvg(STAMP.width, STAMP.height, "rgba(60,4
 
 function CertificateOgTemplate({ cert, markUrl }: { cert: Certificate.PublicCertificate; markUrl: string }): ReactNode {
   const accent = Certificate.accent(cert.award);
-  const eyebrow = cert.award === "participant" ? "CERTIFICATE OF PARTICIPATION" : "CERTIFICATE OF ACHIEVEMENT";
+  const eyebrow = Certificate.eyebrow(cert.award).toUpperCase();
   const frame = {
     left: STAMP.x + FRAME_INSET,
     top: STAMP.y + FRAME_INSET,
@@ -89,7 +89,7 @@ function CertificateOgTemplate({ cert, markUrl }: { cert: Certificate.PublicCert
             <div style={{ display: "flex", fontSize: 24, color: INK }}>{truncateOgText(cert.eventTitle, 40)}</div>
           </div>
           <div style={{ display: "flex", marginTop: 14, fontSize: 21, color: MUTED }}>
-            {`${truncateOgText(Certificate.teamLabel(cert.teamName), 40)} · ${Certificate.formatDate(cert.eventDate)}`}
+            {Certificate.detailLine(cert, (team) => truncateOgText(team, 40))}
           </div>
         </div>
 
@@ -148,7 +148,8 @@ function CertificateStoryTemplate({
   const accent = Certificate.accent(cert.award);
   const imageWidth = 1000;
   const imageHeight = Math.round((imageWidth * OG_IMAGE_HEIGHT) / OG_IMAGE_WIDTH);
-  const lead = cert.award === "participant" ? "I took part in" : `${Certificate.label(cert.award)} at`;
+  const lead =
+    cert.award === "attendee" ? "I attended" : cert.award === "participant" ? "I took part in" : `${Certificate.label(cert.award)} at`;
 
   return (
     <div

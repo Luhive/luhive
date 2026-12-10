@@ -23,7 +23,7 @@ const stampStyle: CSSProperties = {
 // The HTML twin of the OG image (certificate-og-image.server.tsx). Same order, same accent.
 export function CertificateCard({ cert }: { cert: Certificate.PublicCertificate }) {
   const accent = Certificate.accent(cert.award);
-  const eyebrow = cert.award === "participant" ? "Certificate of participation" : "Certificate of achievement";
+  const eyebrow = Certificate.eyebrow(cert.award);
 
   return (
     <div className="drop-shadow-[0_10px_18px_rgba(60,40,20,0.14)]">
@@ -58,7 +58,7 @@ export function CertificateCard({ cert }: { cert: Certificate.PublicCertificate 
               <span className="text-base font-medium text-[#141414]">{cert.eventTitle}</span>
             </div>
             <p className="mt-3 text-sm text-[#6E6E73]">
-              {Certificate.teamLabel(cert.teamName)} · {Certificate.formatDate(cert.eventDate)}
+              {Certificate.detailLine(cert)}
             </p>
           </div>
 

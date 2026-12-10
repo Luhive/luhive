@@ -19,6 +19,7 @@
     "prod-logs": "tsx scripts/prod-logs.ts",
     "certificates:match": "tsx scripts/certificates-match.ts",
     "certificates:issue": "tsx scripts/certificates-issue.ts",
+    "certificates:attendance": "tsx scripts/certificates-attendance.ts",
     "directory:import": "tsx scripts/directory-import.ts",
     "directory:embed": "tsx scripts/directory-embed.ts"
   },

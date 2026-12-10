@@ -1,4 +1,5 @@
-// Shared by certificates-match.ts and certificates-issue.ts. Spec: docs/hackathon-certificates.md
+// Shared by the certificates-* scripts. Spec: docs/hackathon-certificates.md
+import { randomInt } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -30,6 +31,13 @@ export function openDb(prod: boolean): NodeClient {
 export function loadAppEnv(prod: boolean) {
   const files = prod ? [".env.production"] : [".env.development", ".env.development.local"];
   for (const file of files) Object.assign(process.env, readEnvFile(resolve(appDir, file)));
+}
+
+const CODE_ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789"; // no 0/o, 1/l
+
+/** A certificate's public code: 10 unguessable characters (event_certificates_code_format). */
+export function newCode(): string {
+  return Array.from({ length: 10 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join("");
 }
 
 export type HackathonEvent = { id: string; title: string; community_slug: string };

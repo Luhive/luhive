@@ -1,3 +1,4 @@
+import { savePhone } from "~/modules/profile/data/profile-contacts-repo.server";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
@@ -39,33 +40,6 @@ type EventRegistrationUser = {
   email?: string | null;
   user_metadata?: Record<string, unknown> | null;
 };
-
-/**
- * Saves the phone on the profile so the next registration form is prefilled.
- * Best effort: a failure here must not fail the registration.
- */
-async function rememberProfilePhone(
-  serviceClient: ReturnType<typeof createServiceRoleClient>,
-  userId: string,
-  phone: string,
-) {
-  const { data: profile } = await serviceClient
-    .from("profiles")
-    .select("metadata")
-    .eq("id", userId)
-    .maybeSingle();
-  const metadata =
-    profile?.metadata && typeof profile.metadata === "object" && !Array.isArray(profile.metadata)
-      ? (profile.metadata as Record<string, unknown>)
-      : {};
-  if (metadata.phone === phone) return;
-
-  const { error } = await serviceClient
-    .from("profiles")
-    .update({ metadata: { ...metadata, phone } as import("~/shared/models/database.types").Json })
-    .eq("id", userId);
-  if (error) console.error("Failed to save phone to profile:", error);
-}
 
 function metadataName(user: EventRegistrationUser) {
   const value = user.user_metadata?.full_name ?? user.user_metadata?.name;
@@ -445,7 +419,8 @@ export async function completeEventRegistration({
   }
 
   if (canonicalPhone) {
-    await rememberProfilePhone(serviceClient, user.id, canonicalPhone);
+    // Prefills the next registration form. Best effort: it must not fail this one.
+    await savePhone(serviceClient, user.id, canonicalPhone);
   }
 
   const hackathonPlacement = await placeHackathonRegistration({

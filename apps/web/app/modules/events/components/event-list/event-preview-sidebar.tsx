@@ -486,14 +486,6 @@ export function EventPreviewSidebar({
       ((event.custom_questions as any)?.custom &&
         (event.custom_questions as any).custom.length > 0));
 
-  // Get user phone from profile metadata
-  const userPhone =
-    userProfile?.metadata &&
-    typeof userProfile.metadata === "object" &&
-    "phone" in userProfile.metadata
-      ? (userProfile.metadata as any).phone
-      : null;
-
   const eventUrl = buildEventUrl(community.slug, event);
 
   const handleCopyLink = () => {
@@ -959,7 +951,6 @@ export function EventPreviewSidebar({
         communityName={community.name}
         hasCustomQuestions={!!hasCustomQuestions}
         customQuestions={(event.custom_questions as CustomQuestionJson) ?? null}
-        userPhone={userPhone ?? undefined}
         trackingContext={trackingContext}
       />
       {hasCustomQuestions && (
@@ -971,7 +962,6 @@ export function EventPreviewSidebar({
           userName={userProfile?.full_name || undefined}
           userEmail={user?.email || undefined}
           userAvatarUrl={userProfile?.avatar_url || undefined}
-          userPhone={userPhone}
           onSubmit={handleCustomQuestionsSubmit}
           isSubmitting={isSubmitting}
         />

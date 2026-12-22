@@ -1,3 +1,4 @@
+import { findSavedPhone } from "~/modules/profile/data/profile-contacts-repo.server";
 import dayjs from "dayjs";
 import timezone from "dayjs/plugin/timezone";
 import { redirect } from "react-router";
@@ -310,12 +311,7 @@ export async function loader({
     cq && (cq.phone?.enabled || (cq.custom?.length ?? 0) > 0),
   );
 
-  const userPhone =
-    userProfile?.metadata &&
-    typeof userProfile.metadata === "object" &&
-    "phone" in userProfile.metadata
-      ? ((userProfile.metadata as { phone?: string }).phone ?? null)
-      : null;
+  const userPhone = u && cq?.phone?.enabled ? await findSavedPhone(supabase, u.id) : null;
 
   const isExternalEvent = event.registration_type === "external";
   const externalPlatformName =

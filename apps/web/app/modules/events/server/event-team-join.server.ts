@@ -1,3 +1,4 @@
+import { findSavedPhone } from "~/modules/profile/data/profile-contacts-repo.server";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import * as HackathonTeam from "~/modules/events/model/hackathon-team";
 import * as HackathonTeams from "~/modules/events/server/hackathon-team.server";
@@ -61,15 +62,11 @@ export async function loader({ request, params }: LoaderFunctionArgs): Promise<T
   const { data: profile } = user
     ? await supabase
         .from("profiles")
-        .select("full_name, avatar_url, metadata")
+        .select("full_name, avatar_url")
         .eq("id", user.id)
         .maybeSingle()
     : { data: null };
-  const profileMetadata =
-    profile?.metadata && typeof profile.metadata === "object" && !Array.isArray(profile.metadata)
-      ? (profile.metadata as { phone?: unknown })
-      : null;
-  const userPhone = typeof profileMetadata?.phone === "string" ? profileMetadata.phone : null;
+  const userPhone = user ? await findSavedPhone(supabase, user.id) : null;
 
   const inviteParam = new URL(request.url).searchParams.get("invite");
   const found = inviteParam && isUuid(inviteParam) ? await Teams.findTeamInvite(inviteParam) : null;

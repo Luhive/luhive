@@ -46,7 +46,7 @@ interface CustomQuestionsFormProps {
   userName?: string;
   userEmail?: string;
   userAvatarUrl?: string | null;
-  userPhone?: string | null; // From profiles.metadata.phone
+  userPhone?: string | null; // From profile_contacts, the user's own
   // For anonymous users (after name/email collection)
   anonymousName?: string;
   anonymousEmail?: string;

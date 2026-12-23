@@ -5,13 +5,26 @@ import { ClubHeader } from "~/modules/club-site/components/club-header";
 import { ClubHero } from "~/modules/club-site/components/club-hero";
 import { ClubValues } from "~/modules/club-site/components/club-values";
 import { useClubBrand } from "~/modules/club-site/hooks/use-club-brand";
+import { useTrackClubVisit } from "~/modules/club-site/hooks/use-track-club-visit";
 import type { ClubHome } from "~/modules/club-site/model/club-home.types";
+import type { VisitAnalytics } from "~/modules/community/utils/visit-tracker";
 import { JoinQuestionsPrompt } from "~/modules/join-questions/components/join-questions-prompt";
 import { Routes } from "~/shared/lib/routing/routes";
 
 /** The page at `/` on a club's own address. */
-export function ClubHomePage({ home }: { home: ClubHome }) {
+export function ClubHomePage({
+  home,
+  visitAnalytics,
+}: {
+  home: ClubHome;
+  visitAnalytics: VisitAnalytics;
+}) {
   const brand = useClubBrand();
+  useTrackClubVisit({
+    communityId: home.communityId,
+    communitySlug: brand?.communitySlug,
+    analytics: visitAnalytics,
+  });
   if (!brand) return null;
 
   return (

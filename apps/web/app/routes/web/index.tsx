@@ -40,7 +40,9 @@ export function meta({ loaderData }: Route.MetaArgs) {
 
 export default function HomePage() {
   const loaderData = useLoaderData<typeof loader>();
-  if ("clubHome" in loaderData) return <ClubHomePage home={loaderData.clubHome} />;
+  if ("clubHome" in loaderData) {
+    return <ClubHomePage home={loaderData.clubHome} visitAnalytics={loaderData.visitAnalytics} />;
+  }
   return <LandingPage hubPreview={loaderData.hubPreview} />;
 }
 

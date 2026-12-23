@@ -14,7 +14,7 @@ File paths and behaviour below were checked against `origin/main` at `b2d4963`.
 | 1 | Club address and login | `club_sites` | shipped 23 December 2026 |
 | 2 | Club page, based on the prototype, with the photo section | `club_site_photos` | built and tested locally 23 December 2026, not published |
 | 3 | Join questions and dashboard views | `community_join_questions` | built and tested locally 23 December 2026, not published |
-| 4 | Gallery, visit tracking, registration maintenance | one from the private file | photo section done in stage 2, the rest not started |
+| 4 | Gallery, visit tracking, registration maintenance | one from the private file | photo section done in stage 2, no upload page, visit tracking built locally |
 | 5 | Real content, full signup test, launch | none | not started |
 
 Update this table, and add an "As built" note under a stage, when it ships.
@@ -128,7 +128,7 @@ apps/web/app/modules/community/
   server/       join form and join answers handlers
   components/   join questions dialog
 apps/web/app/modules/dashboard/
-  components/   join questions settings, member answers, site photos
+  components/   join questions settings, member answers
 ```
 
 ---
@@ -359,7 +359,7 @@ Members also see login, sign-up and the event pages. On a club address:
 - The browser tab icon is the community's logo. Without a logo it stays Luhive's.
 - The prototype's member initials are left out, because they were invented.
 - The photo section of 6.1 was brought forward from stage 4: the table (migration 0027), the
-  grid and the full-screen viewer. Adding photos from the dashboard is still stage 4.
+  grid and the full-screen viewer. There is no page for adding photos (6.1).
 - The first photo is the large one. `club-gallery-layout.ts` fills complete rows for any
   number of photos from 1 to 24.
 - `AuthLayout` is not used by any page. The club logo comes from `AuthLogo`, used by login,
@@ -509,7 +509,7 @@ Browser:
 
 ## 6. Stage 4: gallery, visit tracking, registration maintenance
 
-Three separate commits, in this order: 6.3, 6.1, 6.2.
+Separate commits for 6.2 and 6.3. 6.1 is finished: the photo section shipped with stage 2.
 
 ### 6.1 Gallery
 
@@ -534,13 +534,10 @@ ON CONFLICT (id) DO NOTHING;
 
 - Use this new bucket and add **no** storage policies: anyone can view a photo by its link,
   only the server can write.
-- Upload goes through a server route: `findManagedCommunity`, then check the size (5 MB),
-  the real file type from its first bytes (JPEG, PNG, WebP; no SVG), and the limit of 24
-  photos. The server picks the file name.
-- Shrink to 1600 px on the long side in the browser before upload. Re-encoding also removes
+- **No upload page.** Ali decided on 23 December 2026 that fixed photos are enough. We add the
+  files and rows for a club ourselves, from outside this repo, because it is public.
+- Shrink photos to 1600 px on the long side and re-encode them first. Re-encoding also removes
   the location stored in phone photos. Check that it is gone.
-- Dashboard: a "Site" page, only for communities with a club site. Upload, alt text,
-  caption, date, order, delete, and the hero image. Deleting removes the file and the row.
 - Club page: the prototype's grid and lightbox. Fixed proportions so nothing jumps, lazy
   loading, arrow keys and Escape. Fewer than 8 photos must still look right. None: hidden.
 
@@ -567,8 +564,7 @@ cancelling; approve, reject and check-in from the dashboard.
 
 ### 6.4 Done when
 
-- [ ] A photo can be added, reordered and deleted, and only by the club's admins
-- [ ] An upload by a stranger, a fake image and an over-size file are refused
+- [ ] Photos we add have no location or other hidden data in the file
 - [ ] A visit to the club home raises the dashboard's count by one, a quick reload does not
 - [ ] Every registration path in 6.3 works after the change
 - [ ] Migrations applied to production one by one, each with Ali's go-ahead
@@ -597,7 +593,8 @@ Check the current Azure and Supabase setup before changing it. The certificate c
 3. Add the DNS record, hostname and redirect entry.
 4. Insert the `club_sites` row with status `draft`. Content goes straight to the database,
    never through this repo.
-5. Add photos, questions and events through the dashboard. This also tests it as the owner.
+5. Add the photos as in 6.1. Add questions and events through the dashboard, which also tests
+   it as the owner.
 6. Run the full test below on the real address.
 7. Show Ali. With his yes, set the status to `live`.
 

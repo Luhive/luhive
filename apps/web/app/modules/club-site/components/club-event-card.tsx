@@ -66,6 +66,9 @@ export function ClubEventCard({ event, communitySlug, position }: ClubEventCardP
           <span className="truncate">{event.placeLabel}</span>
         </p>
       )}
+      {event.priceLabel && (
+        <p className="mt-1.5 text-[15px] font-semibold max-[760px]:text-[14px]">{event.priceLabel}</p>
+      )}
     </Link>
   );
 }

@@ -1,3 +1,4 @@
+import { minorToMajorUnits } from "@luhive/domain/v1/money";
 import type { ClubEvent } from "~/modules/club-site/model/club-home.types";
 import { formatEventTimeRange } from "~/modules/hub/utils/format-event-schedule";
 
@@ -40,6 +41,13 @@ export function buildNextMeetupLabel(events: ClubEvent[], now: Date): string | n
     return `Next meetup · ${formatClubEventDate(startTime, timezone)}, ${formatEventTimeRange(startTime, null, timezone)}`;
   }
   return events.length > 0 ? "Meetup happening now" : null;
+}
+
+/** "20 AZN", or "12.50 AZN" when it is not a whole amount. Null when the event is free. */
+export function getClubEventPriceLabel(event: Pick<ClubEvent, "priceMinor" | "currency">) {
+  if (!event.priceMinor) return null;
+  const amount = minorToMajorUnits(event.priceMinor);
+  return `${Number.isInteger(amount) ? amount : amount.toFixed(2)} ${event.currency}`;
 }
 
 export function getEventPlaceLabel(event: Pick<ClubEvent, "isOnline" | "locationName">) {

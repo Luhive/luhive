@@ -15,6 +15,7 @@ import {
   findNextEvent,
   formatClubEventDate,
   formatClubPhotoDate,
+  getClubEventPriceLabel,
   getEventPlaceLabel,
   mergeClubEvents,
 } from "~/modules/club-site/model/club-events";
@@ -64,6 +65,7 @@ async function toEventCard(
     timeLabel: formatEventTimeRange(event.startTime, event.endTime, event.timezone),
     isOnline: event.isOnline,
     placeLabel: getEventPlaceLabel(event),
+    priceLabel: getClubEventPriceLabel(event),
     seatsLeft: await orFallback("seats left", findSeatsLeft(serviceClient, event), null),
   };
 }

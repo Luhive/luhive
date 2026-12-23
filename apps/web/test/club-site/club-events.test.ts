@@ -3,6 +3,7 @@ import {
   buildNextMeetupLabel,
   formatClubEventDate,
   formatClubPhotoDate,
+  getClubEventPriceLabel,
   getEventPlaceLabel,
   mergeClubEvents,
 } from "~/modules/club-site/model/club-events";
@@ -22,6 +23,8 @@ function createEvent(id: string, startTime: string): ClubEvent {
     isOnline: false,
     locationName: "Baku",
     capacity: null,
+    priceMinor: null,
+    currency: "AZN",
   };
 }
 
@@ -66,6 +69,14 @@ describe("event labels", () => {
   it("shows Online instead of a place", () => {
     expect(getEventPlaceLabel({ isOnline: true, locationName: "Baku" })).toBe("Online");
     expect(getEventPlaceLabel({ isOnline: false, locationName: null })).toBeNull();
+  });
+});
+
+describe("getClubEventPriceLabel", () => {
+  it("shows the price of a paid event only", () => {
+    expect(getClubEventPriceLabel({ priceMinor: 2000, currency: "AZN" })).toBe("20 AZN");
+    expect(getClubEventPriceLabel({ priceMinor: 1250, currency: "AZN" })).toBe("12.50 AZN");
+    expect(getClubEventPriceLabel({ priceMinor: null, currency: "AZN" })).toBeNull();
   });
 });
 

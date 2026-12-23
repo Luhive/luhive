@@ -1,5 +1,6 @@
 import { redirect } from "react-router";
 import type { ActionFunctionArgs } from "react-router";
+import { clubSiteContext } from "~/modules/club-site/server/club-site-context.server";
 import { Routes } from "~/shared/lib/routing/routes";
 import { createClient, createServiceRoleClient } from "~/shared/lib/supabase/server";
 import { notifyCommunityJoin } from "~/modules/community/server/notify-community-join.server";
@@ -78,7 +79,7 @@ async function buildOtpModalSuccessResponse(
   );
 }
 
-export async function action({ request }: ActionFunctionArgs) {
+export async function action({ request, context }: ActionFunctionArgs) {
   const { supabase, headers } = createClient(request);
   const formData = await request.formData();
 
@@ -391,6 +392,9 @@ export async function action({ request }: ActionFunctionArgs) {
   if (resolvedReturnTo) {
     return redirect(resolvedReturnTo, { headers });
   }
+
+  // On a club address everyone stays there, its owner too.
+  if (context.get(clubSiteContext)) return redirect(Routes.home, { headers });
 
   const { data: ownedCommunity } = await supabase
     .from("communities")

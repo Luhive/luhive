@@ -1,5 +1,6 @@
 import { redirect } from "react-router";
 import type { LoaderFunctionArgs } from "react-router";
+import { clubSiteContext } from "~/modules/club-site/server/club-site-context.server";
 import { createClient } from "~/shared/lib/supabase/server";
 import { Routes } from "~/shared/lib/routing/routes";
 
@@ -11,7 +12,7 @@ function getSafeReturnTo(returnTo: string | null): string | null {
   return returnTo.startsWith("/") ? returnTo : null;
 }
 
-export async function loader({ request }: LoaderFunctionArgs) {
+export async function loader({ request, context }: LoaderFunctionArgs) {
   const { supabase, headers } = createClient(request);
   const url = new URL(request.url);
 
@@ -31,6 +32,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
     if (returnTo) {
       return redirect(returnTo, { headers });
     }
+
+    // On a club address everyone stays there, its owner too.
+    if (context.get(clubSiteContext)) return redirect(Routes.home, { headers });
 
     const { data: community } = await supabase
       .from("communities")

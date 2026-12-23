@@ -1,10 +1,14 @@
 import { redirect } from "react-router";
-import { publicOrigin } from "~/shared/lib/http/public-origin.server";
+import {
+  clubSiteContext,
+  visitorOrigin,
+} from "~/modules/club-site/server/club-site-context.server";
+import { Routes } from "~/shared/lib/routing/routes";
 import { createClient } from "~/shared/lib/supabase/server";
 import type { ActionFunctionArgs } from "react-router";
 import { getSafeReturnTo } from "~/modules/auth/server/safe-return-to.server";
 
-export async function action({ request }: ActionFunctionArgs) {
+export async function action({ request, context }: ActionFunctionArgs) {
   const { supabase, headers } = createClient(request);
   const formData = await request.formData();
   const intent = (formData.get("intent") as string) || "password";
@@ -31,7 +35,10 @@ export async function action({ request }: ActionFunctionArgs) {
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
-        redirectTo: new URL("/auth/verify", publicOrigin(request)).toString(),
+        redirectTo: new URL(
+          "/auth/verify",
+          visitorOrigin(request, context.get(clubSiteContext)),
+        ).toString(),
       },
     });
 
@@ -73,6 +80,9 @@ export async function action({ request }: ActionFunctionArgs) {
     if (returnTo) {
       return redirect(returnTo, { headers });
     }
+
+    // On a club address everyone stays there, its owner too.
+    if (context.get(clubSiteContext)) return redirect(Routes.home, { headers });
 
     // Only check for user's created community if no redirect URL
     const { data: community, error: communityError } = await supabase

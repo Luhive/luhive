@@ -16,8 +16,6 @@ const SHARED_PATHS = [
   "/stats.js",
 ];
 
-const CLUB_HOME_PATHS: string[] = [Routes.home, Routes.hub, `${Routes.hub}/`];
-
 /** React Router adds this to its own data requests; it must not end up in the address bar. */
 const DATA_REQUEST_PARAM = "_routes";
 
@@ -55,7 +53,11 @@ export function findClubAddressRedirect({
   const query = withoutDataRequestParam(search);
   const communityPath = Routes.community.detail(clubSite.communitySlug);
   if (clubSite.status === "off") return `${luhiveOrigin}${communityPath}${query}`;
-  if (CLUB_HOME_PATHS.includes(pathname)) return `${communityPath}${query}`;
+  if (pathname === Routes.home) return null;
+
+  // The club's own page replaces both the hub and the community page.
+  const isReplacedByHome = [Routes.hub, communityPath].includes(pathname.replace(/\/$/, ""));
+  if (isReplacedByHome) return `${Routes.home}${query}`;
   if ([communityPath, ...SHARED_PATHS].some((base) => isPathWithin(pathname, base))) return null;
 
   // The dashboard, other communities and the rest of Luhive live on luhive.com.

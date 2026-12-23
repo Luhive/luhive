@@ -3,7 +3,8 @@ export { action } from "~/modules/auth/server/login-action.server";
 export { meta } from "~/modules/auth/model/login-meta";
 
 import { Form, Link, useActionData, useNavigation, useSearchParams } from "react-router";
-import LuhiveLogo from "~/assets/images/LuhiveLogo.svg";
+import { AuthLogo } from "~/modules/auth/components/auth-logo";
+import { useClubBrand } from "~/modules/club-site/hooks/use-club-brand";
 import { useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Input } from "~/shared/components/ui/input";
@@ -16,6 +17,7 @@ import { GoogleInAppBrowserHint } from "~/shared/components/google-in-app-browse
 
 export default function LoginPage() {
   const [searchParams] = useSearchParams();
+  const siteName = useClubBrand()?.communityName ?? "Luhive";
   const actionData = useActionData<{ success: boolean; error?: string }>();
   const navigation = useNavigation();
   const isSubmitting = navigation.state === "submitting";
@@ -57,15 +59,11 @@ export default function LoginPage() {
           to="/"
           className="mb-6 rounded-3xl bg-primary/10 p-4 transition-all hover:shadow-sm active:scale-95"
         >
-          <img
-            src={LuhiveLogo}
-            alt="Luhive logo"
-            className="h-10 w-10"
-          />
+          <AuthLogo className="h-10 w-10" />
         </Link>
         <h1 className="text-2xl font-bold mb-2">Nice to See You!</h1>
         <p className="text-sm text-muted-foreground mb-4">
-          Welcome to Luhive. Please enter your details.
+          Welcome to {siteName}. Please enter your details.
         </p>
       </div>
 

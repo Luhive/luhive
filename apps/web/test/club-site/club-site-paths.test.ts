@@ -19,11 +19,11 @@ function findRedirect(
 }
 
 describe("findClubAddressRedirect", () => {
-  it.each(["/", "/hub", "/hub/"])("sends %s to the community page on the same address", (path) => {
-    expect(findRedirect(path)).toBe("/c/club");
+  it.each(["/hub", "/hub/", "/c/club", "/c/club/"])("sends %s to the club's home page", (path) => {
+    expect(findRedirect(path)).toBe("/");
   });
 
-  it.each(["/c/club", "/c/club/", "/c/club/events", "/c/club/my-event/register"])(
+  it.each(["/", "/?utm_source=ig", "/c/club/events", "/c/club/my-event/register"])(
     "serves the club's own page %s",
     (path) => {
       expect(findRedirect(path)).toBeNull();
@@ -62,7 +62,7 @@ describe("findClubAddressRedirect", () => {
   });
 
   it("keeps the query string", () => {
-    expect(findRedirect("/?utm_source=ig")).toBe("/c/club?utm_source=ig");
+    expect(findRedirect("/c/club?utm_source=ig")).toBe("/?utm_source=ig");
     expect(findRedirect("/dashboard/club?tab=a&b=1")).toBe(
       `${LUHIVE_ORIGIN}/dashboard/club?tab=a&b=1`,
     );
@@ -72,23 +72,23 @@ describe("findClubAddressRedirect", () => {
     expect(findRedirect("/dashboard/club?_routes=root&tab=a")).toBe(
       `${LUHIVE_ORIGIN}/dashboard/club?tab=a`,
     );
-    expect(findRedirect("/hub?_routes=root")).toBe("/c/club");
+    expect(findRedirect("/hub?_routes=root")).toBe("/");
   });
 
   it("treats HEAD like GET", () => {
-    expect(findRedirect("/", { method: "HEAD" })).toBe("/c/club");
+    expect(findRedirect("/c/club", { method: "HEAD" })).toBe("/");
   });
 
   it.each(["POST", "PUT", "PATCH", "DELETE"])("lets %s through on every path", (method) => {
-    for (const path of ["/", "/dashboard/club", "/c/other", "/login"]) {
+    for (const path of ["/", "/c/club", "/dashboard/club", "/c/other", "/login"]) {
       expect(findRedirect(path, { method })).toBeNull();
       expect(findRedirect(path, { method, status: "off" })).toBeNull();
     }
   });
 
   it("serves a draft like a live site", () => {
-    expect(findRedirect("/c/club", { status: "draft" })).toBeNull();
-    expect(findRedirect("/", { status: "draft" })).toBe("/c/club");
+    expect(findRedirect("/", { status: "draft" })).toBeNull();
+    expect(findRedirect("/c/club", { status: "draft" })).toBe("/");
   });
 
   it.each(["/", "/c/club/my-event", "/login", "/dashboard/club"])(

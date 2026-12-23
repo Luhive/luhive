@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Input } from "~/shared/components/ui/input";
 import { Button } from "~/shared/components/ui/button";
-import LuhiveLogo from "~/assets/images/LuhiveLogo.svg";
+import { AuthLogo } from "~/modules/auth/components/auth-logo";
 import { Spinner } from "~/shared/components/ui/spinner";
 import { toast } from "sonner";
 import { useIsInAppBrowser } from "~/shared/hooks/use-is-in-app-browser";
@@ -91,7 +91,7 @@ export default function RegisterPage() {
   return (
     <div className="mt-16">
       <div className="flex flex-col items-center text-center">
-        <img src={LuhiveLogo} alt="Luhive logo" className="h-12 w-12 mb-6" />
+        <AuthLogo className="h-12 w-12 mb-6" />
         <h1 className="text-2xl font-bold mb-2">
           {communityNameParam
             ? `Join ${communityNameParam}`

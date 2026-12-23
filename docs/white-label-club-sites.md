@@ -11,10 +11,10 @@ File paths and behaviour below were checked against `origin/main` at `b2d4963`.
 
 | Stage | Ships | Migration | State |
 |---|---|---|---|
-| 1 | Club address and login | `club_sites` | in review, not merged |
-| 2 | Club page, based on the prototype | none | not started |
-| 3 | Join questions and dashboard views | join form and answers | not started |
-| 4 | Gallery, visit tracking, registration maintenance | photos, and one from the private file | not started |
+| 1 | Club address and login | `club_sites` | shipped 23 December 2026 |
+| 2 | Club page, based on the prototype, with the photo section | `club_site_photos` | built and tested locally 23 December 2026, not published |
+| 3 | Join questions and dashboard views | `community_join_questions` | built and tested locally 23 December 2026, not published |
+| 4 | Gallery, visit tracking, registration maintenance | one from the private file | built and tested locally 23 December 2026, not published |
 | 5 | Real content, full signup test, launch | none | not started |
 
 Update this table, and add an "As built" note under a stage, when it ships.
@@ -42,9 +42,9 @@ secrets. Nothing from
 
 **Order of work**
 
-1. One stage at a time, in order. One branch and one pull request per stage, from fresh
-   `origin/main`, in the main checkout. Do not use worktrees unless Ali asks. Keep his
-   uncommitted files as they are.
+1. One stage at a time, in order. Ali wants one publish, because deploys are slow: commit
+   stages 2 to 4 on `feat/white-label-club-sites`, test locally, and merge once. Work in the
+   main checkout. Do not use worktrees unless Ali asks. Keep his uncommitted files as they are.
 2. A stage is finished when its "Done when" list is met and its tests passed. Stop
    there, report results, and wait for Ali before the next stage.
 3. Never merge without Ali's go-ahead. **Merging to `main` publishes to luhive.com**
@@ -94,7 +94,7 @@ secrets. Nothing from
 |---|---|
 | Structure | A module, `app/modules/club-site`, inside the existing web app. No separate project, no iframe, no copy per club. |
 | Choosing the club | By the request's hostname, looked up in `club_sites`. |
-| First address | A `*.luhive.com` subdomain. Proposed: `englishclub.luhive.com`. Ali to confirm. |
+| First address | A `*.luhive.com` subdomain. `ase.luhive.com`, chosen by Ali on 23 December 2026 for now. Not set up yet. |
 | Login | Works on the club address. Session cookies belong to one host, so a member signed in on the club site is not signed in on luhive.com, and the reverse. |
 | Accounts | One Luhive account across all clubs. |
 | Dashboard | Only on luhive.com. |
@@ -128,7 +128,7 @@ apps/web/app/modules/community/
   server/       join form and join answers handlers
   components/   join questions dialog
 apps/web/app/modules/dashboard/
-  components/   join questions settings, member answers, site photos
+  components/   join questions settings, member answers
 ```
 
 ---
@@ -296,7 +296,7 @@ which the owner already edits in the dashboard. Do not store them twice. Only al
 
 | Section | Behaviour |
 |---|---|
-| Header | Logo and community name. Links: Events, and Log in, or the member's name with Log out. |
+| Header | Logo and community name. Links: Inside the club (the photos; hidden when there are none), and the member's name with Log out when signed in. No Log in link: "Join the club" also signs existing members in. |
 | Hero | Next meetup line, only if there is one. Name, tagline, join button, real member count, image, WhatsApp and Instagram. |
 | Join button | Reuse `JoinCommunityForm` with its `trigger`. A member sees "You're a member". Owners and admins see a link to the dashboard. |
 | Values | Up to three. |
@@ -345,6 +345,29 @@ Members also see login, sign-up and the event pages. On a club address:
 - [ ] The page matches the prototype at both widths; Ali has seen screenshots
 - [ ] No section shows invented data
 - [ ] Checks above pass, CI is green, luhive.com is unchanged
+
+### 4.8 As built
+
+- `/` picks the page in `routes/web/index.tsx`. The club page is a separate file that only
+  club addresses download. The landing page still grew by about 2 KB compressed (0.6%),
+  from shared code in the root and the error page.
+- `/hub` and exact `/c/<slug>` redirect to `/` on a club address.
+- "You're a member" opens the existing "leave community" dialog, because `/c/<slug>`, where
+  people could leave before, is no longer reachable there.
+- When only running events are left, the hero line says "Meetup happening now".
+- Seats left are counted as on the event page: verified, going and approved.
+- The browser tab icon is the community's logo. Without a logo it stays Luhive's.
+- The prototype's member initials are left out, because they were invented.
+- The photo section of 6.1 was brought forward from stage 4: the table (migration 0027), the
+  grid and the full-screen viewer. There is no page for adding photos (6.1).
+- The first photo is the large one. `club-gallery-layout.ts` fills complete rows for any
+  number of photos from 1 to 24.
+- `AuthLayout` is not used by any page. The club logo comes from `AuthLogo`, used by login,
+  sign-up, the password and code pages, and the error page.
+- An address that matches no page at all (`/nope`) shows Luhive's 404, since the root loader
+  does not run there. A missing event shows the club's.
+- The event page hides its attendee list when the community has `is_show = false`. That
+  rule is older than this work, but it matters when choosing the setting for a club.
 
 ---
 
@@ -465,7 +488,18 @@ Browser:
 - Owner builds the first club's four questions, answers show in the table, search works.
 - A community with no form behaves exactly as before.
 
-### 5.7 Done when
+### 5.7 As built (23 December 2026, not published)
+
+- Code is in `app/modules/join-questions/`. The migration is 0028, applied to validation only.
+- The builder cannot show label errors inside its cards. They are listed above the Save
+  button, and a click scrolls to the question.
+- Owners and admins show "Not asked" in the Answers column, because they never are. A member
+  who sent an optional form empty shows "Left blank".
+- A form that was turned off still shows the answers it collected.
+- Clicking beside the dialog does not close it, so typed answers are not lost.
+- Google join was not tested: the redirect list on validation does not allow local addresses.
+
+### 5.8 Done when
 
 - [ ] Checks above pass and CI is green
 - [ ] No answer or phone can be read by anyone except the member and the club's admins
@@ -475,7 +509,7 @@ Browser:
 
 ## 6. Stage 4: gallery, visit tracking, registration maintenance
 
-Three separate pull requests, in this order: 6.3, 6.1, 6.2.
+Separate commits for 6.2 and 6.3. 6.1 is finished: the photo section shipped with stage 2.
 
 ### 6.1 Gallery
 
@@ -500,13 +534,10 @@ ON CONFLICT (id) DO NOTHING;
 
 - Use this new bucket and add **no** storage policies: anyone can view a photo by its link,
   only the server can write.
-- Upload goes through a server route: `findManagedCommunity`, then check the size (5 MB),
-  the real file type from its first bytes (JPEG, PNG, WebP; no SVG), and the limit of 24
-  photos. The server picks the file name.
-- Shrink to 1600 px on the long side in the browser before upload. Re-encoding also removes
+- **No upload page.** Ali decided on 23 December 2026 that fixed photos are enough. We add the
+  files and rows for a club ourselves, from outside this repo, because it is public.
+- Shrink photos to 1600 px on the long side and re-encode them first. Re-encoding also removes
   the location stored in phone photos. Check that it is gone.
-- Dashboard: a "Site" page, only for communities with a club site. Upload, alt text,
-  caption, date, order, delete, and the hero image. Deleting removes the file and the row.
 - Club page: the prototype's grid and lightbox. Fixed proportions so nothing jumps, lazy
   loading, arrow keys and Escape. Fewer than 8 photos must still look right. None: hidden.
 
@@ -533,10 +564,9 @@ cancelling; approve, reject and check-in from the dashboard.
 
 ### 6.4 Done when
 
-- [ ] A photo can be added, reordered and deleted, and only by the club's admins
-- [ ] An upload by a stranger, a fake image and an over-size file are refused
-- [ ] A visit to the club home raises the dashboard's count by one, a quick reload does not
-- [ ] Every registration path in 6.3 works after the change
+- [x] Photos we add have no location or other hidden data in the file
+- [x] A visit to the club home raises the dashboard's count by one, a quick reload does not
+- [x] Every registration path in 6.3 works after the change
 - [ ] Migrations applied to production one by one, each with Ali's go-ahead
 
 ---
@@ -563,7 +593,8 @@ Check the current Azure and Supabase setup before changing it. The certificate c
 3. Add the DNS record, hostname and redirect entry.
 4. Insert the `club_sites` row with status `draft`. Content goes straight to the database,
    never through this repo.
-5. Add photos, questions and events through the dashboard. This also tests it as the owner.
+5. Add the photos as in 6.1. Add questions and events through the dashboard, which also tests
+   it as the owner.
 6. Run the full test below on the real address.
 7. Show Ali. With his yes, set the status to `live`.
 

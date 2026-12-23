@@ -16,6 +16,8 @@ export interface VisitAnalytics {
   region: string | null;
   timezone: string | null;
   isFirstVisit: boolean;
+  /** Set when the visit was on the club's own address instead of the community page. */
+  site?: "club";
 }
 
 /**

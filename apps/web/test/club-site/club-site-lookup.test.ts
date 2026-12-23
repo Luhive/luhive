@@ -8,8 +8,13 @@ vi.mock("~/shared/lib/supabase/server", () => ({ createServiceRoleClient: () => 
 const clubSite: ClubSite = {
   communityId: "id",
   communitySlug: "club",
+  communityName: "Club",
+  communityOwnerId: "owner",
+  logoUrl: null,
+  socialLinks: { whatsapp: null, instagram: null },
   hostname: "club.example.com",
   status: "live",
+  content: { name: "Club" },
 };
 const findClubSiteMock = vi.mocked(findClubSite);
 

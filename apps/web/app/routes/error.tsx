@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router";
 import { Button } from "~/shared/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/shared/components/ui/card";
 
-import LuhiveLogo from '~/assets/images/LuhiveLogo.svg'
+import { AuthLogo } from "~/modules/auth/components/auth-logo";
 
 interface ErrorProps {
   message: string;
@@ -20,13 +20,9 @@ export default function ErrorComponent({ message, details, stack }: ErrorProps) 
       <div className="w-full max-w-md">
         <Card className="text-center">
           <CardHeader className="space-y-6">
-            {/* Luhive Logo */}
+            {/* Logo */}
             <div className="flex items-center gap-6 justify-center">
-              <img 
-                src={LuhiveLogo}
-                alt="Luhive" 
-                className="h-12 w-auto"
-              />
+              <AuthLogo className="h-12 w-12" />
             </div>
             
             {/* Error Number/Message with gradient */}

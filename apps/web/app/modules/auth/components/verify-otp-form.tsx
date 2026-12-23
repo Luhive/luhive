@@ -10,7 +10,7 @@ import {
 } from "react-router";
 import { ClipboardPaste } from "lucide-react";
 import { toast } from "sonner";
-import LuhiveLogo from "~/assets/images/LuhiveLogo.svg";
+import { AuthLogo } from "~/modules/auth/components/auth-logo";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "~/shared/components/ui/input-otp";
 import { Button } from "~/shared/components/ui/button";
 import { Spinner } from "~/shared/components/ui/spinner";
@@ -155,7 +155,7 @@ export function VerifyOtpForm() {
   return (
     <div className="mt-16">
       <div className="flex flex-col items-center text-center">
-        <img src={LuhiveLogo} alt="Luhive logo" className="h-12 w-12 mb-6" />
+        <AuthLogo className="h-12 w-12 mb-6" />
         <h1 className="text-2xl font-bold mb-2">Enter Verification Code</h1>
         <p className="text-sm text-muted-foreground mb-2">
           We sent a 6-digit code to <span className="font-medium text-foreground">{email}</span>

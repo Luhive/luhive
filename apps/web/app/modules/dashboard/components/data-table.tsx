@@ -44,6 +44,10 @@ import type { MemberRow } from "~/modules/dashboard/model/dashboard-member-schem
 import type { CommunityMemberRole } from "~/modules/dashboard/model/dashboard-types"
 import { MemberRoleCell } from "~/modules/dashboard/components/member-role-cell"
 import { MemberActionsCell } from "~/modules/dashboard/components/member-actions-cell"
+import type { CustomQuestionJson } from "~/modules/events/model/event.types"
+import { MemberAnswersCell } from "~/modules/join-questions/components/member-answers-cell"
+import { MemberAnswersSheet } from "~/modules/join-questions/components/member-answers-sheet"
+import { buildAnswersSearchText } from "~/modules/join-questions/model/join-answers"
 import { MemberRoleConfirmDialog } from "~/modules/dashboard/components/member-role-confirm-dialog"
 
 type PendingRoleAction = {
@@ -54,6 +58,8 @@ type PendingRoleAction = {
 
 type DataTableProps = {
   data: MemberRow[]
+  /** Adds the Answers column. Null when the community has no join questions. */
+  joinQuestions?: CustomQuestionJson | null
   canManageRoles?: boolean
   updatingMemberId?: string | null
   onPromote?: (memberId: string) => void
@@ -69,6 +75,7 @@ function normalizeRole(role?: CommunityMemberRole): CommunityMemberRole {
 
 export function DataTable({
   data,
+  joinQuestions = null,
   canManageRoles = false,
   updatingMemberId = null,
   onPromote = () => {},
@@ -89,6 +96,9 @@ export function DataTable({
   const [pendingAction, setPendingAction] = React.useState<PendingRoleAction | null>(
     null,
   )
+
+  const [answersMember, setAnswersMember] = React.useState<MemberRow | null>(null)
+  const [isAnswersOpen, setIsAnswersOpen] = React.useState(false)
 
   const handleRequestPromote = React.useCallback(
     (memberId: string, fullName: string) => {
@@ -143,6 +153,16 @@ export function DataTable({
       {
         accessorKey: "full_name",
         header: "Member",
+        filterFn: (row, _columnId, search: string) => {
+          const text = search.trim().toLowerCase()
+          const { full_name, joinAnswers } = row.original
+          if (full_name.toLowerCase().includes(text)) return true
+          return Boolean(
+            joinQuestions &&
+              joinAnswers &&
+              buildAnswersSearchText(joinQuestions, joinAnswers).includes(text),
+          )
+        },
         cell: ({ row }) => (
           <div className="flex items-center gap-3">
             <Avatar className="h-8 w-8">
@@ -162,6 +182,26 @@ export function DataTable({
           <MemberRoleCell role={normalizeRole(row.original.role)} />
         ),
       },
+      ...(joinQuestions
+        ? [
+            {
+              id: "answers",
+              header: "Answers",
+              cell: ({ row }) => (
+                <MemberAnswersCell
+                  questions={joinQuestions}
+                  answers={row.original.joinAnswers ?? null}
+                  memberName={row.original.full_name}
+                  isAsked={row.original.role !== "owner" && row.original.role !== "admin"}
+                  onOpen={() => {
+                    setAnswersMember(row.original)
+                    setIsAnswersOpen(true)
+                  }}
+                />
+              ),
+            } satisfies ColumnDef<MemberRow>,
+          ]
+        : []),
       {
         accessorKey: "joined_at",
         header: "Joined Date",
@@ -194,7 +234,7 @@ export function DataTable({
         ),
       },
     ],
-    [canManageRoles, updatingMemberId, handleRequestPromote, handleRequestDemote],
+    [joinQuestions, canManageRoles, updatingMemberId, handleRequestPromote, handleRequestDemote],
   )
 
   const table = useReactTable({
@@ -235,7 +275,7 @@ export function DataTable({
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="Search by name"
+                placeholder={joinQuestions ? "Search by name or answer" : "Search by name"}
                 value={(table.getColumn("full_name")?.getFilterValue() as string) ?? ""}
                 onChange={(event) =>
                   table.getColumn("full_name")?.setFilterValue(event.target.value)
@@ -376,6 +416,15 @@ export function DataTable({
           </div>
         </div>
       </div>
+
+      {joinQuestions && (
+        <MemberAnswersSheet
+          questions={joinQuestions}
+          member={answersMember}
+          isOpen={isAnswersOpen}
+          onClose={() => setIsAnswersOpen(false)}
+        />
+      )}
 
       <MemberRoleConfirmDialog
         open={pendingAction !== null}

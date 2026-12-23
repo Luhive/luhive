@@ -8,7 +8,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { Input } from "~/shared/components/ui/input";
 import { Button } from "~/shared/components/ui/button";
 import { Label } from "~/shared/components/ui/label";
-import LuhiveLogo from "~/assets/images/LuhiveLogo.svg";
+import { AuthLogo } from "~/modules/auth/components/auth-logo";
 import { Spinner } from "~/shared/components/ui/spinner";
 import { toast } from "sonner";
 
@@ -34,7 +34,7 @@ export default function VerifyResetPasswordPage() {
             to="/"
             className="mb-6 rounded-3xl bg-primary/10 p-4 transition-all hover:shadow-sm active:scale-95"
           >
-            <img src={LuhiveLogo} alt="Luhive logo" className="h-10 w-10" />
+            <AuthLogo className="h-10 w-10" />
           </Link>
           <h1 className="text-2xl font-bold mb-2">Verifying Token...</h1>
           <p className="text-sm text-muted-foreground mb-4">
@@ -55,7 +55,7 @@ export default function VerifyResetPasswordPage() {
           to="/"
           className="mb-6 rounded-3xl bg-primary/10 p-4 transition-all hover:shadow-sm active:scale-95"
         >
-          <img src={LuhiveLogo} alt="Luhive logo" className="h-10 w-10" />
+          <AuthLogo className="h-10 w-10" />
         </Link>
         <h1 className="text-2xl font-bold mb-2">Reset Your Password</h1>
         <p className="text-sm text-muted-foreground mb-4">

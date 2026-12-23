@@ -17,7 +17,7 @@ File paths and behaviour below were checked against `origin/main` at `b2d4963`.
 | 2 | Club page, based on the prototype, with the photo section | `club_site_photos` | shipped 23 December 2026 |
 | 3 | Join questions and dashboard views | `community_join_questions` | shipped 23 December 2026 |
 | 4 | Gallery, visit tracking, registration maintenance | one from the private file | shipped 23 December 2026 |
-| 5 | Real content, full signup test, launch | none | address, content and handover done 24 December 2026. Status still `draft`, Google login and Instagram not confirmed |
+| 5 | Real content, full signup test, launch | none | address, content and handover done 24 December 2026. Status `live` since 24 December 2026. Google login and Instagram not confirmed |
 
 Update this table, and add an "As built" note under a stage, when it ships.
 

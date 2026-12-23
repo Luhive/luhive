@@ -166,6 +166,9 @@ export default [
     "routes/api/community/update-member-role.tsx",
   ),
   route("api/community/invites", "routes/api/community/invites.tsx"),
+  route("api/community/join-answers", "routes/api/community/join-answers.tsx"),
+  route("api/community/join-form", "routes/api/community/join-form.tsx"),
+  route("api/community/member-answers", "routes/api/community/member-answers.tsx"),
   route(
     "api/events/new-event-notification",
     "routes/api/events/new-event-notification.tsx",

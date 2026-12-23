@@ -48,6 +48,7 @@ import {
   shouldTrackAnnouncementView,
 } from "~/modules/community/utils/session-tracker";
 import { JoinCommunityForm } from "~/modules/community/components/join-community-form";
+import { JoinQuestionsPrompt } from "~/modules/join-questions/components/join-questions-prompt";
 import { CoverPictureUpload } from "~/modules/community/components/cover-picture-upload";
 import { EventListSkeleton } from "~/modules/events/components/event-list/event-list";
 import { EventPageSkeleton } from "~/modules/events/components/event-list/event-page-skeleton";
@@ -957,6 +958,10 @@ export default function CommunityIndexPage() {
           userProfile={user ? profile : null}
           isUserRegistered={false}
         />
+
+        {community && isMember && !isOwner && (
+          <JoinQuestionsPrompt communityId={community.id} communityName={displayName} />
+        )}
 
         {isMobile && community && showStickyButton && (
           <div

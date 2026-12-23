@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { CustomAnswerJson } from "~/modules/events/model/event.types";
 
 export const communityMemberRoleSchema = z.enum(["member", "admin", "owner"]);
 
@@ -10,4 +11,7 @@ export const memberSchema = z.object({
   role: communityMemberRoleSchema.optional(),
 });
 
-export type MemberRow = z.infer<typeof memberSchema>;
+export type MemberRow = z.infer<typeof memberSchema> & {
+  /** Null when the member has not answered the join questions. */
+  joinAnswers?: CustomAnswerJson | null;
+};

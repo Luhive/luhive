@@ -13,7 +13,7 @@ File paths and behaviour below were checked against `origin/main` at `b2d4963`.
 |---|---|---|---|
 | 1 | Club address and login | `club_sites` | shipped 23 December 2026 |
 | 2 | Club page, based on the prototype, with the photo section | `club_site_photos` | built and tested locally 23 December 2026, not published |
-| 3 | Join questions and dashboard views | join form and answers | not started |
+| 3 | Join questions and dashboard views | `community_join_questions` | built and tested locally 23 December 2026, not published |
 | 4 | Gallery, visit tracking, registration maintenance | one from the private file | photo section done in stage 2, the rest not started |
 | 5 | Real content, full signup test, launch | none | not started |
 
@@ -488,7 +488,18 @@ Browser:
 - Owner builds the first club's four questions, answers show in the table, search works.
 - A community with no form behaves exactly as before.
 
-### 5.7 Done when
+### 5.7 As built (23 December 2026, not published)
+
+- Code is in `app/modules/join-questions/`. The migration is 0028, applied to validation only.
+- The builder cannot show label errors inside its cards. They are listed above the Save
+  button, and a click scrolls to the question.
+- Owners and admins show "Not asked" in the Answers column, because they never are. A member
+  who sent an optional form empty shows "Left blank".
+- A form that was turned off still shows the answers it collected.
+- Clicking beside the dialog does not close it, so typed answers are not lost.
+- Google join was not tested: the redirect list on validation does not allow local addresses.
+
+### 5.8 Done when
 
 - [ ] Checks above pass and CI is green
 - [ ] No answer or phone can be read by anyone except the member and the club's admins

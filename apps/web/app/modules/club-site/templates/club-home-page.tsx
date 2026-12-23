@@ -6,6 +6,7 @@ import { ClubHero } from "~/modules/club-site/components/club-hero";
 import { ClubValues } from "~/modules/club-site/components/club-values";
 import { useClubBrand } from "~/modules/club-site/hooks/use-club-brand";
 import type { ClubHome } from "~/modules/club-site/model/club-home.types";
+import { JoinQuestionsPrompt } from "~/modules/join-questions/components/join-questions-prompt";
 import { Routes } from "~/shared/lib/routing/routes";
 
 /** The page at `/` on a club's own address. */
@@ -37,6 +38,9 @@ export function ClubHomePage({ home }: { home: ClubHome }) {
         />
       </main>
       <ClubFooter brand={brand} />
+      {home.viewer?.isMember && !home.viewer.isManager && (
+        <JoinQuestionsPrompt communityId={home.communityId} communityName={brand.communityName} />
+      )}
     </div>
   );
 }

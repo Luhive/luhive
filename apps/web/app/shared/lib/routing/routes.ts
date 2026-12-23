@@ -141,6 +141,9 @@ export class Routes {
       join: `${API_BASE}/join-community`,
       updateMemberRole: `${API_BASE}/community/update-member-role`,
       invites: `${API_BASE}/community/invites`,
+      joinAnswers: `${API_BASE}/community/join-answers`,
+      joinForm: `${API_BASE}/community/join-form`,
+      memberAnswers: `${API_BASE}/community/member-answers`,
     },
     announcements: {
       newNotification: `${API_BASE}/announcements/new-announcement-notification`,

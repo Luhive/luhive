@@ -17,6 +17,7 @@ import type { EventListRevenue } from "~/modules/events/model/event-revenue.type
 import type { Member, DashboardStatsData } from "~/modules/dashboard/model/dashboard-types";
 import { useDashboardContext } from "~/modules/dashboard/hooks/use-dashboard-context";
 import { useMemberRoleActions } from "~/modules/dashboard/hooks/use-member-role-actions";
+import { useMemberJoinAnswers } from "~/modules/join-questions/hooks/use-member-join-answers";
 import { CommunityInviteSheet } from "~/modules/dashboard/components/community-invite-sheet";
 
 type OverviewLoaderData = {
@@ -96,6 +97,10 @@ export { clientLoader };
 export default function DashboardOverviewPage() {
   const { members, visits, stats, revenue } = useLoaderData<OverviewLoaderData>();
   const { community, role } = useDashboardContext();
+  const { members: membersWithAnswers, joinQuestions } = useMemberJoinAnswers(
+    community.id,
+    members,
+  );
   const [revenueTotal, setRevenueTotal] = useState<EventListRevenue | null>(null);
   const showRevenue = isPaidTicketingEnabled(community.settings);
   const { promoteMember, demoteMember, updatingMemberId } = useMemberRoleActions(
@@ -130,7 +135,8 @@ export default function DashboardOverviewPage() {
       </div>
       <div className="px-4 lg:px-6">
         <DataTable
-          data={members}
+          data={membersWithAnswers}
+          joinQuestions={joinQuestions}
           canManageRoles={role === "owner"}
           updatingMemberId={updatingMemberId}
           onPromote={promoteMember}

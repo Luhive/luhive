@@ -254,6 +254,62 @@ export type Database = {
           },
         ]
       }
+      club_sites: {
+        Row: {
+          community_id: string
+          content: NonNullable<Json>
+          created_at: string
+          hostname: string
+          id: string
+          status: string
+          template: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          community_id: string
+          content?: NonNullable<Json>
+          created_at?: string
+          hostname: string
+          id?: string
+          status?: string
+          template?: string
+          updated_at?: string
+        }
+        Update: {
+          community_id?: string
+          content?: NonNullable<Json>
+          created_at?: string
+          hostname?: string
+          id?: string
+          status?: string
+          template?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "club_sites_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: true
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "club_sites_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: true
+            referencedRelation: "hub_communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "club_sites_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: true
+            referencedRelation: "hub_events"
+            referencedColumns: ["community_id"]
+          },
+        ]
+      }
       communities: {
         Row: {
           cover_url: string | null
@@ -667,7 +723,7 @@ export type Database = {
           recipient_name: string
           registration_id: string | null
           revoked_at: string | null
-          team_name: string
+          team_name: string | null
           updated_at: string
           user_id: string | null
         }
@@ -687,7 +743,7 @@ export type Database = {
           recipient_name: string
           registration_id?: string | null
           revoked_at?: string | null
-          team_name: string
+          team_name?: string | null
           updated_at?: string
           user_id?: string | null
         }
@@ -706,7 +762,7 @@ export type Database = {
           recipient_name?: string
           registration_id?: string | null
           revoked_at?: string | null
-          team_name?: string
+          team_name?: string | null
           updated_at?: string
           user_id?: string | null
         }
@@ -1699,6 +1755,33 @@ export type Database = {
             columns: ["person_id"]
             isOneToOne: false
             referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profile_contacts: {
+        Row: {
+          phone: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          phone: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          phone?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_contacts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]

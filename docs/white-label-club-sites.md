@@ -11,7 +11,7 @@ File paths and behaviour below were checked against `origin/main` at `b2d4963`.
 
 | Stage | Ships | Migration | State |
 |---|---|---|---|
-| 1 | Club address and login | `club_sites` | in review, not merged |
+| 1 | Club address and login | `club_sites` | shipped 23 December 2026 |
 | 2 | Club page, based on the prototype | none | not started |
 | 3 | Join questions and dashboard views | join form and answers | not started |
 | 4 | Gallery, visit tracking, registration maintenance | photos, and one from the private file | not started |
@@ -42,9 +42,9 @@ secrets. Nothing from
 
 **Order of work**
 
-1. One stage at a time, in order. One branch and one pull request per stage, from fresh
-   `origin/main`, in the main checkout. Do not use worktrees unless Ali asks. Keep his
-   uncommitted files as they are.
+1. One stage at a time, in order. Ali wants one publish, because deploys are slow: commit
+   stages 2 to 4 on `feat/white-label-club-sites`, test locally, and merge once. Work in the
+   main checkout. Do not use worktrees unless Ali asks. Keep his uncommitted files as they are.
 2. A stage is finished when its "Done when" list is met and its tests passed. Stop
    there, report results, and wait for Ali before the next stage.
 3. Never merge without Ali's go-ahead. **Merging to `main` publishes to luhive.com**
@@ -475,7 +475,7 @@ Browser:
 
 ## 6. Stage 4: gallery, visit tracking, registration maintenance
 
-Three separate pull requests, in this order: 6.3, 6.1, 6.2.
+Three separate commits, in this order: 6.3, 6.1, 6.2.
 
 ### 6.1 Gallery
 

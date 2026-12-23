@@ -2,38 +2,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ClubSite, ClubSiteStatus } from "~/modules/club-site/model/club-site.types";
 import type { Database } from "~/shared/models/database.types";
 
-type ClubSiteRow = {
-  community_id: string;
-  hostname: string;
-  status: ClubSiteStatus;
-};
-
-type ClubSitesDatabase = {
-  public: {
-    Tables: {
-      club_sites: {
-        Row: ClubSiteRow;
-        Insert: ClubSiteRow;
-        Update: Partial<ClubSiteRow>;
-        Relationships: [];
-      };
-    };
-    Views: Record<string, never>;
-    Functions: Record<string, never>;
-  };
-};
-
-// The generated types gain this table once migration 0026 is in production.
-function clubSites(serviceClient: SupabaseClient<Database>) {
-  return (serviceClient as unknown as SupabaseClient<ClubSitesDatabase>).from("club_sites");
-}
-
 /** Throws when the lookup itself fails, so callers can tell that apart from "no such site". */
 export async function findClubSite(
   serviceClient: SupabaseClient<Database>,
   hostname: string,
 ): Promise<ClubSite | null> {
-  const { data: site, error: siteError } = await clubSites(serviceClient)
+  const { data: site, error: siteError } = await serviceClient
+    .from("club_sites")
     .select("community_id, hostname, status")
     .eq("hostname", hostname)
     .maybeSingle();
@@ -52,6 +27,7 @@ export async function findClubSite(
     communityId: site.community_id,
     communitySlug: community.slug,
     hostname: site.hostname,
-    status: site.status,
+    // A check constraint in the database allows only these values.
+    status: site.status as ClubSiteStatus,
   };
 }

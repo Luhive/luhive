@@ -69,6 +69,17 @@ export interface ApiKeys {
   scopes: Generated<string[]>;
 }
 
+export interface ClubSites {
+  community_id: string;
+  content: Generated<Json>;
+  created_at: Generated<Timestamp>;
+  hostname: string;
+  id: Generated<string>;
+  status: Generated<string>;
+  template: Generated<string>;
+  updated_at: Generated<Timestamp>;
+}
+
 export interface Communities {
   cover_url: string | null;
   created_at: Generated<Timestamp | null>;
@@ -201,7 +212,7 @@ export interface EventCertificates {
   recipient_name: string;
   registration_id: string | null;
   revoked_at: Timestamp | null;
-  team_name: string;
+  team_name: string | null;
   updated_at: Generated<Timestamp>;
   user_id: string | null;
 }
@@ -507,6 +518,12 @@ export interface PersonEvents {
   type: string;
 }
 
+export interface ProfileContacts {
+  phone: string;
+  updated_at: Generated<Timestamp>;
+  user_id: string;
+}
+
 export interface Profiles {
   avatar_url: string | null;
   bio: string | null;
@@ -572,6 +589,7 @@ export interface TicketOrders {
 export interface DB {
   announcement_views: AnnouncementViews;
   api_keys: ApiKeys;
+  club_sites: ClubSites;
   communities: Communities;
   community_announcement_images: CommunityAnnouncementImages;
   community_announcements: CommunityAnnouncements;
@@ -600,6 +618,7 @@ export interface DB {
   payment_callbacks: PaymentCallbacks;
   people: People;
   person_events: PersonEvents;
+  profile_contacts: ProfileContacts;
   profiles: Profiles;
   sent_reminders: SentReminders;
   telegram_users: TelegramUsers;

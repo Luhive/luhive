@@ -8,8 +8,7 @@ import { Routes } from "~/shared/lib/routing/routes";
 const linkClassName =
   "shrink-0 outline-offset-3 focus-visible:outline-2 focus-visible:outline-(--club-primary)";
 
-// Guests sign in through "Join the club" and event pages; this button is for the club's team.
-const hostLoginClassName =
+const loginClassName =
   "inline-flex h-10 shrink-0 items-center rounded-full bg-(--club-surface) px-4.5 text-[15px] font-semibold outline-offset-3 hover:bg-[color-mix(in_srgb,var(--club-surface)_92%,var(--club-primary))] focus-visible:outline-2 focus-visible:outline-(--club-primary) max-[760px]:px-4 max-[760px]:text-[14px]";
 
 type ClubHeaderProps = {
@@ -51,8 +50,8 @@ export function ClubHeader({ brand, viewer, isManager, hasGallery = true }: Club
         {viewer ? (
           <HubProfileMenu viewer={viewer} />
         ) : (
-          <Link to={Routes.login} className={hostLoginClassName}>
-            Host login
+          <Link to={Routes.login} className={loginClassName}>
+            Login
           </Link>
         )}
       </nav>

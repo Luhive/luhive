@@ -302,7 +302,7 @@ which the owner already edits in the dashboard. Do not store them twice. Only al
 
 | Section | Behaviour |
 |---|---|
-| Header | Logo and community name. Links: Inside the club (the photos; hidden when there are none), Dashboard for owners and admins, and the hub's profile menu when signed in. Signed out: a "Host login" button for the club's team. Guests use "Join the club", which also signs existing members in. |
+| Header | Logo and community name. Links: Inside the club (the photos; hidden when there are none), Dashboard for owners and admins, and the hub's profile menu when signed in. Signed out: a "Login" button, mainly for the club's team. Guests can also use "Join the club", which also signs existing members in. |
 | Hero | Next meetup line, only if there is one. Name, tagline, join button, real member count, image, WhatsApp and Instagram. |
 | Join button | Reuse `JoinCommunityForm` with its `trigger`. A member sees "You're a member". Owners and admins see no button: their dashboard link is in the header. |
 | Values | Up to three. |

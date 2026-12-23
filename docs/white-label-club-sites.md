@@ -94,7 +94,7 @@ secrets. Nothing from
 |---|---|
 | Structure | A module, `app/modules/club-site`, inside the existing web app. No separate project, no iframe, no copy per club. |
 | Choosing the club | By the request's hostname, looked up in `club_sites`. |
-| First address | A `*.luhive.com` subdomain. Proposed: `englishclub.luhive.com`. Ali to confirm. |
+| First address | A `*.luhive.com` subdomain. `ase.luhive.com`, chosen by Ali on 23 December 2026 for now. Not set up yet. |
 | Login | Works on the club address. Session cookies belong to one host, so a member signed in on the club site is not signed in on luhive.com, and the reverse. |
 | Accounts | One Luhive account across all clubs. |
 | Dashboard | Only on luhive.com. |

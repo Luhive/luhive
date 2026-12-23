@@ -55,7 +55,7 @@ const SHORT_PATHS = [
 /** React Router adds this to its own data requests; it must not end up in the address bar. */
 const DATA_REQUEST_PARAM = "_routes";
 
-function withoutDataRequestParam(search: string) {
+export function withoutDataRequestParam(search: string) {
   const params = new URLSearchParams(search);
   if (!params.has(DATA_REQUEST_PARAM)) return search;
   params.delete(DATA_REQUEST_PARAM);

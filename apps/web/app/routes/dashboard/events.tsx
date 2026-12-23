@@ -9,6 +9,7 @@ import {
   updateEventStatusClient,
 } from "~/modules/events/data/events-repo.client";
 import { getCommunityBySlugClient } from "~/modules/dashboard/data/dashboard-repo.client";
+import { useDashboardContext } from "~/modules/dashboard/hooks/use-dashboard-context";
 import type { EventListRevenue } from "~/modules/events/model/event-revenue.types";
 import type { Database } from "~/shared/models/database.types";
 
@@ -84,6 +85,7 @@ export function meta() {
 
 export default function EventsPage() {
   const { events, community, revenue } = useLoaderData<EventsLoaderData>();
+  const { clubAddress } = useDashboardContext();
   const [listRevenue, setListRevenue] = useState<EventListRevenue | null>(null);
   const revalidator = useRevalidator();
 
@@ -151,6 +153,7 @@ export default function EventsPage() {
         <EventList
           events={events}
           communitySlug={community.slug}
+          clubAddress={clubAddress}
           ticketRevenue={listRevenue?.byEventId}
           showRevenue={isPaidTicketingEnabled(community.settings)}
           totalRevenue={

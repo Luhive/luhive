@@ -97,7 +97,7 @@ secrets. Nothing from
 | First address | A `*.luhive.com` subdomain. `ase.luhive.com`, chosen by Ali on 23 December 2026 for now. Not set up yet. |
 | Login | Works on the club address. Session cookies belong to one host, so a member signed in on the club site is not signed in on luhive.com, and the reverse. |
 | Accounts | One Luhive account across all clubs. |
-| Dashboard | Only on luhive.com. |
+| Dashboard | Only on luhive.com. Its links to public pages (community page, events, copy buttons) go to the club's own address through `toPublicUrl`. |
 | Emails and email links | Sent by Luhive, links go to luhive.com. |
 | Google sign-in screen | Shows Luhive or Supabase branding. |
 | Join questions | For every community, off by default, asked right after joining, never blocks joining. |
@@ -195,6 +195,11 @@ GRANT ALL ON public.club_sites TO service_role;
 | Other `/c/<slug>/...` pages (collaboration and admin invites), and events named like a Luhive page (`LUHIVE_SEGMENTS`) | Served on the long address |
 | `/login`, `/signup`, `/logout`, `/auth/*`, `/api/*`, `/profile`, `/certificate/*`, `/privacy-policy`, `/terms-of-service`, `/unsubscribe`, `/stats.js` | Served |
 | Anything else: dashboard, other communities, `/app` | Redirect to the same path on `publicOrigin(request)` |
+
+The other way round, luhive.com sends visits to the club's community, event, register, team
+and invite pages to the club's address (`findClubPageRedirect`). So hub cards, emails and old
+links all end up there. Admin and collaboration invites stay on luhive.com, because they need
+the Luhive session. A community with `is_show = true` is listed on the hub like any other.
 
 - Match whole path segments: `/c/club` must not match `/c/club-two`.
 - Keep the query string. Send `Cache-Control: private, no-store` on these redirects.

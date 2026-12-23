@@ -1,3 +1,4 @@
+import type { ClubAddress } from "~/modules/club-site/model/club-site.types";
 import type { Community, Profile } from "~/shared/models/entity.types";
 
 export type { Community, Profile };
@@ -8,6 +9,8 @@ export type DashboardCommunityData = {
   userEmail: string;
   role: "owner" | "admin";
   collabRequestCount: number;
+  /** Where the public pages are, or null when they are only on Luhive. */
+  clubAddress: ClubAddress | null;
 };
 
 export type DashboardLoaderData = {

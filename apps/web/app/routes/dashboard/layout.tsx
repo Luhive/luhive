@@ -13,6 +13,7 @@ import type { Community } from "~/shared/models/entity.types";
 import { createClient } from "~/shared/lib/supabase/client";
 import { getCommunityBySlugClient } from "~/modules/dashboard/data/dashboard-repo.client";
 import { getCommunityCollaborationInvitesClient } from "~/modules/events/data/events-repo.client";
+import { findClubAddress } from "~/modules/club-site/data/club-address-repo.client";
 import { Routes } from "~/shared/lib/routing/routes";
 import { AppSidebar } from "~/modules/dashboard/components/app-sidebar";
 import {
@@ -57,15 +58,17 @@ async function clientLoader({
     navigationState?.role &&
     navigationState?.profile
   ) {
-    const { invites } = await getCommunityCollaborationInvitesClient(
-      navigationState.community.id,
-    );
+    const [{ invites }, clubAddress] = await Promise.all([
+      getCommunityCollaborationInvitesClient(navigationState.community.id),
+      findClubAddress(navigationState.community.id),
+    ]);
     return {
       community: navigationState.community,
       user: navigationState.profile,
       userEmail: navigationState.userEmail ?? "",
       role: navigationState.role,
       collabRequestCount: invites?.length ?? 0,
+      clubAddress,
     } satisfies DashboardCommunityData;
   }
 
@@ -120,10 +123,11 @@ async function clientLoader({
 
   const userEmail = authUser.email || "user@example.com";
 
-  const [{ data: profile, error: profileError }, { invites }] =
+  const [{ data: profile, error: profileError }, { invites }, clubAddress] =
     await Promise.all([
       supabase.from("profiles").select("*").eq("id", authUser.id).single(),
       getCommunityCollaborationInvitesClient(community.id),
+      findClubAddress(community.id),
     ]);
 
   const collabRequestCount = invites?.length ?? 0;
@@ -147,6 +151,7 @@ async function clientLoader({
       userEmail,
       role,
       collabRequestCount,
+      clubAddress,
     };
   }
 
@@ -156,6 +161,7 @@ async function clientLoader({
     userEmail,
     role,
     collabRequestCount,
+    clubAddress,
   };
 }
 clientLoader.hydrate = true as const;
@@ -238,7 +244,7 @@ export default function DashboardLayoutPage() {
     return <DashboardLayoutSkeleton />;
   }
 
-  const { community, user, userEmail, role, collabRequestCount } = data;
+  const { community, user, userEmail, role, collabRequestCount, clubAddress } = data;
 
   return (
     <SidebarProvider
@@ -256,6 +262,7 @@ export default function DashboardLayoutPage() {
         userEmail={userEmail}
         role={role}
         collabRequestCount={collabRequestCount}
+        clubAddress={clubAddress}
       />
       <SidebarInset>
         <DashboardHeaderActionsProvider>

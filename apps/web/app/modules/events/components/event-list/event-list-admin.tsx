@@ -46,9 +46,8 @@ import {
 import type { Event, EventStatus, EventType } from '~/shared/models/entity.types';
 import type { ExternalPlatform } from '~/modules/events/model/event.types';
 import dayjs from 'dayjs';
-import { Routes } from '~/shared/lib/routing/routes';
-import { publicEventSlug } from '~/modules/events/utils/event-slug';
-import { copyEventLink } from '~/modules/events/utils/copy-event-link';
+import type { ClubAddress } from '~/modules/club-site/model/club-site.types';
+import { buildEventUrl, copyEventLink } from '~/modules/events/utils/copy-event-link';
 import { isPaidEvent } from '~/modules/events/utils/event-price-label';
 import { formatMoney } from '@luhive/domain/v1/money';
 import { cn } from '~/shared/lib/utils';
@@ -62,6 +61,8 @@ type RegistrationTypeFilter = 'all' | 'luhive' | 'external';
 interface EventListProps {
   events: (Event & { registration_count?: number; communityRole?: "host" | "co-host" })[];
   communitySlug: string;
+  /** Where the event pages are, or null when they are only on Luhive. */
+  clubAddress: ClubAddress | null;
   ticketRevenue?: Record<string, { revenueMinor: number }>;
   showRevenue?: boolean;
   totalRevenue?: { totalRevenueMinor: number; currency: string } | null;
@@ -69,7 +70,7 @@ interface EventListProps {
   onStatusChange?: (eventId: string, newStatus: Extract<EventStatus, 'draft' | 'published'>) => void;
 }
 
-export function EventList({ events, communitySlug, ticketRevenue, showRevenue = false, totalRevenue, onDelete, onStatusChange }: EventListProps) {
+export function EventList({ events, communitySlug, clubAddress, ticketRevenue, showRevenue = false, totalRevenue, onDelete, onStatusChange }: EventListProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<EventStatus | 'all'>('all');
   const [typeFilter, setTypeFilter] = useState<EventType | 'all'>('all');
@@ -78,7 +79,7 @@ export function EventList({ events, communitySlug, ticketRevenue, showRevenue = 
   const [copiedEventId, setCopiedEventId] = useState<string | null>(null);
 
   function handleCopyEventLink(event: Event) {
-    copyEventLink(communitySlug, event);
+    copyEventLink(communitySlug, event, clubAddress);
     setCopiedEventId(event.id);
     setTimeout(() => setCopiedEventId(null), 2000);
   }
@@ -701,7 +702,7 @@ export function EventList({ events, communitySlug, ticketRevenue, showRevenue = 
                                             asChild
                                           >
                                             <a
-                                              href={Routes.community.event(communitySlug, publicEventSlug(event))}
+                                              href={buildEventUrl(communitySlug, event, clubAddress)}
                                               target="_blank"
                                               rel="noopener noreferrer"
                                             >
@@ -745,7 +746,7 @@ export function EventList({ events, communitySlug, ticketRevenue, showRevenue = 
                                                 asChild
                                               >
                                                 <a
-                                                  href={Routes.community.event(communitySlug, publicEventSlug(event))}
+                                                  href={buildEventUrl(communitySlug, event, clubAddress)}
                                                   target="_blank"
                                                   rel="noopener noreferrer"
                                                 >

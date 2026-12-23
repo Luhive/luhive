@@ -30,14 +30,14 @@ export async function findCommunityRole(
   return data ? (data.role ?? "member") : null;
 }
 
-export async function findProfileName(
+export async function findProfile(
   supabase: SupabaseClient<Database>,
   userId: string,
-): Promise<string | null> {
+): Promise<{ name: string | null; avatarUrl: string | null }> {
   const { data } = await supabase
     .from("profiles")
-    .select("full_name")
+    .select("full_name, avatar_url")
     .eq("id", userId)
     .maybeSingle();
-  return data?.full_name ?? null;
+  return { name: data?.full_name ?? null, avatarUrl: data?.avatar_url ?? null };
 }

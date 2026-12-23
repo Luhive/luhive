@@ -755,7 +755,7 @@ the step that starts the payment differs.
 |---|---|---|
 | Chosen by | `settings.payments.provider = "checkila"` | `"manual"`, or absent |
 | On registration | Order + Checkila link, user is sent to pay | Order only, no link |
-| Event page while unpaid | Pay now | Price, instructions, then upload a receipt or pay cash at the door |
+| Event page while unpaid | Pay now | Price, instructions, then upload a receipt |
 | Registration emails | None until paid | Attendee: how to pay. Organisers hear when a receipt arrives or cash is chosen |
 | Confirmed by | Callback, or Mark as paid | Card: Mark as paid after the receipt. Cash: confirmed at once, marked paid at the door |
 | Confirmation wording | "Your payment went through" | Card: "{community} confirmed your payment". Cash: "Bring {price} in cash" |
@@ -777,6 +777,10 @@ the step that starts the payment differs.
   cash is chosen (`pays_at_door`), not at registration. Mark as paid uses
   `marked_paid` with the registration count and total gain, and sends nothing
   extra for cash because that confirmation was already stamped.
+- **Cash is no longer offered** (24 Dec 2026, Ali's decision, for every
+  community). The event page, the payment email and the server action only take
+  a receipt. Guests who chose cash before keep their confirmed spot and the
+  "Pays at the door" status, so the text on cash below is about those orders.
 - **Card or cash** (`0007_add_ticket_payment_method`). The attendee chooses on
   the unpaid event card. A receipt is a file in the private `payment-receipts`
   bucket (`{event_id}/{registration_id}`), reached only through the service

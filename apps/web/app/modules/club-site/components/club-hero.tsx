@@ -66,7 +66,6 @@ export function ClubHero({ home, brand }: { home: ClubHome; brand: ClubBrand }) 
             <ClubMembership
               communityId={home.communityId}
               communityName={brand.communityName}
-              dashboardUrl={home.dashboardUrl}
               viewer={home.viewer}
             />
             {home.memberCount ? <MemberCount count={home.memberCount} /> : null}

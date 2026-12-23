@@ -109,7 +109,13 @@ export default function TopNavigationLayout() {
 	return (
 		<HydrationBoundary state={dehydratedState}>
 			<div className="min-h-screen bg-background flex flex-col">
-				{!isFocusedRoute && clubBrand && <CurrentUserClubHeader brand={clubBrand} />}
+				{!isFocusedRoute && clubBrand && (
+					<CurrentUserClubHeader
+						brand={clubBrand}
+						email={viewerEmail}
+						managedCommunities={managedCommunities}
+					/>
+				)}
 				{!isFocusedRoute && !clubBrand && (
 					<HubNavigation
 						widthClassName={pageWidthClassName}

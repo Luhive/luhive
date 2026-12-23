@@ -28,9 +28,23 @@ export function ClubHomePage({
   });
   if (!brand) return null;
 
+  const { viewer } = home;
   return (
     <div className="min-h-screen bg-(--club-background) font-inter leading-[1.4] text-(--club-ink) antialiased">
-      <ClubHeader brand={brand} viewer={home.viewer} hasGallery={home.photos.length > 0} />
+      <ClubHeader
+        brand={brand}
+        viewer={
+          viewer && {
+            id: viewer.id,
+            full_name: viewer.name,
+            avatar_url: viewer.avatarUrl,
+            email: viewer.email,
+            managedCommunities: [],
+          }
+        }
+        isManager={viewer?.isManager ?? false}
+        hasGallery={home.photos.length > 0}
+      />
       <main>
         <ClubHero home={home} brand={brand} />
         <ClubValues values={home.content.values ?? []} />
@@ -55,7 +69,7 @@ export function ClubHomePage({
         />
       </main>
       <ClubFooter brand={brand} />
-      {home.viewer?.isMember && !home.viewer.isManager && (
+      {viewer?.isMember && !viewer.isManager && (
         <JoinQuestionsPrompt communityId={home.communityId} communityName={brand.communityName} />
       )}
     </div>

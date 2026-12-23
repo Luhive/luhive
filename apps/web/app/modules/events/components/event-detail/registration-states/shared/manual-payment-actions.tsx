@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useFetcher } from "react-router";
 import { Receipt } from "lucide-react";
 import { Button } from "~/shared/components/ui/button";
@@ -17,7 +17,6 @@ export function ManualPaymentActions({
 }) {
   const fetcher = useFetcher<PaymentActionData>();
   const invalidate = useInvalidateEventRegistrationQuery(eventId);
-  const [confirmCash, setConfirmCash] = useState(false);
   const isBusy = fetcher.state !== "idle";
 
   useEffect(() => {
@@ -36,13 +35,6 @@ export function ManualPaymentActions({
       action: "/api/events/ticket-payment",
       encType: "multipart/form-data",
     });
-  }
-
-  function chooseCash() {
-    const body = new FormData();
-    body.set("intent", "pay-at-door");
-    body.set("registrationId", registrationId);
-    fetcher.submit(body, { method: "post", action: "/api/events/ticket-payment" });
   }
 
   return (
@@ -71,38 +63,6 @@ export function ManualPaymentActions({
           {isBusy ? "Sending…" : hasReceipt ? "Replace receipt" : "Upload receipt"}
         </label>
       </Button>
-
-      {!hasReceipt ? (
-        confirmCash ? (
-          <div className="flex items-center justify-between gap-2">
-            <button
-              type="button"
-              className="text-xs text-foreground underline-offset-2 hover:underline disabled:opacity-50"
-              disabled={isBusy}
-              onClick={chooseCash}
-            >
-              Confirm cash at the door
-            </button>
-            <button
-              type="button"
-              className="text-xs text-muted-foreground hover:text-foreground disabled:opacity-50"
-              disabled={isBusy}
-              onClick={() => setConfirmCash(false)}
-            >
-              Cancel
-            </button>
-          </div>
-        ) : (
-          <button
-            type="button"
-            className="self-center text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline disabled:opacity-50"
-            disabled={isBusy}
-            onClick={() => setConfirmCash(true)}
-          >
-            Paying cash at the door instead?
-          </button>
-        )
-      ) : null}
 
       {fetcher.data && !fetcher.data.success ? (
         <p className="text-xs text-destructive">{fetcher.data.error}</p>

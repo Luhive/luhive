@@ -165,26 +165,6 @@ export async function saveReceipt(orderId: string, path: string): Promise<void> 
   }
 }
 
-/** Sets cash only when the attendee has not already chosen a method. */
-export async function chooseCash(orderId: string): Promise<boolean> {
-  const { data, error } = await createServiceRoleClient()
-    .from("ticket_orders")
-    .update({
-      payment_method: "cash",
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", orderId)
-    .eq("status", "pending")
-    .is("payment_method", null)
-    .select("id");
-
-  if (error) {
-    throw new Error(`Failed to choose cash: ${error.message}`);
-  }
-
-  return (data?.length ?? 0) === 1;
-}
-
 /** Paid orders only. paid_at and paid_via stay, so the payment record remains. */
 export async function refund(orderId: string): Promise<boolean> {
   const { data, error } = await createServiceRoleClient()

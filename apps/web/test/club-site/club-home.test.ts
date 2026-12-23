@@ -52,7 +52,6 @@ function load(userId: string | null = null) {
     clubSite,
     supabase: {} as Parameters<typeof loadClubHome>[0]["supabase"],
     findAuthUser: async () => (userId ? { id: userId } : null),
-    luhiveOrigin: "https://luhive.com",
   });
 }
 
@@ -63,7 +62,7 @@ beforeEach(() => {
   vi.mocked(eventsRepo.countGoingRegistrations).mockResolvedValue(1);
   vi.mocked(membersRepo.countCommunityMembers).mockResolvedValue(5);
   vi.mocked(membersRepo.findCommunityRole).mockResolvedValue(null);
-  vi.mocked(membersRepo.findProfileName).mockResolvedValue("Name");
+  vi.mocked(membersRepo.findProfile).mockResolvedValue({ name: "Name", avatarUrl: null });
   vi.mocked(photosRepo.listClubPhotos).mockResolvedValue([photo]);
 });
 
@@ -72,7 +71,6 @@ describe("loadClubHome", () => {
     const home = await load();
     expect(home).toMatchObject({ memberCount: 5, viewer: null });
     expect(home.events[0]?.seatsLeft).toBe(2);
-    expect(home.dashboardUrl).toBe("https://luhive.com/dashboard/club");
   });
 
   it("labels each photo with the day it was taken", async () => {

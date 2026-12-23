@@ -46,11 +46,6 @@ export function ClubEventCard({ event, communitySlug, position }: ClubEventCardP
             {event.title}
           </span>
         )}
-        {event.isThisWeek && (
-          <span className="absolute left-2.5 top-2.5 rounded-full bg-[#F06A2A] px-2.5 py-1 text-[12px] font-semibold text-white">
-            This week
-          </span>
-        )}
         {event.seatsLeft !== null && (
           <span className="absolute bottom-2.5 left-2.5 rounded-full bg-white/90 px-2.5 py-1 text-[12px] font-semibold text-(--club-ink)">
             {formatSeatsLeft(event.seatsLeft)}

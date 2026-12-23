@@ -20,8 +20,6 @@ export type ClubEventCard = {
   slug: string;
   title: string;
   coverUrl: string | null;
-  /** Starts later in the current calendar week, in the event's time zone. */
-  isThisWeek: boolean;
   dateLabel: string;
   timeLabel: string;
   isOnline: boolean;

@@ -58,7 +58,7 @@ export function ClubEventsSection({ intro, events, communitySlug }: ClubEventsSe
         <p className="mt-9 text-[18px] text-(--club-muted)">New meetups will be announced here.</p>
       )}
 
-      <AllEventsLink className="mt-8 flex justify-between min-[760px]:hidden" />
+      <AllEventsLink className="mx-auto mt-8 flex w-fit min-[760px]:hidden" />
     </section>
   );
 }

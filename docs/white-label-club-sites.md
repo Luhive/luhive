@@ -14,7 +14,7 @@ File paths and behaviour below were checked against `origin/main` at `b2d4963`.
 | 1 | Club address and login | `club_sites` | not started |
 | 2 | Club page, based on the prototype | none | not started |
 | 3 | Join questions and dashboard views | join form and answers | not started |
-| 4 | Gallery, visit tracking, registration maintenance | photos, and one from the private note | not started |
+| 4 | Gallery, visit tracking, registration maintenance | photos, and one from the private file | not started |
 | 5 | Real content, full signup test, launch | none | not started |
 
 Update this table, and add an "As built" note under a stage, when it ships.
@@ -28,14 +28,17 @@ Update this table, and add an "As built" note under a stage, when it ships.
 - `.cursor/rules/**`: naming, folder boundaries, routes, repos. They are hard rules.
 - `packages/db/README.md`: how a migration is written, validated and applied.
 - The private note "White label blueprint" in Ali's vault, `Luhive HQ/Work/`. It holds
-  the aim, the decisions, and details that must not be in this repo.
+  the aim and the product decisions.
+- `docs/private/white-label-stage-4.md`, before stage 4. It is ignored by git and exists only
+  in Ali's main checkout, `luhive-mvp`, so open it there and not in a worktree.
 - Platform spec: `docs/spec` is a broken link on this machine. The files are in the
   vault under `Luhive HQ/Work/Platform Spec/`. Its non-goals page still lists white
   label. Ali decided to build it anyway on 23 December 2026.
 
 **This repo is public.** Never put these in code, commits, pull requests or this file:
 prices, customer contact details, photos of people, WhatsApp invite links or
-secrets. Anything marked private in the note stays in the note. Club content lives in the database.
+secrets. Nothing from
+`docs/private/` goes in either. Club content lives in the database.
 
 **Order of work**
 
@@ -510,7 +513,7 @@ so a club home would show zero.
 ### 6.3 Registration maintenance
 
 A small change to event registration. **The scope, order of steps and tests are in the
-private blueprint note, under stage 4.** Read them there before starting, and check with
+private file `docs/private/white-label-stage-4.md`.** Read them there before starting, and check with
 Ali how to word the branch, commits and pull request.
 
 Test on validation, before and after: registration for free, approval, and paid events, by
@@ -576,7 +579,7 @@ Use test accounts and remove them afterwards. Ask Ali before deleting anything e
 - Club site only: set the status to `off`. Within a minute the address sends people to the
   community page on luhive.com.
 - luhive.com affected: roll the web app back to its previous revision.
-- Migrations only add tables, except the one in 6.3. Its undo is in the private note.
+- Migrations only add tables, except the one in 6.3. Its undo is in the private file.
 
 ### 7.5 Done when
 

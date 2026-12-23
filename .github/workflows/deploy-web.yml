@@ -72,7 +72,11 @@ jobs:
       - name: Log in to the registry
         run: az acr login --name "$REGISTRY"
 
+      # The runner is thrown away after the job. Removing the builder first took
+      # up to 30 seconds.
       - uses: docker/setup-buildx-action@v3
+        with:
+          cleanup: false
 
       # Built on the runner rather than with `az acr build`: ACR Tasks keep no
       # layer cache between runs, so every build reinstalled every dependency.
@@ -105,11 +109,6 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Install the containerapp extension
-        run: |
-          az config set extension.use_dynamic_install=yes_without_prompt
-          az extension add --name containerapp --upgrade --only-show-errors
-
       - name: Deploy a new revision
         run: |
           az containerapp update \
@@ -124,7 +123,7 @@ jobs:
       - name: Wait for the new revision to take traffic
         run: |
           expected="${CONTAINER_APP}--${{ steps.revision.outputs.suffix }}"
-          for attempt in $(seq 1 30); do
+          for attempt in $(seq 1 100); do
             ready=$(az containerapp show \
               --name "$CONTAINER_APP" \
               --resource-group "$RESOURCE_GROUP" \
@@ -134,7 +133,7 @@ jobs:
               exit 0
             fi
             echo "attempt $attempt: latest ready revision is '$ready', waiting for '$expected'"
-            sleep 10
+            sleep 3
           done
           echo "::error::$expected never became the latest ready revision"
           exit 1

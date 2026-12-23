@@ -379,7 +379,7 @@ export async function completeEventRegistration({
     });
   }
 
-  const { error: registerError } = await (supabase as any)
+  const { error: registerError } = await serviceClient
     .from("event_registrations")
     .insert({
       event_id: event.id,

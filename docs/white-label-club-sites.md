@@ -14,7 +14,7 @@ File paths and behaviour below were checked against `origin/main` at `b2d4963`.
 | 1 | Club address and login | `club_sites` | shipped 23 December 2026 |
 | 2 | Club page, based on the prototype, with the photo section | `club_site_photos` | built and tested locally 23 December 2026, not published |
 | 3 | Join questions and dashboard views | `community_join_questions` | built and tested locally 23 December 2026, not published |
-| 4 | Gallery, visit tracking, registration maintenance | one from the private file | photo section done in stage 2, no upload page, visit tracking built locally |
+| 4 | Gallery, visit tracking, registration maintenance | one from the private file | built and tested locally 23 December 2026, not published |
 | 5 | Real content, full signup test, launch | none | not started |
 
 Update this table, and add an "As built" note under a stage, when it ships.
@@ -564,9 +564,9 @@ cancelling; approve, reject and check-in from the dashboard.
 
 ### 6.4 Done when
 
-- [ ] Photos we add have no location or other hidden data in the file
-- [ ] A visit to the club home raises the dashboard's count by one, a quick reload does not
-- [ ] Every registration path in 6.3 works after the change
+- [x] Photos we add have no location or other hidden data in the file
+- [x] A visit to the club home raises the dashboard's count by one, a quick reload does not
+- [x] Every registration path in 6.3 works after the change
 - [ ] Migrations applied to production one by one, each with Ali's go-ahead
 
 ---

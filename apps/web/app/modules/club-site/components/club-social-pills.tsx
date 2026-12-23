@@ -2,7 +2,7 @@ import { InstagramIcon, WhatsappIcon } from "~/modules/club-site/components/club
 import type { ClubSocialLinks } from "~/modules/club-site/model/club-content";
 
 const pillClassName =
-  "inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full bg-white/75 pl-3.5 pr-4 text-sm font-medium outline-offset-3 transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-(--club-primary)";
+  "inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full bg-white/75 pl-3.5 pr-4 text-[14px] font-medium outline-offset-3 transition-[background-color] duration-150 ease-[ease] motion-reduce:transition-none hover:bg-white focus-visible:outline-2 focus-visible:outline-(--club-primary)";
 
 export function ClubSocialPills({ links }: { links: ClubSocialLinks }) {
   if (!links.whatsapp && !links.instagram) return null;

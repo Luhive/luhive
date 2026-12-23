@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as eventsRepo from "~/modules/club-site/data/club-events-repo.server";
 import * as membersRepo from "~/modules/club-site/data/club-members-repo.server";
+import * as photosRepo from "~/modules/club-site/data/club-photos-repo.server";
 import type { ClubEvent } from "~/modules/club-site/model/club-home.types";
 import type { ClubSite } from "~/modules/club-site/model/club-site.types";
 import { loadClubHome } from "~/modules/club-site/server/club-home.server";
 
 vi.mock("~/modules/club-site/data/club-events-repo.server");
 vi.mock("~/modules/club-site/data/club-members-repo.server");
+vi.mock("~/modules/club-site/data/club-photos-repo.server");
 vi.mock("~/shared/lib/supabase/server", () => ({ createServiceRoleClient: () => ({}) }));
 
 const clubSite: ClubSite = {
@@ -33,6 +35,16 @@ const event: ClubEvent = {
   capacity: 3,
 };
 
+const photo = {
+  id: "photo",
+  url: "https://example.com/photo.jpg",
+  alt: "People talking",
+  caption: null,
+  takenOn: "2024-12-07",
+  width: 1600,
+  height: 1200,
+};
+
 function load(userId: string | null = null) {
   return loadClubHome({
     clubSite,
@@ -50,6 +62,7 @@ beforeEach(() => {
   vi.mocked(membersRepo.countCommunityMembers).mockResolvedValue(5);
   vi.mocked(membersRepo.findCommunityRole).mockResolvedValue(null);
   vi.mocked(membersRepo.findProfileName).mockResolvedValue("Name");
+  vi.mocked(photosRepo.listClubPhotos).mockResolvedValue([photo]);
 });
 
 describe("loadClubHome", () => {
@@ -58,6 +71,19 @@ describe("loadClubHome", () => {
     expect(home).toMatchObject({ memberCount: 5, viewer: null });
     expect(home.events[0]?.seatsLeft).toBe(2);
     expect(home.dashboardUrl).toBe("https://luhive.com/dashboard/club");
+  });
+
+  it("labels each photo with the day it was taken", async () => {
+    const [first] = (await load()).photos;
+    expect(first).toMatchObject({ id: "photo", dateLabel: "Sat, 7 Dec" });
+    expect(first).not.toHaveProperty("takenOn");
+  });
+
+  it("shows no photos, and still the rest, when the photos cannot be read", async () => {
+    vi.mocked(photosRepo.listClubPhotos).mockRejectedValue(new Error("no such table"));
+    const home = await load();
+    expect(home).toMatchObject({ photos: [], memberCount: 5 });
+    expect(home.events).toHaveLength(1);
   });
 
   it("never shows a negative number of seats", async () => {

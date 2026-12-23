@@ -1,6 +1,6 @@
-import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
 import { ClubEventCard } from "~/modules/club-site/components/club-event-card";
+import { ClubArrowIcon } from "~/modules/club-site/components/club-icons";
 import type { ClubContent } from "~/modules/club-site/model/club-content";
 import type { ClubEventCard as ClubEventCardData } from "~/modules/club-site/model/club-home.types";
 import { Routes } from "~/shared/lib/routing/routes";
@@ -23,18 +23,18 @@ export function ClubEventsSection({ intro, events, communitySlug }: ClubEventsSe
             {intro?.title ?? "Upcoming events"}
           </h2>
           {intro?.text && (
-            <p className="mt-2.5 max-w-[640px] text-lg leading-[1.45] text-(--club-muted)">
+            <p className="mt-2.5 max-w-[640px] text-[18px] leading-[1.45] text-(--club-muted)">
               {intro.text}
             </p>
           )}
         </div>
         <Link
           to={Routes.community.events(communitySlug)}
-          className="inline-flex h-13 items-center gap-3.5 rounded-full bg-(--club-surface) pl-5.5 pr-1.5 font-semibold outline-offset-3 transition-colors hover:bg-[color-mix(in_srgb,var(--club-surface)_94%,black)] focus-visible:outline-2 focus-visible:outline-(--club-primary)"
+          className="inline-flex h-13 items-center gap-3.5 rounded-full bg-(--club-surface) pl-5.5 pr-1.5 font-semibold outline-offset-3 hover:bg-[color-mix(in_srgb,var(--club-surface)_95%,var(--club-primary))] focus-visible:outline-2 focus-visible:outline-(--club-primary)"
         >
           See all events
           <span className="grid size-10 place-items-center rounded-full bg-(--club-primary) text-white">
-            <ArrowRight className="size-4.5" strokeWidth={2.25} aria-hidden />
+            <ClubArrowIcon className="size-4.5" />
           </span>
         </Link>
       </div>
@@ -48,7 +48,7 @@ export function ClubEventsSection({ intro, events, communitySlug }: ClubEventsSe
           ))}
         </ul>
       ) : (
-        <p className="mt-9 text-lg text-(--club-muted)">New meetups will be announced here.</p>
+        <p className="mt-9 text-[18px] text-(--club-muted)">New meetups will be announced here.</p>
       )}
     </section>
   );

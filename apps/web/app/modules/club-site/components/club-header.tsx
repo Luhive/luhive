@@ -5,7 +5,7 @@ import type { ClubBrand } from "~/modules/club-site/model/club-site.types";
 import { Routes } from "~/shared/lib/routing/routes";
 
 const linkClassName =
-  "shrink-0 rounded-md outline-offset-4 focus-visible:outline-2 focus-visible:outline-(--club-primary)";
+  "shrink-0 outline-offset-3 focus-visible:outline-2 focus-visible:outline-(--club-primary)";
 
 type ClubHeaderProps = {
   brand: ClubBrand;
@@ -22,10 +22,10 @@ export function ClubHeader({ brand, viewer }: ClubHeaderProps) {
     : `${Routes.login}?returnTo=${encodeURIComponent(pathname + search)}`;
 
   return (
-    <header className="mx-auto flex w-[min(1120px,100%-40px)] items-center justify-between gap-4 py-5 font-inter text-(--club-ink) antialiased">
+    <header className="mx-auto flex w-[min(1120px,100%-40px)] items-center justify-between gap-4 py-5 font-inter leading-[1.4] text-(--club-ink) antialiased">
       <Link
         to={Routes.home}
-        className="flex min-w-0 items-center gap-2.5 rounded-full font-geologica text-[17px] font-semibold tracking-[-0.01em] outline-offset-4 focus-visible:outline-2 focus-visible:outline-(--club-primary)"
+        className="flex min-w-0 items-center gap-2.5 font-geologica text-[17px] font-semibold tracking-[-0.01em] outline-offset-3 focus-visible:outline-2 focus-visible:outline-(--club-primary)"
       >
         <ClubLogo name={brand.communityName} logoUrl={brand.logoUrl} className="size-9 text-base" />
         <span className="truncate">{brand.communityName}</span>
@@ -42,7 +42,7 @@ export function ClubHeader({ brand, viewer }: ClubHeaderProps) {
           <>
             <Link
               to={Routes.profile}
-              className="max-w-[200px] truncate rounded-md outline-offset-4 focus-visible:outline-2 focus-visible:outline-(--club-primary) max-[760px]:max-w-[90px]"
+              className="max-w-[200px] truncate outline-offset-3 focus-visible:outline-2 focus-visible:outline-(--club-primary) max-[760px]:max-w-[90px]"
             >
               <span className="max-[760px]:hidden">{viewer.name || "Profile"}</span>
               <span className="min-[760px]:hidden">{viewer.name?.split(" ")[0] || "Profile"}</span>

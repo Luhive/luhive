@@ -12,9 +12,9 @@ File paths and behaviour below were checked against `origin/main` at `b2d4963`.
 | Stage | Ships | Migration | State |
 |---|---|---|---|
 | 1 | Club address and login | `club_sites` | shipped 23 December 2026 |
-| 2 | Club page, based on the prototype | none | built and tested locally 23 December 2026, not published |
+| 2 | Club page, based on the prototype, with the photo section | `club_site_photos` | built and tested locally 23 December 2026, not published |
 | 3 | Join questions and dashboard views | join form and answers | not started |
-| 4 | Gallery, visit tracking, registration maintenance | photos, and one from the private file | not started |
+| 4 | Gallery, visit tracking, registration maintenance | one from the private file | photo section done in stage 2, the rest not started |
 | 5 | Real content, full signup test, launch | none | not started |
 
 Update this table, and add an "As built" note under a stage, when it ships.
@@ -356,7 +356,11 @@ Members also see login, sign-up and the event pages. On a club address:
   people could leave before, is no longer reachable there.
 - When only running events are left, the hero line says "Meetup happening now".
 - Seats left are counted as on the event page: verified, going and approved.
-- The prototype's member initials and "This week" badge are left out.
+- The prototype's member initials are left out, because they were invented.
+- The photo section of 6.1 was brought forward from stage 4: the table (migration 0027), the
+  grid and the full-screen viewer. Adding photos from the dashboard is still stage 4.
+- The first photo is the large one. `club-gallery-layout.ts` fills complete rows for any
+  number of photos from 1 to 24.
 - `AuthLayout` is not used by any page. The club logo comes from `AuthLogo`, used by login,
   sign-up, the password and code pages, and the error page.
 - An address that matches no page at all (`/nope`) shows Luhive's 404, since the root loader

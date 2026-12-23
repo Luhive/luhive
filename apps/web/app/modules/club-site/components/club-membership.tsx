@@ -4,8 +4,8 @@ import { JoinCommunityForm } from "~/modules/community/components/join-community
 import { Routes } from "~/shared/lib/routing/routes";
 
 const buttonClassName =
-  "inline-flex h-14 items-center justify-center gap-2 whitespace-nowrap rounded-full px-7.5 text-[17px] font-semibold outline-offset-3 transition-[transform,background-color] duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-(--club-primary) max-[760px]:w-full";
-const primaryClassName = `${buttonClassName} bg-(--club-primary) text-white hover:bg-[color-mix(in_srgb,var(--club-primary)_88%,black)]`;
+  "inline-flex h-14 items-center justify-center gap-2 whitespace-nowrap rounded-full px-7.5 text-[17px] font-semibold outline-offset-3 transition-[scale,background-color] duration-150 ease-[ease] motion-reduce:transition-none active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-(--club-primary) max-[760px]:w-full";
+const primaryClassName = `${buttonClassName} bg-(--club-primary) text-white hover:bg-[color-mix(in_srgb,var(--club-primary)_84%,black)]`;
 const quietClassName = `${buttonClassName} bg-white/70 text-(--club-ink) hover:bg-white`;
 
 type ClubMembershipProps = Pick<ClubHome, "communityId" | "dashboardUrl" | "viewer"> & {

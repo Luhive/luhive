@@ -1,10 +1,12 @@
 import { ClubEventsSection } from "~/modules/club-site/components/club-events-section";
 import { ClubFooter } from "~/modules/club-site/components/club-footer";
+import { ClubGallerySection } from "~/modules/club-site/components/club-gallery-section";
 import { ClubHeader } from "~/modules/club-site/components/club-header";
 import { ClubHero } from "~/modules/club-site/components/club-hero";
 import { ClubValues } from "~/modules/club-site/components/club-values";
 import { useClubBrand } from "~/modules/club-site/hooks/use-club-brand";
 import type { ClubHome } from "~/modules/club-site/model/club-home.types";
+import { Routes } from "~/shared/lib/routing/routes";
 
 /** The page at `/` on a club's own address. */
 export function ClubHomePage({ home }: { home: ClubHome }) {
@@ -21,6 +23,14 @@ export function ClubHomePage({ home }: { home: ClubHome }) {
           intro={home.content.events}
           events={home.events}
           communitySlug={brand.communitySlug}
+        />
+        <ClubGallerySection
+          intro={home.content.gallery}
+          photos={home.photos}
+          nextEventUrl={
+            home.nextEventSlug && Routes.community.event(brand.communitySlug, home.nextEventSlug)
+          }
+          instagramUrl={brand.socialLinks.instagram}
         />
       </main>
       <ClubFooter brand={brand} />

@@ -28,7 +28,7 @@ export function ClubHero({ home, brand }: { home: ClubHome; brand: ClubBrand }) 
       >
         <div className="min-w-0">
           {home.nextMeetupLabel && (
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/70 py-[7px] pl-3 pr-3.5 text-sm font-medium">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/70 py-[7px] pl-3 pr-3.5 text-[14px] font-medium">
               <span aria-hidden className="size-2 shrink-0 rounded-full bg-(--club-accent)" />
               {home.nextMeetupLabel}
             </p>

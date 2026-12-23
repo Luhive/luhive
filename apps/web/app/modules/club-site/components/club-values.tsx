@@ -11,13 +11,13 @@ export function ClubValues({ values }: { values: ClubValue[] }) {
       {values.map((value) => (
         <div
           key={value.title}
-          className="border-l-[1.5px] border-(--club-line) pl-8 pr-6 max-[760px]:pl-5"
+          className="border-l-[1.5px] border-[color-mix(in_srgb,var(--club-surface)_55%,var(--club-line))] pl-8 pr-6 max-[760px]:pl-5"
         >
-          <h2 className="flex items-center gap-3 text-lg font-semibold leading-snug tracking-[-0.01em]">
+          <h2 className="flex items-center gap-3 text-[18px] font-semibold tracking-[-0.01em]">
             <ClubValueIcon icon={value.icon} className="size-6 shrink-0 text-(--club-primary)" />
             {value.title}
           </h2>
-          <p className="mt-3.5 text-base leading-[1.55] text-(--club-muted)">{value.text}</p>
+          <p className="mt-3.5 text-[16px] leading-[1.55] text-(--club-muted)">{value.text}</p>
         </div>
       ))}
     </section>

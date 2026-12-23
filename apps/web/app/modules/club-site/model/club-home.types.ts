@@ -20,12 +20,26 @@ export type ClubEventCard = {
   slug: string;
   title: string;
   coverUrl: string | null;
+  /** Starts later in the current calendar week, in the event's time zone. */
+  isThisWeek: boolean;
   dateLabel: string;
   timeLabel: string;
   isOnline: boolean;
   placeLabel: string | null;
   /** Null when the event has no capacity. */
   seatsLeft: number | null;
+};
+
+/** A photo from the club's meetups. */
+export type ClubPhoto = {
+  id: string;
+  url: string;
+  alt: string;
+  caption: string | null;
+  /** "Sat, 7 Dec". Null when the date is not known. */
+  dateLabel: string | null;
+  width: number;
+  height: number;
 };
 
 export type ClubViewer = {
@@ -43,6 +57,8 @@ export type ClubHome = {
   /** Null when it could not be read; the page then leaves it out. */
   memberCount: number | null;
   nextMeetupLabel: string | null;
+  nextEventSlug: string | null;
   events: ClubEventCard[];
+  photos: ClubPhoto[];
   viewer: ClubViewer | null;
 };

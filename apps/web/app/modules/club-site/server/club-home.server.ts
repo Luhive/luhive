@@ -9,16 +9,21 @@ import {
   findCommunityRole,
   findProfileName,
 } from "~/modules/club-site/data/club-members-repo.server";
+import { listClubPhotos } from "~/modules/club-site/data/club-photos-repo.server";
 import {
   buildNextMeetupLabel,
+  findNextEvent,
   formatClubEventDate,
+  formatClubPhotoDate,
   getEventPlaceLabel,
+  isThisWeek,
   mergeClubEvents,
 } from "~/modules/club-site/model/club-events";
 import type {
   ClubEvent,
   ClubEventCard,
   ClubHome,
+  ClubPhoto,
   ClubViewer,
 } from "~/modules/club-site/model/club-home.types";
 import type { ClubSite } from "~/modules/club-site/model/club-site.types";
@@ -47,12 +52,17 @@ async function findSeatsLeft(serviceClient: Supabase, event: ClubEvent) {
   return Math.max(event.capacity - takenSeats, 0);
 }
 
-async function toEventCard(serviceClient: Supabase, event: ClubEvent): Promise<ClubEventCard> {
+async function toEventCard(
+  serviceClient: Supabase,
+  event: ClubEvent,
+  now: Date,
+): Promise<ClubEventCard> {
   return {
     id: event.id,
     slug: event.slug,
     title: event.title,
     coverUrl: event.coverUrl,
+    isThisWeek: isThisWeek(event.startTime, event.timezone, now),
     dateLabel: formatClubEventDate(event.startTime, event.timezone),
     timeLabel: formatEventTimeRange(event.startTime, event.endTime, event.timezone),
     isOnline: event.isOnline,
@@ -71,8 +81,17 @@ async function listClubEventCards(supabase: Supabase, communityId: string, now: 
 
   return {
     nextMeetupLabel: buildNextMeetupLabel(events, now),
-    events: await Promise.all(events.map((event) => toEventCard(serviceClient, event))),
+    nextEventSlug: findNextEvent(events, now)?.slug ?? null,
+    events: await Promise.all(events.map((event) => toEventCard(serviceClient, event, now))),
   };
+}
+
+async function listClubPhotoCards(communityId: string): Promise<ClubPhoto[]> {
+  const photos = await listClubPhotos(createServiceRoleClient(), communityId);
+  return photos.map(({ takenOn, ...photo }) => ({
+    ...photo,
+    dateLabel: formatClubPhotoDate(takenOn),
+  }));
 }
 
 async function findClubViewer(
@@ -105,13 +124,15 @@ export async function loadClubHome({
   luhiveOrigin: string;
 }): Promise<ClubHome> {
   const { communityId, communitySlug, content } = clubSite;
-  const [viewer, memberCount, { events, nextMeetupLabel }] = await Promise.all([
+  const [viewer, memberCount, { events, nextMeetupLabel, nextEventSlug }, photos] = await Promise.all([
     findAuthUser().then((user) => findClubViewer(supabase, clubSite, user)),
     orFallback("the member count", countCommunityMembers(supabase, communityId), null),
     orFallback("events", listClubEventCards(supabase, communityId, new Date()), {
       events: [],
       nextMeetupLabel: null,
+      nextEventSlug: null,
     }),
+    orFallback("photos", listClubPhotoCards(communityId), []),
   ]);
 
   return {
@@ -120,7 +141,9 @@ export async function loadClubHome({
     dashboardUrl: Routes.absolute(luhiveOrigin, Routes.dashboard.overview(communitySlug)),
     memberCount,
     nextMeetupLabel,
+    nextEventSlug,
     events,
+    photos,
     viewer,
   };
 }

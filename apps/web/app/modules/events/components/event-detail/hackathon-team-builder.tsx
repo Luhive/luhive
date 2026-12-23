@@ -1,3 +1,4 @@
+import { toVisitorPath } from "~/modules/club-site/model/club-short-links";
 import { useRef, useState } from "react";
 import { Check, Info, Link, X } from "lucide-react";
 import { useHackathonTeamMutation } from "~/modules/events/hooks/use-hackathon-team-query";
@@ -198,7 +199,7 @@ function InviteForm({
 
 function JoinLink({ joinPath }: { joinPath: string }) {
   const [copied, setCopied] = useState(false);
-  const joinUrl = `${window.location.origin}${joinPath}`;
+  const joinUrl = `${window.location.origin}${toVisitorPath(joinPath)}`;
 
   return (
     <div className="flex items-center gap-3">

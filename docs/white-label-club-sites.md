@@ -12,10 +12,10 @@ File paths and behaviour below were checked against `origin/main` at `b2d4963`.
 | Stage | Ships | Migration | State |
 |---|---|---|---|
 | 1 | Club address and login | `club_sites` | shipped 23 December 2026 |
-| 2 | Club page, based on the prototype, with the photo section | `club_site_photos` | built and tested locally 23 December 2026, not published |
-| 3 | Join questions and dashboard views | `community_join_questions` | built and tested locally 23 December 2026, not published |
-| 4 | Gallery, visit tracking, registration maintenance | one from the private file | built and tested locally 23 December 2026, not published |
-| 5 | Real content, full signup test, launch | none | not started |
+| 2 | Club page, based on the prototype, with the photo section | `club_site_photos` | shipped 23 December 2026 |
+| 3 | Join questions and dashboard views | `community_join_questions` | shipped 23 December 2026 |
+| 4 | Gallery, visit tracking, registration maintenance | one from the private file | shipped 23 December 2026 |
+| 5 | Real content, full signup test, launch | none | in progress: address set up as a draft, short links built |
 
 Update this table, and add an "As built" note under a stage, when it ships.
 
@@ -188,14 +188,20 @@ GRANT ALL ON public.club_sites TO service_role;
 
 | Path on the club address | Result |
 |---|---|
-| `/`, `/hub` | Redirect to `/c/<slug>` (stage 2 replaces this) |
-| `/c/<slug>` and below | Served |
+| `/` | Served |
+| `/hub`, `/c/<slug>` | Redirect to `/` |
+| `/events`, `/announcements/<id>`, `/<event>`, `/<event>/register`, `/<event>/join/<code>`, `/<event>/invite/accept` | Served, without `/c/<slug>` |
+| `/c/<slug>/...` for the pages above | Redirect to the short address |
+| Other `/c/<slug>/...` pages (collaboration and admin invites), and events named like a Luhive page (`LUHIVE_SEGMENTS`) | Served on the long address |
 | `/login`, `/signup`, `/logout`, `/auth/*`, `/api/*`, `/profile`, `/certificate/*`, `/privacy-policy`, `/terms-of-service`, `/unsubscribe`, `/stats.js` | Served |
 | Anything else: dashboard, other communities, `/app` | Redirect to the same path on `publicOrigin(request)` |
 
 - Match whole path segments: `/c/club` must not match `/c/club-two`.
 - Keep the query string. Send `Cache-Control: private, no-store` on these redirects.
 - Other methods always pass through.
+- The short pages are thin files in `routes/club/` around the same page modules. The slug
+  comes from the hostname (`withClubSlug`), and they are a 404 on luhive.com.
+- A new top-level page in `routes.ts` must be added to `LUHIVE_SEGMENTS`. A test checks it.
 - Put the path decision in a pure function so it can be unit tested.
 
 ### 3.4 Login
@@ -300,7 +306,7 @@ which the owner already edits in the dashboard. Do not store them twice. Only al
 | Hero | Next meetup line, only if there is one. Name, tagline, join button, real member count, image, WhatsApp and Instagram. |
 | Join button | Reuse `JoinCommunityForm` with its `trigger`. A member sees "You're a member". Owners and admins see a link to the dashboard. |
 | Values | Up to three. |
-| Events | Next 4 upcoming, published only, own and accepted co-hosted. "See all events" goes to `/c/<slug>/events`. With none: "New meetups will be announced here". |
+| Events | Next 4 upcoming, published only, own and accepted co-hosted. "See all events" goes to `/events`. With none: "New meetups will be announced here". |
 | Event card | Cover, date and time, title, place or "Online". Opens the existing event page on the club address. Seats left only when the event has a capacity. |
 | Footer | Social links and "Powered by Luhive". |
 

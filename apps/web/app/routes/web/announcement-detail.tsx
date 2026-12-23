@@ -13,6 +13,7 @@ import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import 'swiper/css/thumbs';
+import { toVisitorPath } from '~/modules/club-site/model/club-short-links';
 import { Routes } from '~/shared/lib/routing/routes';
 
 export default function AnnouncementDetail() {
@@ -43,7 +44,8 @@ export default function AnnouncementDetail() {
   });
 
   const handleShare = async () => {
-    const url = `${window.location.origin}${Routes.community.announcement(community.slug, announcement.id)}`;
+    const path = Routes.community.announcement(community.slug, announcement.id);
+    const url = `${window.location.origin}${toVisitorPath(path)}`;
     if (navigator.share) {
       try {
         await navigator.share({

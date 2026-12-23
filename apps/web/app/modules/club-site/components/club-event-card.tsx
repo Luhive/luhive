@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { ClubPinIcon } from "~/modules/club-site/components/club-icons";
 import type { ClubEventCard as ClubEventCardData } from "~/modules/club-site/model/club-home.types";
+import { toClubPath } from "~/modules/club-site/model/club-site-paths";
 import { Routes } from "~/shared/lib/routing/routes";
 
 const COVER_TONES = ["#2b2033", "#3d2a4a", "#24302a", "#3a2626"];
@@ -20,7 +21,7 @@ type ClubEventCardProps = {
 export function ClubEventCard({ event, communitySlug, position }: ClubEventCardProps) {
   return (
     <Link
-      to={Routes.community.event(communitySlug, event.slug)}
+      to={toClubPath(Routes.community.event(communitySlug, event.slug), communitySlug)}
       prefetch="intent"
       className="group block min-w-0 outline-offset-3 focus-visible:outline-2 focus-visible:outline-(--club-primary)"
     >

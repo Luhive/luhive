@@ -12,6 +12,10 @@ import {
 import { useEffect } from "react";
 
 import { ClubHead } from "~/modules/club-site/components/club-head";
+import {
+  CLUB_SLUG_ATTRIBUTE,
+  clubShortLinksMiddleware,
+} from "~/modules/club-site/model/club-short-links";
 import { toClubBrand } from "~/modules/club-site/server/club-brand.server";
 import { clubSiteContext } from "~/modules/club-site/server/club-site-context.server";
 import { clubSiteMiddleware } from "~/modules/club-site/server/club-site-middleware.server";
@@ -39,6 +43,8 @@ export const middleware: Route.MiddlewareFunction[] = [
   clubSiteMiddleware,
   supabaseMiddleware,
 ];
+
+export const clientMiddleware: Route.ClientMiddlewareFunction[] = [clubShortLinksMiddleware];
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const clubSite = context.get(clubSiteContext);
@@ -86,7 +92,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <html lang="en">
+    <html lang="en" {...{ [CLUB_SLUG_ATTRIBUTE]: rootData?.clubBrand?.communitySlug }}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content={viewportContent} />

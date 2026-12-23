@@ -1,14 +1,14 @@
 import { Link } from "react-router";
 import { ClubEventCard } from "~/modules/club-site/components/club-event-card";
 import { ClubArrowIcon } from "~/modules/club-site/components/club-icons";
+import { CLUB_EVENTS_PATH } from "~/modules/club-site/model/club-site-paths";
 import type { ClubContent } from "~/modules/club-site/model/club-content";
 import type { ClubEventCard as ClubEventCardData } from "~/modules/club-site/model/club-home.types";
-import { Routes } from "~/shared/lib/routing/routes";
 
-function AllEventsLink({ communitySlug, className }: { communitySlug: string; className: string }) {
+function AllEventsLink({ className }: { className: string }) {
   return (
     <Link
-      to={Routes.community.events(communitySlug)}
+      to={CLUB_EVENTS_PATH}
       className={`${className} h-13 items-center gap-3.5 rounded-full bg-(--club-surface) pl-5.5 pr-1.5 font-semibold outline-offset-3 hover:bg-[color-mix(in_srgb,var(--club-surface)_95%,var(--club-primary))] focus-visible:outline-2 focus-visible:outline-(--club-primary)`}
     >
       See all events
@@ -43,7 +43,7 @@ export function ClubEventsSection({ intro, events, communitySlug }: ClubEventsSe
             </p>
           )}
         </div>
-        <AllEventsLink communitySlug={communitySlug} className="inline-flex max-[760px]:hidden" />
+        <AllEventsLink className="inline-flex max-[760px]:hidden" />
       </div>
 
       {events.length > 0 ? (
@@ -58,10 +58,7 @@ export function ClubEventsSection({ intro, events, communitySlug }: ClubEventsSe
         <p className="mt-9 text-[18px] text-(--club-muted)">New meetups will be announced here.</p>
       )}
 
-      <AllEventsLink
-        communitySlug={communitySlug}
-        className="mt-8 flex justify-between min-[760px]:hidden"
-      />
+      <AllEventsLink className="mt-8 flex justify-between min-[760px]:hidden" />
     </section>
   );
 }

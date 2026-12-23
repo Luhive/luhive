@@ -7,6 +7,7 @@ import { ClubValues } from "~/modules/club-site/components/club-values";
 import { useClubBrand } from "~/modules/club-site/hooks/use-club-brand";
 import { useTrackClubVisit } from "~/modules/club-site/hooks/use-track-club-visit";
 import type { ClubHome } from "~/modules/club-site/model/club-home.types";
+import { toClubPath } from "~/modules/club-site/model/club-site-paths";
 import type { VisitAnalytics } from "~/modules/community/utils/visit-tracker";
 import { JoinQuestionsPrompt } from "~/modules/join-questions/components/join-questions-prompt";
 import { Routes } from "~/shared/lib/routing/routes";
@@ -43,7 +44,10 @@ export function ClubHomePage({
           photos={home.photos}
           nextEvent={
             home.nextEvent && {
-              url: Routes.community.event(brand.communitySlug, home.nextEvent.slug),
+              url: toClubPath(
+                Routes.community.event(brand.communitySlug, home.nextEvent.slug),
+                brand.communitySlug,
+              ),
               coverUrl: home.nextEvent.coverUrl,
             }
           }

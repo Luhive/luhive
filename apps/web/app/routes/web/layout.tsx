@@ -9,6 +9,9 @@ import {
 	listManagedCommunities,
 } from "~/modules/hub/data/hub-repo.server";
 import { HubNavigation } from "~/modules/hub/components/hub-navigation";
+import { ClubFooter } from "~/modules/club-site/components/club-footer";
+import { CurrentUserClubHeader } from "~/modules/club-site/components/current-user-club-header";
+import { useClubBrand } from "~/modules/club-site/hooks/use-club-brand";
 import { HubFooter } from "~/modules/hub/components/hub-footer";
 import { CurrentUserAccountActions } from "~/modules/hub/components/current-user-account-actions";
 import { HubLegacyNavigation } from "~/modules/hub/components/legacy/hub-legacy-navigation";
@@ -18,6 +21,8 @@ import { Routes } from "~/shared/lib/routing/routes";
 
 export { links } from "~/modules/hub/model/hub-meta";
 
+// Lines up with the club header and footer: 1120px of content plus a 20px gutter each side.
+const clubWidthClassName = "max-w-[1160px] px-5";
 const layoutWidthClassName = "container px-5";
 const hubWidthClassName = `max-w-[1040px] ${safeAreaGutterClassName}`;
 // Directory pages: 1080px of content plus a 16px gutter each side (docs/inmerge-2026-directory.md).
@@ -69,6 +74,7 @@ export function shouldRevalidate({
 export default function TopNavigationLayout() {
 	const { dehydratedState, viewerEmail, managedCommunities } =
 		useLoaderData<typeof loader>();
+	const clubBrand = useClubBrand();
 	const matches = useMatches();
 	const location = useLocation();
 	const isFocusedRoute = matches.some(
@@ -79,11 +85,12 @@ export default function TopNavigationLayout() {
 	const isCertificate = location.pathname.startsWith(Routes.certificate(""));
 	const usesHubWidth = location.pathname === Routes.profile || isCertificate;
 	const isDirectory = location.pathname.startsWith("/directory/");
-	const pageWidthClassName = isDirectory
+	const luhiveWidthClassName = isDirectory
 		? directoryWidthClassName
 		: usesHubWidth
 			? hubWidthClassName
 			: layoutWidthClassName;
+	const pageWidthClassName = clubBrand ? clubWidthClassName : luhiveWidthClassName;
 
 	if (location.pathname === Routes.hubLegacy) {
 		return (
@@ -102,7 +109,8 @@ export default function TopNavigationLayout() {
 	return (
 		<HydrationBoundary state={dehydratedState}>
 			<div className="min-h-screen bg-background flex flex-col">
-				{!isFocusedRoute && (
+				{!isFocusedRoute && clubBrand && <CurrentUserClubHeader brand={clubBrand} />}
+				{!isFocusedRoute && !clubBrand && (
 					<HubNavigation
 						widthClassName={pageWidthClassName}
 						accountActions={
@@ -123,7 +131,8 @@ export default function TopNavigationLayout() {
 				>
 					<Outlet />
 				</main>
-				{!isFocusedRoute && <HubFooter widthClassName={pageWidthClassName} />}
+				{!isFocusedRoute && clubBrand && <ClubFooter brand={clubBrand} />}
+				{!isFocusedRoute && !clubBrand && <HubFooter widthClassName={pageWidthClassName} />}
 			</div>
 		</HydrationBoundary>
 	);

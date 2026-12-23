@@ -12,7 +12,7 @@ File paths and behaviour below were checked against `origin/main` at `b2d4963`.
 | Stage | Ships | Migration | State |
 |---|---|---|---|
 | 1 | Club address and login | `club_sites` | shipped 23 December 2026 |
-| 2 | Club page, based on the prototype | none | not started |
+| 2 | Club page, based on the prototype | none | built and tested locally 23 December 2026, not published |
 | 3 | Join questions and dashboard views | join form and answers | not started |
 | 4 | Gallery, visit tracking, registration maintenance | photos, and one from the private file | not started |
 | 5 | Real content, full signup test, launch | none | not started |
@@ -345,6 +345,24 @@ Members also see login, sign-up and the event pages. On a club address:
 - [ ] The page matches the prototype at both widths; Ali has seen screenshots
 - [ ] No section shows invented data
 - [ ] Checks above pass, CI is green, luhive.com is unchanged
+
+### 4.8 As built
+
+- `/` picks the page in `routes/web/index.tsx`. The club page is a separate file that only
+  club addresses download. The landing page still grew by about 2 KB compressed (0.6%),
+  from shared code in the root and the error page.
+- `/hub` and exact `/c/<slug>` redirect to `/` on a club address.
+- "You're a member" opens the existing "leave community" dialog, because `/c/<slug>`, where
+  people could leave before, is no longer reachable there.
+- When only running events are left, the hero line says "Meetup happening now".
+- Seats left are counted as on the event page: verified, going and approved.
+- The prototype's member initials and "This week" badge are left out.
+- `AuthLayout` is not used by any page. The club logo comes from `AuthLogo`, used by login,
+  sign-up, the password and code pages, and the error page.
+- An address that matches no page at all (`/nope`) shows Luhive's 404, since the root loader
+  does not run there. A missing event shows the club's.
+- The event page hides its attendee list when the community has `is_show = false`. That
+  rule is older than this work, but it matters when choosing the setting for a club.
 
 ---
 

@@ -1,0 +1,90 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import * as eventsRepo from "~/modules/club-site/data/club-events-repo.server";
+import * as membersRepo from "~/modules/club-site/data/club-members-repo.server";
+import type { ClubEvent } from "~/modules/club-site/model/club-home.types";
+import type { ClubSite } from "~/modules/club-site/model/club-site.types";
+import { loadClubHome } from "~/modules/club-site/server/club-home.server";
+
+vi.mock("~/modules/club-site/data/club-events-repo.server");
+vi.mock("~/modules/club-site/data/club-members-repo.server");
+vi.mock("~/shared/lib/supabase/server", () => ({ createServiceRoleClient: () => ({}) }));
+
+const clubSite: ClubSite = {
+  communityId: "id",
+  communitySlug: "club",
+  communityName: "Club",
+  communityOwnerId: "owner",
+  logoUrl: null,
+  socialLinks: { whatsapp: null, instagram: null },
+  hostname: "club.example.com",
+  status: "live",
+  content: { name: "Club" },
+};
+const event: ClubEvent = {
+  id: "event",
+  slug: "event",
+  title: "Event",
+  coverUrl: null,
+  startTime: "2999-01-01T10:00:00Z",
+  endTime: null,
+  timezone: "Asia/Baku",
+  isOnline: false,
+  locationName: null,
+  capacity: 3,
+};
+
+function load(userId: string | null = null) {
+  return loadClubHome({
+    clubSite,
+    supabase: {} as Parameters<typeof loadClubHome>[0]["supabase"],
+    findAuthUser: async () => (userId ? { id: userId } : null),
+    luhiveOrigin: "https://luhive.com",
+  });
+}
+
+beforeEach(() => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.mocked(eventsRepo.listUpcomingOwnEvents).mockResolvedValue([event]);
+  vi.mocked(eventsRepo.listUpcomingCoHostedEvents).mockResolvedValue([]);
+  vi.mocked(eventsRepo.countGoingRegistrations).mockResolvedValue(1);
+  vi.mocked(membersRepo.countCommunityMembers).mockResolvedValue(5);
+  vi.mocked(membersRepo.findCommunityRole).mockResolvedValue(null);
+  vi.mocked(membersRepo.findProfileName).mockResolvedValue("Name");
+});
+
+describe("loadClubHome", () => {
+  it("shows real counts to a visitor", async () => {
+    const home = await load();
+    expect(home).toMatchObject({ memberCount: 5, viewer: null });
+    expect(home.events[0]?.seatsLeft).toBe(2);
+    expect(home.dashboardUrl).toBe("https://luhive.com/dashboard/club");
+  });
+
+  it("never shows a negative number of seats", async () => {
+    vi.mocked(eventsRepo.countGoingRegistrations).mockResolvedValue(9);
+    expect((await load()).events[0]?.seatsLeft).toBe(0);
+  });
+
+  it("shows no events, and still the rest, when the events cannot be read", async () => {
+    vi.mocked(eventsRepo.listUpcomingOwnEvents).mockRejectedValue(new Error("down"));
+    expect(await load()).toMatchObject({ events: [], nextMeetupLabel: null, memberCount: 5 });
+  });
+
+  it("leaves out counts that cannot be read", async () => {
+    vi.mocked(membersRepo.countCommunityMembers).mockRejectedValue(new Error("down"));
+    vi.mocked(eventsRepo.countGoingRegistrations).mockRejectedValue(new Error("down"));
+    const home = await load();
+    expect(home.memberCount).toBeNull();
+    expect(home.events[0]?.seatsLeft).toBeNull();
+  });
+
+  it.each([
+    ["person", null, false, false],
+    ["person", "member", true, false],
+    ["person", "admin", true, true],
+    ["owner", null, false, true],
+  ])("knows what %s with role %s may do", async (userId, role, isMember, isManager) => {
+    vi.mocked(membersRepo.findCommunityRole).mockResolvedValue(role);
+    expect((await load(userId)).viewer).toMatchObject({ isMember, isManager });
+  });
+});

@@ -11,6 +11,9 @@ import {
 } from "react-router";
 import { useEffect } from "react";
 
+import { ClubHead } from "~/modules/club-site/components/club-head";
+import { toClubBrand } from "~/modules/club-site/server/club-brand.server";
+import { clubSiteContext } from "~/modules/club-site/server/club-site-context.server";
 import { clubSiteMiddleware } from "~/modules/club-site/server/club-site-middleware.server";
 import { analytics } from "~/shared/lib/analytics/analytics";
 import { readFirstTouchSource } from "~/shared/lib/first-touch.server";
@@ -37,10 +40,12 @@ export const middleware: Route.MiddlewareFunction[] = [
   supabaseMiddleware,
 ];
 
-export async function loader({ request }: Route.LoaderArgs) {
+export async function loader({ request, context }: Route.LoaderArgs) {
+  const clubSite = context.get(clubSiteContext);
   return {
     firstTouchSource: readFirstTouchSource(request),
     publicEnv: getPublicEnv(),
+    clubBrand: clubSite && toClubBrand(clubSite),
   };
 }
 
@@ -88,6 +93,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {rootData && <PublicEnvScript env={rootData.publicEnv} />}
         <Meta />
         <Links />
+        {rootData?.clubBrand && <ClubHead brand={rootData.clubBrand} />}
         <script
           defer
           src="/stats.js"

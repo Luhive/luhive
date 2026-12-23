@@ -1,7 +1,8 @@
 import { Link, useSearchParams } from "react-router";
 import { Mail, ArrowLeft } from "lucide-react";
 import { Button } from "~/shared/components/ui/button";
-import LuhiveLogo from "~/assets/images/LuhiveLogo.svg";
+import { AuthLogo } from "~/modules/auth/components/auth-logo";
+import { useClubBrand } from "~/modules/club-site/hooks/use-club-brand";
 import GmailIcon from "~/assets/images/GmailIcon.png";
 import OutlookIcon from "~/assets/images/OutlookIcon.png";
 
@@ -14,13 +15,14 @@ export function meta() {
 
 export default function ResetPasswordEmailSent() {
   const [searchParams] = useSearchParams();
+  const siteName = useClubBrand()?.communityName ?? "Luhive";
   const email = searchParams.get("email") || "your email";
 
   return (
     <div className="mt-16">
       <div className="flex justify-center gap-4 pb-8 items-center text-center">
-        <img src={LuhiveLogo} alt="Luhive logo" className="h-8 w-8" />
-        <h1 className="font-black text-xl tracking-tight">Luhive</h1>
+        <AuthLogo className="h-8 w-8" />
+        <h1 className="font-black text-xl tracking-tight">{siteName}</h1>
       </div>
 
       <div className="mx-auto border rounded-md border-muted max-w-md px-6 py-12">

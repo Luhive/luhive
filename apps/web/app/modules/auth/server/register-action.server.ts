@@ -1,6 +1,9 @@
 import crypto from "crypto";
 import { redirect } from "react-router";
-import { publicOrigin } from "~/shared/lib/http/public-origin.server";
+import {
+  clubSiteContext,
+  visitorOrigin,
+} from "~/modules/club-site/server/club-site-context.server";
 import { createClient } from "~/shared/lib/supabase/server";
 import { registerSchema } from "~/modules/auth/model/auth-schema";
 import type { ActionFunctionArgs } from "react-router";
@@ -20,7 +23,7 @@ function appendPendingCookie(headers: Headers, name: string, value: string | nul
   );
 }
 
-export async function action({ request }: ActionFunctionArgs) {
+export async function action({ request, context }: ActionFunctionArgs) {
   const { supabase, headers } = createClient(request);
   const formData = await request.formData();
   const intent = (formData.get("intent") as string) || "password";
@@ -84,7 +87,10 @@ export async function action({ request }: ActionFunctionArgs) {
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
-        redirectTo: new URL("/auth/verify", publicOrigin(request)).toString(),
+        redirectTo: new URL(
+          "/auth/verify",
+          visitorOrigin(request, context.get(clubSiteContext)),
+        ).toString(),
       },
     });
 

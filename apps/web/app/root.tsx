@@ -11,6 +11,7 @@ import {
 } from "react-router";
 import { useEffect } from "react";
 
+import { clubSiteMiddleware } from "~/modules/club-site/server/club-site-middleware.server";
 import { analytics } from "~/shared/lib/analytics/analytics";
 import { readFirstTouchSource } from "~/shared/lib/first-touch.server";
 import { sharedCacheGuardMiddleware } from "~/shared/lib/http/shared-cache-guard.server";
@@ -32,6 +33,7 @@ import { QueryProvider } from "~/shared/lib/query/query-provider";
 
 export const middleware: Route.MiddlewareFunction[] = [
   sharedCacheGuardMiddleware,
+  clubSiteMiddleware,
   supabaseMiddleware,
 ];
 

@@ -27,8 +27,11 @@ export function ClubHomePage({ home }: { home: ClubHome }) {
         <ClubGallerySection
           intro={home.content.gallery}
           photos={home.photos}
-          nextEventUrl={
-            home.nextEventSlug && Routes.community.event(brand.communitySlug, home.nextEventSlug)
+          nextEvent={
+            home.nextEvent && {
+              url: Routes.community.event(brand.communitySlug, home.nextEvent.slug),
+              coverUrl: home.nextEvent.coverUrl,
+            }
           }
           instagramUrl={brand.socialLinks.instagram}
         />

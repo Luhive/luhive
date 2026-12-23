@@ -29,14 +29,14 @@ function getTileClassName({ desktop, phone }: ClubGalleryTile) {
 type ClubGallerySectionProps = {
   intro: ClubContent["gallery"];
   photos: ClubPhoto[];
-  nextEventUrl: string | null;
+  nextEvent: { url: string; coverUrl: string | null } | null;
   instagramUrl: string | null;
 };
 
 export function ClubGallerySection({
   intro,
   photos,
-  nextEventUrl,
+  nextEvent,
   instagramUrl,
 }: ClubGallerySectionProps) {
   const [openPosition, setOpenPosition] = useState<number | null>(null);
@@ -106,13 +106,21 @@ export function ClubGallerySection({
         })}
       </ul>
 
-      {(nextEventUrl || instagramUrl) && (
+      {(nextEvent || instagramUrl) && (
         <div className="mt-8 flex flex-col items-center gap-5">
-          {nextEventUrl && (
+          {nextEvent && (
             <Link
-              to={nextEventUrl}
-              className="inline-flex min-h-13.5 items-center justify-center rounded-full bg-(--club-surface) px-7 py-2 text-center font-semibold outline-offset-3 transition-[scale,background-color] duration-150 motion-reduce:transition-none hover:bg-[color-mix(in_srgb,var(--club-surface)_95%,var(--club-primary))] focus-visible:outline-2 focus-visible:outline-(--club-primary) active:scale-[0.98] max-[760px]:w-full"
+              to={nextEvent.url}
+              className="inline-flex min-h-13.5 items-center justify-center gap-3 rounded-full bg-(--club-surface) px-7 py-1.5 text-center font-semibold outline-offset-3 transition-[scale,background-color] duration-150 motion-reduce:transition-none hover:bg-[color-mix(in_srgb,var(--club-surface)_95%,var(--club-primary))] focus-visible:outline-2 focus-visible:outline-(--club-primary) active:scale-[0.98] has-[img]:pl-1.5 max-[760px]:w-full max-[760px]:gap-2 max-[760px]:px-4 max-[760px]:text-[15px]"
             >
+              {nextEvent.coverUrl && (
+                <img
+                  src={nextEvent.coverUrl}
+                  alt=""
+                  loading="lazy"
+                  className="size-10.5 shrink-0 rounded-full object-cover"
+                />
+              )}
               Save a seat at the next meetup 💜
             </Link>
           )}

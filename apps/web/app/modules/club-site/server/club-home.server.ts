@@ -79,9 +79,10 @@ async function listClubEventCards(supabase: Supabase, communityId: string, now: 
   const events = mergeClubEvents([...ownEvents, ...coHostedEvents], SHOWN_EVENT_COUNT);
   const serviceClient = createServiceRoleClient();
 
+  const nextEvent = findNextEvent(events, now);
   return {
     nextMeetupLabel: buildNextMeetupLabel(events, now),
-    nextEventSlug: findNextEvent(events, now)?.slug ?? null,
+    nextEvent: nextEvent && { slug: nextEvent.slug, coverUrl: nextEvent.coverUrl },
     events: await Promise.all(events.map((event) => toEventCard(serviceClient, event, now))),
   };
 }
@@ -124,13 +125,13 @@ export async function loadClubHome({
   luhiveOrigin: string;
 }): Promise<ClubHome> {
   const { communityId, communitySlug, content } = clubSite;
-  const [viewer, memberCount, { events, nextMeetupLabel, nextEventSlug }, photos] = await Promise.all([
+  const [viewer, memberCount, { events, nextMeetupLabel, nextEvent }, photos] = await Promise.all([
     findAuthUser().then((user) => findClubViewer(supabase, clubSite, user)),
     orFallback("the member count", countCommunityMembers(supabase, communityId), null),
     orFallback("events", listClubEventCards(supabase, communityId, new Date()), {
       events: [],
       nextMeetupLabel: null,
-      nextEventSlug: null,
+      nextEvent: null,
     }),
     orFallback("photos", listClubPhotoCards(communityId), []),
   ]);
@@ -141,7 +142,7 @@ export async function loadClubHome({
     dashboardUrl: Routes.absolute(luhiveOrigin, Routes.dashboard.overview(communitySlug)),
     memberCount,
     nextMeetupLabel,
-    nextEventSlug,
+    nextEvent,
     events,
     photos,
     viewer,

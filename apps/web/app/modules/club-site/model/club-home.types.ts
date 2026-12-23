@@ -57,7 +57,7 @@ export type ClubHome = {
   /** Null when it could not be read; the page then leaves it out. */
   memberCount: number | null;
   nextMeetupLabel: string | null;
-  nextEventSlug: string | null;
+  nextEvent: Pick<ClubEvent, "slug" | "coverUrl"> | null;
   events: ClubEventCard[];
   photos: ClubPhoto[];
   viewer: ClubViewer | null;

@@ -6,12 +6,12 @@ The first club is Azərbaycan sayağı English.
 
 ## Status
 
-Spec, 23 December 2026. Nothing is built. Owner: Ali.
+Spec, 23 December 2026. Owner: Ali.
 File paths and behaviour below were checked against `origin/main` at `b2d4963`.
 
 | Stage | Ships | Migration | State |
 |---|---|---|---|
-| 1 | Club address and login | `club_sites` | not started |
+| 1 | Club address and login | `club_sites` | in review, not merged |
 | 2 | Club page, based on the prototype | none | not started |
 | 3 | Join questions and dashboard views | join form and answers | not started |
 | 4 | Gallery, visit tracking, registration maintenance | photos, and one from the private file | not started |
@@ -30,7 +30,7 @@ Update this table, and add an "As built" note under a stage, when it ships.
 - The private note "White label blueprint" in Ali's vault, `Luhive HQ/Work/`. It holds
   the aim and the product decisions.
 - `docs/private/white-label-stage-4.md`, before stage 4. It is ignored by git and exists only
-  in Ali's main checkout, `luhive-mvp`, so open it there and not in a worktree.
+  in Ali's main checkout, `luhive-mvp`.
 - Platform spec: `docs/spec` is a broken link on this machine. The files are in the
   vault under `Luhive HQ/Work/Platform Spec/`. Its non-goals page still lists white
   label. Ali decided to build it anyway on 23 December 2026.
@@ -43,7 +43,8 @@ secrets. Nothing from
 **Order of work**
 
 1. One stage at a time, in order. One branch and one pull request per stage, from fresh
-   `origin/main`, in its own worktree. The main checkout is behind; leave it alone.
+   `origin/main`, in the main checkout. Do not use worktrees unless Ali asks. Keep his
+   uncommitted files as they are.
 2. A stage is finished when its "Done when" list is met and its tests passed. Stop
    there, report results, and wait for Ali before the next stage.
 3. Never merge without Ali's go-ahead. **Merging to `main` publishes to luhive.com**
@@ -235,6 +236,16 @@ project's redirect list. Ask Ali. If it is not added, say the full Google login 
 - [ ] All checks above pass; web typecheck has no new errors; CI is green
 - [ ] luhive.com pages are unchanged after the deploy
 - [ ] Migration applied to production, with Ali's go-ahead, and types regenerated
+
+### 3.7 As built
+
+- `verify-otp-loader`, `forgot-password-loader` and `logout-loader` have the same defaults as
+  the files listed in 3.4, so they also go to `/` on a club address.
+- Redirects drop `_routes`, a parameter React Router adds to its own data requests.
+- A 404 for a path that matches no route has no `X-Robots-Tag`, because React Router does not
+  run middleware for it. Search engines do not index 404s.
+- To test locally, set `APP_URL=http://localhost:<port>`. Without it `publicOrigin` is the
+  club address itself, and pages that belong to luhive.com redirect in a loop.
 
 ---
 

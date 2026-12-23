@@ -16,7 +16,17 @@ const SHARED_PATHS = [
   "/stats.js",
 ];
 
-const CLUB_HOME_PATHS: string[] = [Routes.home, Routes.hub];
+const CLUB_HOME_PATHS: string[] = [Routes.home, Routes.hub, `${Routes.hub}/`];
+
+/** React Router adds this to its own data requests; it must not end up in the address bar. */
+const DATA_REQUEST_PARAM = "_routes";
+
+function withoutDataRequestParam(search: string) {
+  const params = new URLSearchParams(search);
+  if (!params.has(DATA_REQUEST_PARAM)) return search;
+  params.delete(DATA_REQUEST_PARAM);
+  return params.size > 0 ? `?${params}` : "";
+}
 
 /** Whole segments only: `/c/club` does not cover `/c/club-two`. */
 function isPathWithin(pathname: string, base: string) {
@@ -42,11 +52,12 @@ export function findClubAddressRedirect({
 }: ClubAddressRequest): string | null {
   if (method !== "GET" && method !== "HEAD") return null;
 
+  const query = withoutDataRequestParam(search);
   const communityPath = Routes.community.detail(clubSite.communitySlug);
-  if (clubSite.status === "off") return `${luhiveOrigin}${communityPath}${search}`;
-  if (CLUB_HOME_PATHS.includes(pathname)) return `${communityPath}${search}`;
+  if (clubSite.status === "off") return `${luhiveOrigin}${communityPath}${query}`;
+  if (CLUB_HOME_PATHS.includes(pathname)) return `${communityPath}${query}`;
   if ([communityPath, ...SHARED_PATHS].some((base) => isPathWithin(pathname, base))) return null;
 
   // The dashboard, other communities and the rest of Luhive live on luhive.com.
-  return `${luhiveOrigin}${pathname}${search}`;
+  return `${luhiveOrigin}${pathname}${query}`;
 }

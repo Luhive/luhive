@@ -19,7 +19,7 @@ function findRedirect(
 }
 
 describe("findClubAddressRedirect", () => {
-  it.each(["/", "/hub"])("sends %s to the community page on the same address", (path) => {
+  it.each(["/", "/hub", "/hub/"])("sends %s to the community page on the same address", (path) => {
     expect(findRedirect(path)).toBe("/c/club");
   });
 
@@ -66,6 +66,13 @@ describe("findClubAddressRedirect", () => {
     expect(findRedirect("/dashboard/club?tab=a&b=1")).toBe(
       `${LUHIVE_ORIGIN}/dashboard/club?tab=a&b=1`,
     );
+  });
+
+  it("drops the parameter React Router adds to data requests", () => {
+    expect(findRedirect("/dashboard/club?_routes=root&tab=a")).toBe(
+      `${LUHIVE_ORIGIN}/dashboard/club?tab=a`,
+    );
+    expect(findRedirect("/hub?_routes=root")).toBe("/c/club");
   });
 
   it("treats HEAD like GET", () => {

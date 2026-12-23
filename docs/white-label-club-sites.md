@@ -356,6 +356,7 @@ Members also see login, sign-up and the event pages. On a club address:
   people could leave before, is no longer reachable there.
 - When only running events are left, the hero line says "Meetup happening now".
 - Seats left are counted as on the event page: verified, going and approved.
+- The browser tab icon is the community's logo. Without a logo it stays Luhive's.
 - The prototype's member initials are left out, because they were invented.
 - The photo section of 6.1 was brought forward from stage 4: the table (migration 0027), the
   grid and the full-screen viewer. Adding photos from the dashboard is still stage 4.

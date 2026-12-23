@@ -1,23 +1,28 @@
 import { Link } from "react-router";
 import { ClubLogo } from "~/modules/club-site/components/club-logo";
-import { useClubLogout } from "~/modules/club-site/hooks/use-club-logout";
 import type { ClubBrand } from "~/modules/club-site/model/club-site.types";
+import { HubProfileMenu } from "~/modules/hub/components/hub-profile-menu";
+import type { HubViewer } from "~/modules/hub/model/hub-types";
 import { Routes } from "~/shared/lib/routing/routes";
 
 const linkClassName =
   "shrink-0 outline-offset-3 focus-visible:outline-2 focus-visible:outline-(--club-primary)";
 
+// Guests sign in through "Join the club" and event pages; this button is for the club's team.
+const hostLoginClassName =
+  "inline-flex h-10 shrink-0 items-center rounded-full bg-(--club-surface) px-4.5 text-[15px] font-semibold outline-offset-3 hover:bg-[color-mix(in_srgb,var(--club-surface)_92%,var(--club-primary))] focus-visible:outline-2 focus-visible:outline-(--club-primary) max-[760px]:px-4 max-[760px]:text-[14px]";
+
 type ClubHeaderProps = {
   brand: ClubBrand;
   /** Null when nobody is signed in. */
-  viewer: { name: string | null } | null;
+  viewer: HubViewer | null;
+  /** Owners and admins get a link to the dashboard. */
+  isManager: boolean;
   /** False on a club page without photos, which has nothing to link to. */
   hasGallery?: boolean;
 };
 
-export function ClubHeader({ brand, viewer, hasGallery = true }: ClubHeaderProps) {
-  const logOut = useClubLogout();
-
+export function ClubHeader({ brand, viewer, isManager, hasGallery = true }: ClubHeaderProps) {
   return (
     <header className="mx-auto flex w-[min(1120px,100%-40px)] items-center justify-between gap-4 py-5 font-inter leading-[1.4] text-(--club-ink) antialiased">
       <Link
@@ -37,19 +42,18 @@ export function ClubHeader({ brand, viewer, hasGallery = true }: ClubHeaderProps
             Inside the club
           </Link>
         )}
-        {viewer && (
-          <>
-            <Link
-              to={Routes.profile}
-              className="max-w-[200px] truncate outline-offset-3 focus-visible:outline-2 focus-visible:outline-(--club-primary) max-[760px]:max-w-[90px]"
-            >
-              <span className="max-[760px]:hidden">{viewer.name || "Profile"}</span>
-              <span className="min-[760px]:hidden">{viewer.name?.split(" ")[0] || "Profile"}</span>
-            </Link>
-            <button type="button" onClick={logOut} className={`${linkClassName} text-(--club-muted)`}>
-              Log out
-            </button>
-          </>
+        {isManager && (
+          // A full page load: the dashboard is on luhive.com, where the server sends this address.
+          <a href={Routes.dashboard.overview(brand.communitySlug)} className={linkClassName}>
+            Dashboard
+          </a>
+        )}
+        {viewer ? (
+          <HubProfileMenu viewer={viewer} />
+        ) : (
+          <Link to={Routes.login} className={hostLoginClassName}>
+            Host login
+          </Link>
         )}
       </nav>
     </header>

@@ -1,4 +1,4 @@
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import type { ClubHome } from "~/modules/club-site/model/club-home.types";
 import { JoinCommunityForm } from "~/modules/community/components/join-community-form";
 import { Routes } from "~/shared/lib/routing/routes";
@@ -8,25 +8,17 @@ const buttonClassName =
 const primaryClassName = `${buttonClassName} bg-(--club-primary) text-white hover:bg-[color-mix(in_srgb,var(--club-primary)_84%,black)]`;
 const quietClassName = `${buttonClassName} bg-white/70 text-(--club-ink) hover:bg-white`;
 
-type ClubMembershipProps = Pick<ClubHome, "communityId" | "dashboardUrl" | "viewer"> & {
+type ClubMembershipProps = Pick<ClubHome, "communityId" | "viewer"> & {
   communityName: string;
 };
 
-/** The hero's main button: dashboard for managers, membership for members, join for the rest. */
+/** The hero's main button: membership for members, join for the rest. Managers have nothing to join. */
 export function ClubMembership({
   communityId,
   communityName,
-  dashboardUrl,
   viewer,
 }: ClubMembershipProps) {
-  if (viewer?.isManager) {
-    return (
-      <a href={dashboardUrl} className={primaryClassName}>
-        Open dashboard
-        <ArrowRight className="size-5" aria-hidden />
-      </a>
-    );
-  }
+  if (viewer?.isManager) return null;
 
   const isMember = viewer?.isMember ?? false;
   return (

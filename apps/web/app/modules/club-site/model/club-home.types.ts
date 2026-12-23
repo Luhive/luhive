@@ -46,7 +46,9 @@ export type ClubPhoto = {
 };
 
 export type ClubViewer = {
+  id: string;
   name: string | null;
+  avatarUrl: string | null;
   email: string | null;
   isMember: boolean;
   /** Owner or admin of the community. */
@@ -56,7 +58,6 @@ export type ClubViewer = {
 export type ClubHome = {
   communityId: string;
   content: ClubContent;
-  dashboardUrl: string;
   /** Null when it could not be read; the page then leaves it out. */
   memberCount: number | null;
   nextMeetupLabel: string | null;

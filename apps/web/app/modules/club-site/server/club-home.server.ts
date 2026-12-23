@@ -7,7 +7,7 @@ import {
 import {
   countCommunityMembers,
   findCommunityRole,
-  findProfileName,
+  findProfile,
 } from "~/modules/club-site/data/club-members-repo.server";
 import { listClubPhotos } from "~/modules/club-site/data/club-photos-repo.server";
 import {
@@ -28,7 +28,6 @@ import type {
 } from "~/modules/club-site/model/club-home.types";
 import type { ClubSite } from "~/modules/club-site/model/club-site.types";
 import { formatEventTimeRange } from "~/modules/hub/utils/format-event-schedule";
-import { Routes } from "~/shared/lib/routing/routes";
 import { createServiceRoleClient } from "~/shared/lib/supabase/server";
 import type { Database } from "~/shared/models/database.types";
 
@@ -100,12 +99,13 @@ async function findClubViewer(
   user: { id: string; email?: string } | null,
 ): Promise<ClubViewer | null> {
   if (!user) return null;
-  const [role, name] = await Promise.all([
+  const [role, profile] = await Promise.all([
     orFallback("membership", findCommunityRole(supabase, clubSite.communityId, user.id), null),
-    findProfileName(supabase, user.id),
+    findProfile(supabase, user.id),
   ]);
   return {
-    name,
+    id: user.id,
+    ...profile,
     email: user.email ?? null,
     isMember: role !== null,
     isManager: clubSite.communityOwnerId === user.id || role === "owner" || role === "admin",
@@ -116,14 +116,12 @@ export async function loadClubHome({
   clubSite,
   supabase,
   findAuthUser,
-  luhiveOrigin,
 }: {
   clubSite: ClubSite;
   supabase: Supabase;
   findAuthUser: () => Promise<{ id: string; email?: string } | null>;
-  luhiveOrigin: string;
 }): Promise<ClubHome> {
-  const { communityId, communitySlug, content } = clubSite;
+  const { communityId, content } = clubSite;
   const [viewer, memberCount, { events, nextMeetupLabel, nextEvent }, photos] = await Promise.all([
     findAuthUser().then((user) => findClubViewer(supabase, clubSite, user)),
     orFallback("the member count", countCommunityMembers(supabase, communityId), null),
@@ -138,7 +136,6 @@ export async function loadClubHome({
   return {
     communityId,
     content,
-    dashboardUrl: Routes.absolute(luhiveOrigin, Routes.dashboard.overview(communitySlug)),
     memberCount,
     nextMeetupLabel,
     nextEvent,

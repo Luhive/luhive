@@ -4,6 +4,8 @@ A community can have its own website on its own address, in its own look, served
 the existing web app. Any community can also ask new members a few questions.
 The first club is Azərbaycan sayağı English.
 
+To set up another club, follow [white-label-playbook.md](white-label-playbook.md).
+
 ## Status
 
 Spec, 23 December 2026. Owner: Ali.
@@ -15,7 +17,7 @@ File paths and behaviour below were checked against `origin/main` at `b2d4963`.
 | 2 | Club page, based on the prototype, with the photo section | `club_site_photos` | shipped 23 December 2026 |
 | 3 | Join questions and dashboard views | `community_join_questions` | shipped 23 December 2026 |
 | 4 | Gallery, visit tracking, registration maintenance | one from the private file | shipped 23 December 2026 |
-| 5 | Real content, full signup test, launch | none | in progress: address set up as a draft, short links built |
+| 5 | Real content, full signup test, launch | none | address, content and handover done 24 December 2026. Status still `draft`, Google login and Instagram not confirmed |
 
 Update this table, and add an "As built" note under a stage, when it ships.
 
@@ -94,11 +96,11 @@ secrets. Nothing from
 |---|---|
 | Structure | A module, `app/modules/club-site`, inside the existing web app. No separate project, no iframe, no copy per club. |
 | Choosing the club | By the request's hostname, looked up in `club_sites`. |
-| First address | A `*.luhive.com` subdomain. `ase.luhive.com`, chosen by Ali on 23 December 2026 for now. Not set up yet. |
+| First address | A `*.luhive.com` subdomain. `ase.luhive.com`, chosen by Ali on 23 December 2026. |
 | Login | Works on the club address. Session cookies belong to one host, so a member signed in on the club site is not signed in on luhive.com, and the reverse. |
 | Accounts | One Luhive account across all clubs. |
 | Dashboard | Only on luhive.com. Its links to public pages (community page, events, copy buttons) go to the club's own address through `toPublicUrl`. |
-| Emails and email links | Sent by Luhive, links go to luhive.com. |
+| Emails and email links | Sent by Luhive. Links go to luhive.com, which redirects to the club's address. |
 | Google sign-in screen | Shows Luhive or Supabase branding. |
 | Join questions | For every community, off by default, asked right after joining, never blocks joining. |
 | Out of scope | Own domains, page editor, self-service setup, club-branded emails, payments for white label. |
@@ -646,8 +648,7 @@ Use test accounts and remove them afterwards. Ask Ali before deleting anything e
 ## 8. Known limits
 
 - Being signed in on luhive.com does not sign a member in on the club address.
-- Links in emails open luhive.com, where a member may have to log in again.
-- The community page also exists on luhive.com, so search engines may see both.
+- Links in emails start on luhive.com and redirect to the club's address.
 - Unique visitors in the dashboard are counted from at most 1,000 rows, as today.
 
 ## 9. Later

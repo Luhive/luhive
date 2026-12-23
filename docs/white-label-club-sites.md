@@ -97,7 +97,7 @@ secrets. Nothing from
 | First address | A `*.luhive.com` subdomain. `ase.luhive.com`, chosen by Ali on 23 December 2026 for now. Not set up yet. |
 | Login | Works on the club address. Session cookies belong to one host, so a member signed in on the club site is not signed in on luhive.com, and the reverse. |
 | Accounts | One Luhive account across all clubs. |
-| Dashboard | Only on luhive.com. |
+| Dashboard | Only on luhive.com. Its links to public pages (community page, events, copy buttons) go to the club's own address through `toPublicUrl`. |
 | Emails and email links | Sent by Luhive, links go to luhive.com. |
 | Google sign-in screen | Shows Luhive or Supabase branding. |
 | Join questions | For every community, off by default, asked right after joining, never blocks joining. |

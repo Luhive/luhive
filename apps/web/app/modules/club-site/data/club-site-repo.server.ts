@@ -40,3 +40,18 @@ export async function findClubSite(
     content,
   };
 }
+
+/** The hostname the community is served from, or null when it is only on Luhive. */
+export async function findClubHostname(
+  serviceClient: SupabaseClient<Database>,
+  communityId: string,
+): Promise<string | null> {
+  const { data, error } = await serviceClient
+    .from("club_sites")
+    .select("hostname")
+    .eq("community_id", communityId)
+    .neq("status", "off")
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data?.hostname ?? null;
+}

@@ -33,6 +33,8 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "~/shared/components/ui/avatar"
 import type { Community, Profile } from "~/shared/models/entity.types"
 import { Link } from "react-router"
+import { toPublicUrl } from "~/modules/club-site/model/public-url"
+import type { ClubAddress } from "~/modules/club-site/model/club-site.types"
 import { Routes } from "~/shared/lib/routing/routes"
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
@@ -41,9 +43,10 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   userEmail?: string
   role?: 'owner' | 'admin'
   collabRequestCount?: number
+  clubAddress?: ClubAddress | null
 }
 
-export function AppSidebar({ community, user, userEmail, role, collabRequestCount = 0, ...props }: AppSidebarProps) {
+export function AppSidebar({ community, user, userEmail, role, collabRequestCount = 0, clubAddress = null, ...props }: AppSidebarProps) {
   const [copied, setCopied] = React.useState(false);
 
   // Use community data if available, otherwise use defaults
@@ -51,9 +54,14 @@ export function AppSidebar({ community, user, userEmail, role, collabRequestCoun
   const communityLogo = community?.logo_url
   const communitySlug = community?.slug || "/"
 
+  // The layout renders this in the browser only, once its data has loaded.
+  const publicUrl = toPublicUrl(Routes.community.detail(communitySlug), {
+    luhiveOrigin: window.location.origin,
+    clubAddress,
+  });
+
   function handleCopy() {
-    const url = `${window.location.origin}${Routes.community.detail(communitySlug)}`;
-    navigator.clipboard.writeText(url);
+    navigator.clipboard.writeText(publicUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
@@ -121,7 +129,7 @@ export function AppSidebar({ community, user, userEmail, role, collabRequestCoun
               asChild
               className="data-[slot=sidebar-menu-button]:!p-0"
             >
-              <Link to={Routes.community.detail(communitySlug)} className="min-w-0">
+              <Link to={publicUrl} className="min-w-0">
                 <Avatar className="!size-7 shrink-0">
                   <AvatarImage src={communityLogo || ""} alt={communityName} />
                   <AvatarFallback className="text-sm font-semibold">
@@ -143,7 +151,7 @@ export function AppSidebar({ community, user, userEmail, role, collabRequestCoun
           <SidebarMenuItem>
             <SidebarMenuButton asChild>
               <a
-                href={Routes.community.detail(communitySlug)}
+                href={publicUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >

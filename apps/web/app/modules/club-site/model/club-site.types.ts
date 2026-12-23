@@ -19,6 +19,9 @@ export type ClubSite = {
   content: ClubContent;
 };
 
+/** Enough to link to a club's own address. */
+export type ClubAddress = Pick<ClubSite, "communitySlug" | "hostname">;
+
 /** What every page on a club address needs to look like the club. Sent to the browser. */
 export type ClubBrand = {
   communitySlug: string;

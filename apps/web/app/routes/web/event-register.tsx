@@ -12,9 +12,9 @@ import { EventRegisterView } from "~/modules/events/components/event-register/ev
 import { useEventRegistrationQuery } from "~/modules/events/hooks/use-event-registration-query";
 
 export default function EventRegisterPage() {
-  const parent = useRouteLoaderData("routes/web/event-detail") as
-    | EventDetailLoaderData
-    | undefined;
+  const communityEvent = useRouteLoaderData("routes/web/event-detail");
+  const clubEvent = useRouteLoaderData("routes/club/event-detail");
+  const parent = (communityEvent ?? clubEvent) as EventDetailLoaderData | undefined;
   const inviteData = useLoaderData<EventRegisterInviteLoaderData | null>();
 
   if (!parent) return null;

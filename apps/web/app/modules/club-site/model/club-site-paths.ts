@@ -16,6 +16,42 @@ const SHARED_PATHS = [
   "/stats.js",
 ];
 
+/** First segments that belong to Luhive's own pages, so no event can use them as a short address. */
+export const LUHIVE_SEGMENTS = new Set([
+  "api",
+  "app",
+  "auth",
+  "brand",
+  "branding",
+  "c",
+  "certificate",
+  "create-community",
+  "dashboard",
+  "directory",
+  "hub",
+  "hub-legacy",
+  "login",
+  "logout",
+  "press",
+  "privacy-policy",
+  "profile",
+  "signup",
+  "stats.js",
+  "terms-of-service",
+  "tools",
+  "unsubscribe",
+]);
+
+/** The community's list of events, on the club's own address. */
+export const CLUB_EVENTS_PATH = "/events";
+
+// Matches the club routes in `routes.ts`. A dot means a file, never an event.
+const SHORT_PATHS = [
+  /^\/events$/,
+  /^\/announcements\/(?!new$)[^/.]+$/,
+  /^\/(?!events(?:\/|$)|announcements(?:\/|$))[^/.]+(?:\/register|\/join\/[^/]+|\/invite\/accept)?$/,
+];
+
 /** React Router adds this to its own data requests; it must not end up in the address bar. */
 const DATA_REQUEST_PARAM = "_routes";
 
@@ -29,6 +65,25 @@ function withoutDataRequestParam(search: string) {
 /** Whole segments only: `/c/club` does not cover `/c/club-two`. */
 function isPathWithin(pathname: string, base: string) {
   return pathname === base || pathname.startsWith(`${base}/`);
+}
+
+function isClubShortPath(pathname: string) {
+  const path = pathname.replace(/\/$/, "");
+  return !LUHIVE_SEGMENTS.has(path.split("/")[1]) && SHORT_PATHS.some((pattern) => pattern.test(path));
+}
+
+/** `/c/<club>/my-event` is `/my-event` on the club's own address. Null when there is no short one. */
+export function findClubShortPath(pathname: string, communitySlug: string): string | null {
+  const communityPath = Routes.community.detail(communitySlug);
+  if (!pathname.startsWith(`${communityPath}/`)) return null;
+
+  const shortPath = pathname.slice(communityPath.length).replace(/\/$/, "");
+  return isClubShortPath(shortPath) ? shortPath : null;
+}
+
+/** A link to a community page, short when the club's address has a short one. */
+export function toClubPath(pathname: string, communitySlug: string): string {
+  return findClubShortPath(pathname, communitySlug) ?? pathname;
 }
 
 type ClubAddressRequest = {
@@ -58,6 +113,10 @@ export function findClubAddressRedirect({
   // The club's own page replaces both the hub and the community page.
   const isReplacedByHome = [Routes.hub, communityPath].includes(pathname.replace(/\/$/, ""));
   if (isReplacedByHome) return `${Routes.home}${query}`;
+
+  const shortPath = findClubShortPath(pathname, clubSite.communitySlug);
+  if (shortPath) return `${shortPath}${query}`;
+  if (isClubShortPath(pathname)) return null;
   if ([communityPath, ...SHARED_PATHS].some((base) => isPathWithin(pathname, base))) return null;
 
   // The dashboard, other communities and the rest of Luhive live on luhive.com.

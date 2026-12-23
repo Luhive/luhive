@@ -33,6 +33,8 @@ const event: ClubEvent = {
   isOnline: false,
   locationName: null,
   capacity: 3,
+  priceMinor: null,
+  currency: "AZN",
 };
 
 const photo = {

@@ -15,6 +15,30 @@ function MemberCount({ count }: { count: number }) {
   );
 }
 
+function NextMeetup({ label, coverUrl }: { label: string; coverUrl: string | null }) {
+  return (
+    <p
+      className={cn(
+        "inline-flex items-center rounded-full bg-white/70 pr-3.5 text-[14px] font-medium max-[760px]:flex",
+        coverUrl
+          ? "gap-2.5 py-1 pl-1 max-[760px]:rounded-2xl max-[760px]:p-2 max-[760px]:pr-3.5"
+          : "gap-2 py-[7px] pl-3",
+      )}
+    >
+      {coverUrl ? (
+        <img
+          src={coverUrl}
+          alt=""
+          className="size-7 shrink-0 rounded-full object-cover max-[760px]:size-11 max-[760px]:rounded-[10px]"
+        />
+      ) : (
+        <span aria-hidden className="size-2 shrink-0 rounded-full bg-(--club-accent)" />
+      )}
+      {label}
+    </p>
+  );
+}
+
 export function ClubHero({ home, brand }: { home: ClubHome; brand: ClubBrand }) {
   const { name, tagline, heroImageUrl } = home.content;
 
@@ -28,10 +52,7 @@ export function ClubHero({ home, brand }: { home: ClubHome; brand: ClubBrand }) 
       >
         <div className="min-w-0">
           {home.nextMeetupLabel && (
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/70 py-[7px] pl-3 pr-3.5 text-[14px] font-medium">
-              <span aria-hidden className="size-2 shrink-0 rounded-full bg-(--club-accent)" />
-              {home.nextMeetupLabel}
-            </p>
+            <NextMeetup label={home.nextMeetupLabel} coverUrl={home.nextEvent?.coverUrl ?? null} />
           )}
           <h1 className="my-7 break-words font-geologica text-[clamp(44px,6vw,80px)] font-extrabold leading-none tracking-[-0.04em] max-[760px]:my-5">
             {name}

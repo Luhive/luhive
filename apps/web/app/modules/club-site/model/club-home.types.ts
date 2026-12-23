@@ -12,6 +12,9 @@ export type ClubEvent = {
   isOnline: boolean;
   locationName: string | null;
   capacity: number | null;
+  /** Null when the event is free. */
+  priceMinor: number | null;
+  currency: string;
 };
 
 /** Labels are made on the server, so the browser shows the same text. */
@@ -20,12 +23,12 @@ export type ClubEventCard = {
   slug: string;
   title: string;
   coverUrl: string | null;
-  /** Starts later in the current calendar week, in the event's time zone. */
-  isThisWeek: boolean;
   dateLabel: string;
   timeLabel: string;
   isOnline: boolean;
   placeLabel: string | null;
+  /** Null when the event is free. */
+  priceLabel: string | null;
   /** Null when the event has no capacity. */
   seatsLeft: number | null;
 };

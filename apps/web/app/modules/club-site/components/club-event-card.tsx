@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { ClubPinIcon } from "~/modules/club-site/components/club-icons";
 import type { ClubEventCard as ClubEventCardData } from "~/modules/club-site/model/club-home.types";
+import { toClubPath } from "~/modules/club-site/model/club-site-paths";
 import { Routes } from "~/shared/lib/routing/routes";
 
 const COVER_TONES = ["#2b2033", "#3d2a4a", "#24302a", "#3a2626"];
@@ -20,7 +21,7 @@ type ClubEventCardProps = {
 export function ClubEventCard({ event, communitySlug, position }: ClubEventCardProps) {
   return (
     <Link
-      to={Routes.community.event(communitySlug, event.slug)}
+      to={toClubPath(Routes.community.event(communitySlug, event.slug), communitySlug)}
       prefetch="intent"
       className="group block min-w-0 outline-offset-3 focus-visible:outline-2 focus-visible:outline-(--club-primary)"
     >
@@ -45,11 +46,6 @@ export function ClubEventCard({ event, communitySlug, position }: ClubEventCardP
             {event.title}
           </span>
         )}
-        {event.isThisWeek && (
-          <span className="absolute left-2.5 top-2.5 rounded-full bg-[#F06A2A] px-2.5 py-1 text-[12px] font-semibold text-white">
-            This week
-          </span>
-        )}
         {event.seatsLeft !== null && (
           <span className="absolute bottom-2.5 left-2.5 rounded-full bg-white/90 px-2.5 py-1 text-[12px] font-semibold text-(--club-ink)">
             {formatSeatsLeft(event.seatsLeft)}
@@ -69,6 +65,9 @@ export function ClubEventCard({ event, communitySlug, position }: ClubEventCardP
           <ClubPinIcon className="size-3.5 shrink-0" />
           <span className="truncate">{event.placeLabel}</span>
         </p>
+      )}
+      {event.priceLabel && (
+        <p className="mt-1.5 text-[15px] font-semibold max-[760px]:text-[14px]">{event.priceLabel}</p>
       )}
     </Link>
   );

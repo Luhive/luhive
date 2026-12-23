@@ -4,7 +4,7 @@ import type { Database } from "~/shared/models/database.types";
 import type { Event } from "~/shared/models/entity.types";
 
 const EVENT_COLUMNS =
-  "id, slug, title, cover_url, start_time, end_time, timezone, event_type, location_name, capacity";
+  "id, slug, title, cover_url, start_time, end_time, timezone, event_type, location_name, capacity, price_minor, currency";
 
 type EventColumns = Pick<
   Event,
@@ -18,6 +18,8 @@ type EventColumns = Pick<
   | "event_type"
   | "location_name"
   | "capacity"
+  | "price_minor"
+  | "currency"
 >;
 
 function toClubEvent(row: EventColumns): ClubEvent {
@@ -32,6 +34,8 @@ function toClubEvent(row: EventColumns): ClubEvent {
     isOnline: row.event_type === "online",
     locationName: row.location_name,
     capacity: row.capacity,
+    priceMinor: row.price_minor,
+    currency: row.currency,
   };
 }
 

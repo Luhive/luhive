@@ -15,8 +15,8 @@ import {
   findNextEvent,
   formatClubEventDate,
   formatClubPhotoDate,
+  getClubEventPriceLabel,
   getEventPlaceLabel,
-  isThisWeek,
   mergeClubEvents,
 } from "~/modules/club-site/model/club-events";
 import type {
@@ -55,18 +55,17 @@ async function findSeatsLeft(serviceClient: Supabase, event: ClubEvent) {
 async function toEventCard(
   serviceClient: Supabase,
   event: ClubEvent,
-  now: Date,
 ): Promise<ClubEventCard> {
   return {
     id: event.id,
     slug: event.slug,
     title: event.title,
     coverUrl: event.coverUrl,
-    isThisWeek: isThisWeek(event.startTime, event.timezone, now),
     dateLabel: formatClubEventDate(event.startTime, event.timezone),
     timeLabel: formatEventTimeRange(event.startTime, event.endTime, event.timezone),
     isOnline: event.isOnline,
     placeLabel: getEventPlaceLabel(event),
+    priceLabel: getClubEventPriceLabel(event),
     seatsLeft: await orFallback("seats left", findSeatsLeft(serviceClient, event), null),
   };
 }
@@ -83,7 +82,7 @@ async function listClubEventCards(supabase: Supabase, communityId: string, now: 
   return {
     nextMeetupLabel: buildNextMeetupLabel(events, now),
     nextEvent: nextEvent && { slug: nextEvent.slug, coverUrl: nextEvent.coverUrl },
-    events: await Promise.all(events.map((event) => toEventCard(serviceClient, event, now))),
+    events: await Promise.all(events.map((event) => toEventCard(serviceClient, event))),
   };
 }
 

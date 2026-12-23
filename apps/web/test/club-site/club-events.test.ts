@@ -3,8 +3,8 @@ import {
   buildNextMeetupLabel,
   formatClubEventDate,
   formatClubPhotoDate,
+  getClubEventPriceLabel,
   getEventPlaceLabel,
-  isThisWeek,
   mergeClubEvents,
 } from "~/modules/club-site/model/club-events";
 import type { ClubEvent } from "~/modules/club-site/model/club-home.types";
@@ -23,6 +23,8 @@ function createEvent(id: string, startTime: string): ClubEvent {
     isOnline: false,
     locationName: "Baku",
     capacity: null,
+    priceMinor: null,
+    currency: "AZN",
   };
 }
 
@@ -70,34 +72,11 @@ describe("event labels", () => {
   });
 });
 
-describe("isThisWeek", () => {
-  // Wednesday noon in Baku (UTC+4).
-  const wednesday = new Date("2026-12-16T08:00:00Z");
-
-  it.each([
-    ["later the same week", "2026-12-18T15:00:00Z", true],
-    ["on Sunday just before midnight", "2026-12-20T19:59:00Z", true],
-    ["on Monday at midnight, which is next week", "2026-12-20T20:00:00Z", false],
-    ["a week later", "2026-12-23T15:00:00Z", false],
-    ["already started", "2026-12-16T07:00:00Z", false],
-    ["starting this very moment", "2026-12-16T08:00:00Z", false],
-  ])("is right for an event %s", (_case, startTime, expected) => {
-    expect(isThisWeek(startTime, "Asia/Baku", wednesday)).toBe(expected);
-  });
-
-  it("starts a new week on Monday", () => {
-    const sundayNight = new Date("2026-12-13T19:00:00Z");
-    const mondayMorning = new Date("2026-12-13T21:00:00Z");
-    const friday = "2026-12-18T15:00:00Z";
-    expect(isThisWeek(friday, "Asia/Baku", sundayNight)).toBe(false);
-    expect(isThisWeek(friday, "Asia/Baku", mondayMorning)).toBe(true);
-  });
-
-  it("uses the event's time zone to tell the week", () => {
-    // Monday 01:00 in Baku, still Sunday 21:00 in UTC.
-    const start = "2026-12-20T21:00:00Z";
-    expect(isThisWeek(start, "Asia/Baku", wednesday)).toBe(false);
-    expect(isThisWeek(start, "UTC", wednesday)).toBe(true);
+describe("getClubEventPriceLabel", () => {
+  it("shows the price of a paid event only", () => {
+    expect(getClubEventPriceLabel({ priceMinor: 2000, currency: "AZN" })).toBe("20 AZN");
+    expect(getClubEventPriceLabel({ priceMinor: 1250, currency: "AZN" })).toBe("12.50 AZN");
+    expect(getClubEventPriceLabel({ priceMinor: null, currency: "AZN" })).toBeNull();
   });
 });
 

@@ -1,4 +1,4 @@
-import { Outlet, useParams, useLocation, useNavigation, Link, useRouteLoaderData } from "react-router";
+import { Outlet, useParams, useLocation, useNavigation, Link } from "react-router";
 import { useEffect, useState } from "react";
 import { createClient } from "~/shared/lib/supabase/client";
 import { Button } from "~/shared/components/ui/button";
@@ -8,13 +8,16 @@ import { ArrowLeft } from "lucide-react";
 import { EventPageSkeleton } from "~/modules/events/components/event-list/event-page-skeleton";
 import { EventPreviewSidebar } from "~/modules/events/components/event-list/event-preview-sidebar";
 import type { Community, Event } from "~/shared/models/entity.types";
-import type { CommunityLayoutLoaderData } from "~/modules/community/server/community-layout-loader.server";
+import { CLUB_EVENTS_PATH } from "~/modules/club-site/model/club-site-paths";
+import { useCommunityLayoutData } from "~/modules/community/hooks/use-community-layout-data";
 import { Routes } from "~/shared/lib/routing/routes";
 
 export default function EventsLayout() {
-  const { slug } = useParams<{ slug: string }>();
-  const parentData = useRouteLoaderData("routes/web/community-layout") as CommunityLayoutLoaderData | undefined;
+  const parentData = useCommunityLayoutData();
   const community = parentData?.community ?? null;
+  const params = useParams<{ slug: string }>();
+  // A club's own address has no slug in it.
+  const slug = params.slug ?? community?.slug;
   const user = parentData?.user ?? null;
   const profile = parentData?.profile ?? null;
   const loading = !parentData;
@@ -28,8 +31,9 @@ export default function EventsLayout() {
   const [pendingEvent, setPendingEvent] = useState<Event | null>(null);
   const [activeTab, setActiveTab] = useState<"upcoming" | "past">("upcoming");
 
-  const isEventsListPage =
-    location.pathname === Routes.community.events(slug ?? "");
+  const isEventsListPage = [Routes.community.events(slug ?? ""), CLUB_EVENTS_PATH].includes(
+    location.pathname,
+  );
 
   useEffect(() => {
     if (navigation.state === "idle") {

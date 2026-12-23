@@ -45,6 +45,19 @@ export default [
       "routes/web/collaboration-invite.tsx",
     ),
     route("c/:slug/admin-invite/:inviteId", "routes/web/admin-invite.tsx"),
+    // The community pages again, without `/c/:slug`, for a club's own address. 404 on luhive.com.
+    // Keep in step with SHORT_PATHS and LUHIVE_SEGMENTS in club-site-paths.ts.
+    layout("routes/club/community-layout.tsx", [
+      route("announcements/:announcementId", "routes/club/announcement-detail.tsx"),
+      route("events", "routes/club/events-layout.tsx", [
+        index("routes/club/events-index.tsx"),
+      ]),
+      route(":eventSlug/join/:code", "routes/club/event-team-join.tsx"),
+      route(":eventSlug", "routes/club/event-detail.tsx", [
+        route("register", "routes/club/event-register.tsx"),
+      ]),
+      route(":eventSlug/invite/accept", "routes/club/event-invite-accept.tsx"),
+    ]),
     // Directory: one page per event or topic (docs/inmerge-2026-directory.md)
     route("directory/inmerge-2026", "routes/web/directory-inmerge-2026.tsx"),
     route("create-community", "routes/web/create-community.tsx"),

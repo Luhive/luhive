@@ -4,7 +4,8 @@ import { ChevronRight, Link, UsersRound } from "lucide-react";
 import { Button } from "~/shared/components/ui/button";
 import { Input } from "~/shared/components/ui/input";
 
-const JOIN_PATH = /^\/c\/[^/]+\/[^/]+\/join\/[^/]+\/?$/;
+/** `/c/:slug` is missing from links on a club's own address. */
+const JOIN_PATH = /^(?:\/c\/[^/]+)?\/[^/]+\/join\/[^/]+\/?$/;
 
 /** Turns a pasted join link into a path on this site, or null when it isn't one. */
 function joinPathFrom(text: string) {

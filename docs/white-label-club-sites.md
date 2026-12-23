@@ -296,7 +296,7 @@ which the owner already edits in the dashboard. Do not store them twice. Only al
 
 | Section | Behaviour |
 |---|---|
-| Header | Logo and community name. Links: Events, and Log in, or the member's name with Log out. |
+| Header | Logo and community name. Links: Inside the club (the photos; hidden when there are none), and the member's name with Log out when signed in. No Log in link: "Join the club" also signs existing members in. |
 | Hero | Next meetup line, only if there is one. Name, tagline, join button, real member count, image, WhatsApp and Instagram. |
 | Join button | Reuse `JoinCommunityForm` with its `trigger`. A member sees "You're a member". Owners and admins see a link to the dashboard. |
 | Values | Up to three. |

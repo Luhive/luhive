@@ -26,13 +26,10 @@ export function ClubFooter({ brand }: { brand: ClubBrand }) {
           href="https://luhive.com"
           target="_blank"
           rel="noopener"
-          className={`flex items-center gap-1.5 text-[14px] ${focusClassName}`}
+          className={`flex items-center gap-2 text-[14px] ${focusClassName}`}
         >
           Powered by{" "}
-          <b className="flex items-center gap-1 font-geologica font-semibold tracking-[-0.03em]">
-            <span aria-hidden className="mx-px size-3 rounded-full bg-[#FF6D23]" />
-            Luhive
-          </b>
+          <img src="/brand/luhive-logo.svg" alt="Luhive" width={94} height={19} className="h-4.5 w-auto" />
         </a>
       </div>
     </footer>

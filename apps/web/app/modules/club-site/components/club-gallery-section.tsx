@@ -46,7 +46,7 @@ export function ClubGallerySection({
   const layout = getClubGalleryLayout(photos.length);
 
   return (
-    <section className="mx-auto w-[min(1120px,100%-40px)] pt-26 max-[760px]:pt-18">
+    <section id="inside" className="mx-auto w-[min(1120px,100%-40px)] pt-26 max-[760px]:pt-18">
       <h2 className="font-geologica text-[clamp(34px,4vw,48px)] font-extrabold leading-[1.05] tracking-[-0.04em]">
         {intro?.title ?? "Inside the club"}
       </h2>

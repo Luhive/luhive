@@ -1,7 +1,7 @@
 import type { ClubBrand } from "~/modules/club-site/model/club-site.types";
 
 const SMOOTH_ANCHOR_CSS =
-  "@media (prefers-reduced-motion:no-preference){html:has(#events){scroll-behavior:smooth}}";
+  "@media (prefers-reduced-motion:no-preference){html:has(#inside){scroll-behavior:smooth}}";
 
 /** Fonts and colours for every page on a club address. Goes after the app's own styles. */
 export function ClubHead({ brand }: { brand: ClubBrand }) {

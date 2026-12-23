@@ -15,7 +15,7 @@ export function ClubHomePage({ home }: { home: ClubHome }) {
 
   return (
     <div className="min-h-screen bg-(--club-background) font-inter leading-[1.4] text-(--club-ink) antialiased">
-      <ClubHeader brand={brand} viewer={home.viewer} />
+      <ClubHeader brand={brand} viewer={home.viewer} hasGallery={home.photos.length > 0} />
       <main>
         <ClubHero home={home} brand={brand} />
         <ClubValues values={home.content.values ?? []} />

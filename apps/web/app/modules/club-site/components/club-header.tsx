@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router";
+import { Link } from "react-router";
 import { ClubLogo } from "~/modules/club-site/components/club-logo";
 import { useClubLogout } from "~/modules/club-site/hooks/use-club-logout";
 import type { ClubBrand } from "~/modules/club-site/model/club-site.types";
@@ -11,15 +11,12 @@ type ClubHeaderProps = {
   brand: ClubBrand;
   /** Null when nobody is signed in. */
   viewer: { name: string | null } | null;
+  /** False on a club page without photos, which has nothing to link to. */
+  hasGallery?: boolean;
 };
 
-export function ClubHeader({ brand, viewer }: ClubHeaderProps) {
+export function ClubHeader({ brand, viewer, hasGallery = true }: ClubHeaderProps) {
   const logOut = useClubLogout();
-  const { pathname, search } = useLocation();
-  const isHome = pathname === Routes.home;
-  const loginUrl = isHome
-    ? Routes.login
-    : `${Routes.login}?returnTo=${encodeURIComponent(pathname + search)}`;
 
   return (
     <header className="mx-auto flex w-[min(1120px,100%-40px)] items-center justify-between gap-4 py-5 font-inter leading-[1.4] text-(--club-ink) antialiased">
@@ -32,13 +29,15 @@ export function ClubHeader({ brand, viewer }: ClubHeaderProps) {
       </Link>
 
       <nav aria-label="Main" className="flex shrink-0 items-center gap-5 text-[15px] font-medium sm:gap-7">
-        <Link
-          to={isHome ? "#events" : Routes.community.events(brand.communitySlug)}
-          className={`${linkClassName} text-(--club-muted) max-[760px]:hidden`}
-        >
-          Events
-        </Link>
-        {viewer ? (
+        {hasGallery && (
+          <Link
+            to={{ pathname: Routes.home, hash: "inside" }}
+            className={`${linkClassName} text-(--club-muted) max-[760px]:hidden`}
+          >
+            Inside the club
+          </Link>
+        )}
+        {viewer && (
           <>
             <Link
               to={Routes.profile}
@@ -51,10 +50,6 @@ export function ClubHeader({ brand, viewer }: ClubHeaderProps) {
               Log out
             </button>
           </>
-        ) : (
-          <Link to={loginUrl} className={linkClassName}>
-            Log in
-          </Link>
         )}
       </nav>
     </header>

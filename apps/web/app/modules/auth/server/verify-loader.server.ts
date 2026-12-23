@@ -1,4 +1,5 @@
 import { redirect } from "react-router";
+import { clubSiteContext } from "~/modules/club-site/server/club-site-context.server";
 import { createClient } from "~/shared/lib/supabase/server";
 import type { LoaderFunctionArgs } from "react-router";
 import { Routes } from "~/shared/lib/routing/routes";
@@ -67,9 +68,11 @@ function getGoogleAvatarUrlFromMetadata(
   return trimmed;
 }
 
-export async function loader({ request }: LoaderFunctionArgs) {
+export async function loader({ request, context }: LoaderFunctionArgs) {
   const { supabase, headers } = createClient(request);
   const url = new URL(request.url);
+  const clubSite = context.get(clubSiteContext);
+  const defaultDestination = clubSite ? Routes.home : Routes.hub;
 
   const code = url.searchParams.get("code");
   if (code) {
@@ -355,7 +358,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
         if (!event) {
           logVerifyError("pending event not found", { eventId: pendingEventId });
-          const destination = pendingReturnTo ?? Routes.hub;
+          const destination = pendingReturnTo ?? defaultDestination;
           return redirect(appendQuery(destination, "register_error", "event-not-found"), {
             headers,
           });
@@ -370,7 +373,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
         const eventCommunity = sourceCommunity ?? hostCommunity;
         const eventPageUrl = eventCommunity
           ? Routes.community.event(eventCommunity.slug, publicEventSlug(event))
-          : (pendingReturnTo ?? Routes.hub);
+          : (pendingReturnTo ?? defaultDestination);
         const registrationIdsToCheck = [
           event.community_id,
           pendingEventCommunityId,
@@ -474,15 +477,15 @@ export async function loader({ request }: LoaderFunctionArgs) {
         return redirect(pendingReturnTo, { headers });
       }
 
-      if (community) {
+      if (community && !clubSite) {
         logVerify("redirect creator community", {
           destination: `/dashboard/${community.slug}`,
         });
         return redirect(`/dashboard/${community.slug}`, { headers });
       }
 
-      logVerify("redirect default hub", { destination: "/hub" });
-      return redirect("/hub", { headers });
+      logVerify("redirect default", { destination: defaultDestination });
+      return redirect(defaultDestination, { headers });
     }
   }
 
@@ -581,8 +584,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
         }
       }
 
-      logVerify("redirect default hub (verifyOtp)", { destination: "/hub" });
-      return redirect("/hub", { headers });
+      logVerify("redirect default (verifyOtp)", { destination: defaultDestination });
+      return redirect(defaultDestination, { headers });
     }
   }
 

@@ -9,7 +9,6 @@ import { Routes } from "~/shared/lib/routing/routes";
 import { publicEventSlug } from "~/modules/events/utils/event-slug";
 import * as TicketOrders from "~/modules/events/data/ticket-orders-repo.server";
 import * as PaymentReceipts from "~/modules/events/data/payment-receipts-storage.server";
-import { choosePayAtDoor } from "~/modules/events/server/payments/choose-pay-at-door.server";
 import { sendRegistrationOrganizerNotifications } from "~/modules/events/server/send-registration-notification.server";
 import type { TicketOrder } from "~/modules/events/model/ticket-order.types";
 import { publicOrigin } from "~/shared/lib/http/public-origin.server";
@@ -62,16 +61,6 @@ export async function ticketPaymentAction({ request }: ActionFunctionArgs) {
 
   const owned = await requireOwnPendingManualOrder(request, registrationId);
   if (!owned.ok) return { success: false, error: owned.error };
-
-  if (intent === "pay-at-door") {
-    if (owned.order.payment_method === "card_transfer") {
-      return { success: false, error: "You have already sent a receipt." };
-    }
-    const result = await choosePayAtDoor(registrationId, publicOrigin(request));
-    return result.ok
-      ? { success: true, message: "Your spot is confirmed. Pay cash at the door." }
-      : { success: false, error: result.error };
-  }
 
   if (intent !== "upload-receipt") {
     return { success: false, error: "Unknown action." };

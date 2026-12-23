@@ -51,8 +51,8 @@ export const EventPaymentRequestEmail = ({
 				Hi {recipientName}, we received your registration for{" "}
 				<strong style={{ color: emailColors.heading }}>{eventTitle}</strong>.
 				Transfer {ticketPrice} using the details below, then upload the receipt
-				on the event page. Or choose to pay cash at the door. The payment goes
-				directly to {communityName}. Luhive does not process or check it.
+				on the event page. The payment goes directly to {communityName}. Luhive
+				does not process or check it.
 			</Paragraph>
 			<SectionLabel>How to pay</SectionLabel>
 			<Section
@@ -83,7 +83,7 @@ export const EventPaymentRequestEmail = ({
 			</Section>
 			<SectionLabel>Event details</SectionLabel>
 			<DetailsCard rows={rows} />
-			<CtaButton href={eventLink}>Upload receipt or choose cash →</CtaButton>
+			<CtaButton href={eventLink}>Upload receipt →</CtaButton>
 			<FinePrint>
 				Your ticket arrives after {communityName} marks the payment. Cover the
 				full card number on the screenshot. It is not a tax receipt.

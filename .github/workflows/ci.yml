@@ -1,9 +1,11 @@
 name: CI
 
+# Not on pushes to development: its pull request to main already runs these, and
+# two runs of one commit queue against each other for the validation database.
 on:
   pull_request:
   push:
-    branches: [main, development]
+    branches: [main]
 
 permissions:
   contents: read
@@ -11,8 +13,19 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    outputs:
+      needs-database-tests: ${{ steps.database.outputs.needed }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Decide whether the database tests are needed
+        id: database
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          git fetch --quiet --depth=1 origin "$BASE_SHA" || true
+          needed=$(.github/scripts/needs-database-tests.sh "$BASE_SHA" HEAD)
+          echo "needed=$needed" | tee -a "$GITHUB_OUTPUT"
 
       - uses: pnpm/action-setup@v4
 
@@ -28,11 +41,14 @@ jobs:
 
   # Service tests run real SQL against the disposable validation project.
   # Secrets are unavailable to forked pull requests, so those skip this job
-  # rather than failing on a missing connection string.
+  # rather than failing on a missing connection string. Changes that cannot
+  # affect them, such as website-only ones, skip it too: it takes 4 minutes.
   database-tests:
     runs-on: ubuntu-latest
     needs: checks
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      needs.checks.outputs.needs-database-tests == 'true' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     concurrency:
       # Validation is one shared database. Queue runs, never overlap them.
       group: validation-database

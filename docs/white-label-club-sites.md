@@ -196,6 +196,11 @@ GRANT ALL ON public.club_sites TO service_role;
 | `/login`, `/signup`, `/logout`, `/auth/*`, `/api/*`, `/profile`, `/certificate/*`, `/privacy-policy`, `/terms-of-service`, `/unsubscribe`, `/stats.js` | Served |
 | Anything else: dashboard, other communities, `/app` | Redirect to the same path on `publicOrigin(request)` |
 
+The other way round, luhive.com sends visits to the club's community, event, register, team
+and invite pages to the club's address (`findClubPageRedirect`). So hub cards, emails and old
+links all end up there. Admin and collaboration invites stay on luhive.com, because they need
+the Luhive session. A community with `is_show = true` is listed on the hub like any other.
+
 - Match whole path segments: `/c/club` must not match `/c/club-two`.
 - Keep the query string. Send `Cache-Control: private, no-store` on these redirects.
 - Other methods always pass through.

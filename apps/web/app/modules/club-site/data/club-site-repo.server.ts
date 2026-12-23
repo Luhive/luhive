@@ -55,3 +55,17 @@ export async function findClubHostname(
   if (error) throw new Error(error.message);
   return data?.hostname ?? null;
 }
+
+/** Also finds a site that is turned off: the caller decides by its status. */
+export async function findClubHostnameBySlug(
+  serviceClient: SupabaseClient<Database>,
+  communitySlug: string,
+): Promise<string | null> {
+  const { data, error } = await serviceClient
+    .from("club_sites")
+    .select("hostname, communities!inner(slug)")
+    .eq("communities.slug", communitySlug)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data?.hostname ?? null;
+}

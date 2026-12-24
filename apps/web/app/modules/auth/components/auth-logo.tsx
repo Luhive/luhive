@@ -7,6 +7,6 @@ export function AuthLogo({ className }: { className: string }) {
   const clubBrand = useClubBrand();
   if (!clubBrand) return <img src={LuhiveLogo} alt="Luhive logo" className={className} />;
   return (
-    <ClubLogo name={clubBrand.communityName} logoUrl={clubBrand.logoUrl} className={className} />
+    <ClubLogo name={clubBrand.displayName} logoUrl={clubBrand.logoUrl} className={className} />
   );
 }

@@ -1,7 +1,16 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { readClubSocialLinks, resolveClubContent } from "~/modules/club-site/model/club-content";
-import type { ClubSite, ClubSiteStatus } from "~/modules/club-site/model/club-site.types";
+import type {
+  ClubSite,
+  ClubSiteStatus,
+  ClubTemplate,
+} from "~/modules/club-site/model/club-site.types";
 import type { Database } from "~/shared/models/database.types";
+
+/** The database allows any text here, so an unknown template shows the first one. */
+function toClubTemplate(template: string): ClubTemplate {
+  return template === "deck" ? "deck" : "club";
+}
 
 /** Throws when the lookup itself fails, so callers can tell that apart from "no such site". */
 export async function findClubSite(
@@ -10,7 +19,7 @@ export async function findClubSite(
 ): Promise<ClubSite | null> {
   const { data: site, error: siteError } = await serviceClient
     .from("club_sites")
-    .select("community_id, hostname, status, content")
+    .select("community_id, hostname, status, template, content")
     .eq("hostname", hostname)
     .maybeSingle();
   if (siteError) throw new Error(siteError.message);
@@ -37,11 +46,15 @@ export async function findClubSite(
     hostname: site.hostname,
     // A check constraint in the database allows only these values.
     status: site.status as ClubSiteStatus,
+    template: toClubTemplate(site.template),
     content,
   };
 }
 
-/** The hostname the community is served from, or null when it is only on Luhive. */
+/**
+ * The hostname visitors are sent to, or null when the community is only on Luhive.
+ * A draft does not count: its dashboard keeps giving out luhive.com links.
+ */
 export async function findClubHostname(
   serviceClient: SupabaseClient<Database>,
   communityId: string,
@@ -50,13 +63,13 @@ export async function findClubHostname(
     .from("club_sites")
     .select("hostname")
     .eq("community_id", communityId)
-    .neq("status", "off")
+    .eq("status", "live")
     .maybeSingle();
   if (error) throw new Error(error.message);
   return data?.hostname ?? null;
 }
 
-/** Also finds a site that is turned off: the caller decides by its status. */
+/** Also finds a site that is not live: the caller decides by its status. */
 export async function findClubHostnameBySlug(
   serviceClient: SupabaseClient<Database>,
   communitySlug: string,

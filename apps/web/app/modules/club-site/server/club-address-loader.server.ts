@@ -5,7 +5,7 @@ import { findManagedCommunity } from "~/modules/dashboard/server/managed-communi
 import { privateJson } from "~/shared/lib/http/private-json.server";
 import { createServiceRoleClient } from "~/shared/lib/supabase/server";
 
-/** The community's own address for its dashboard, or null when it is only on Luhive. */
+/** The community's own address for its dashboard, or null when visitors use luhive.com. */
 export async function loader({ request, context }: LoaderFunctionArgs) {
   const communityId = new URL(request.url).searchParams.get("communityId");
   const managed = await findManagedCommunity(context, communityId);

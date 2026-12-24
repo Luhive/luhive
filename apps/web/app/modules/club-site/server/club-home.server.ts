@@ -1,6 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   countGoingRegistrations,
+  listPastCoHostedEvents,
+  listPastOwnEvents,
   listUpcomingCoHostedEvents,
   listUpcomingOwnEvents,
 } from "~/modules/club-site/data/club-events-repo.server";
@@ -14,24 +16,31 @@ import {
   buildNextMeetupLabel,
   findNextEvent,
   formatClubEventDate,
+  formatClubEventDateRange,
   formatClubPhotoDate,
   getClubEventPriceLabel,
   getEventPlaceLabel,
   mergeClubEvents,
+  mergePastEvents,
 } from "~/modules/club-site/model/club-events";
+import type { ClubLanguage } from "~/modules/club-site/model/club-content";
 import type {
   ClubEvent,
   ClubEventCard,
   ClubHome,
+  ClubPastEvent,
   ClubPhoto,
   ClubViewer,
 } from "~/modules/club-site/model/club-home.types";
 import type { ClubSite } from "~/modules/club-site/model/club-site.types";
+import { buildDeckHome } from "~/modules/club-site/model/deck-stories";
 import { formatEventTimeRange } from "~/modules/hub/utils/format-event-schedule";
 import { createServiceRoleClient } from "~/shared/lib/supabase/server";
 import type { Database } from "~/shared/models/database.types";
 
 const SHOWN_EVENT_COUNT = 4;
+/** More than the page shows, so an older event the club features is still found. */
+const PAST_EVENT_COUNT = 24;
 
 type Supabase = SupabaseClient<Database>;
 
@@ -54,22 +63,28 @@ async function findSeatsLeft(serviceClient: Supabase, event: ClubEvent) {
 async function toEventCard(
   serviceClient: Supabase,
   event: ClubEvent,
+  language: ClubLanguage,
 ): Promise<ClubEventCard> {
   return {
     id: event.id,
     slug: event.slug,
     title: event.title,
     coverUrl: event.coverUrl,
-    dateLabel: formatClubEventDate(event.startTime, event.timezone),
+    dateLabel: formatClubEventDate(event.startTime, event.timezone, language),
     timeLabel: formatEventTimeRange(event.startTime, event.endTime, event.timezone),
     isOnline: event.isOnline,
-    placeLabel: getEventPlaceLabel(event),
+    placeLabel: getEventPlaceLabel(event, language),
     priceLabel: getClubEventPriceLabel(event),
     seatsLeft: await orFallback("seats left", findSeatsLeft(serviceClient, event), null),
   };
 }
 
-async function listClubEventCards(supabase: Supabase, communityId: string, now: Date) {
+async function listClubEventCards(
+  supabase: Supabase,
+  communityId: string,
+  now: Date,
+  language: ClubLanguage,
+) {
   const [ownEvents, coHostedEvents] = await Promise.all([
     listUpcomingOwnEvents(supabase, communityId, now, SHOWN_EVENT_COUNT),
     listUpcomingCoHostedEvents(supabase, communityId, now),
@@ -79,17 +94,49 @@ async function listClubEventCards(supabase: Supabase, communityId: string, now: 
 
   const nextEvent = findNextEvent(events, now);
   return {
-    nextMeetupLabel: buildNextMeetupLabel(events, now),
+    nextMeetupLabel: buildNextMeetupLabel(events, now, language),
     nextEvent: nextEvent && { slug: nextEvent.slug, coverUrl: nextEvent.coverUrl },
-    events: await Promise.all(events.map((event) => toEventCard(serviceClient, event))),
+    events: await Promise.all(events.map((event) => toEventCard(serviceClient, event, language))),
   };
 }
 
-async function listClubPhotoCards(communityId: string): Promise<ClubPhoto[]> {
+/** One of the two lists failing still leaves the other on the page. */
+async function listClubPastEvents(
+  supabase: Supabase,
+  communityId: string,
+  now: Date,
+): Promise<ClubPastEvent[]> {
+  const [ownEvents, coHostedEvents] = await Promise.all([
+    orFallback("past events", listPastOwnEvents(supabase, communityId, now, PAST_EVENT_COUNT), []),
+    orFallback(
+      "co-hosted past events",
+      listPastCoHostedEvents(supabase, communityId, now, PAST_EVENT_COUNT),
+      [],
+    ),
+  ]);
+  const events = mergePastEvents([...ownEvents, ...coHostedEvents], PAST_EVENT_COUNT);
+  return events.filter(hasShowableDate);
+}
+
+/** Any text can be stored as a time zone, also by the communities this one hosts with. */
+function hasShowableDate(event: ClubPastEvent) {
+  try {
+    formatClubEventDateRange(event);
+    return true;
+  } catch (error) {
+    console.error(`Left the event ${event.slug} out of the club page:`, error);
+    return false;
+  }
+}
+
+async function listClubPhotoCards(
+  communityId: string,
+  language: ClubLanguage,
+): Promise<ClubPhoto[]> {
   const photos = await listClubPhotos(createServiceRoleClient(), communityId);
   return photos.map(({ takenOn, ...photo }) => ({
     ...photo,
-    dateLabel: formatClubPhotoDate(takenOn),
+    dateLabel: formatClubPhotoDate(takenOn, language),
   }));
 }
 
@@ -121,20 +168,28 @@ export async function loadClubHome({
   supabase: Supabase;
   findAuthUser: () => Promise<{ id: string; email?: string } | null>;
 }): Promise<ClubHome> {
-  const { communityId, content } = clubSite;
-  const [viewer, memberCount, { events, nextMeetupLabel, nextEvent }, photos] = await Promise.all([
-    findAuthUser().then((user) => findClubViewer(supabase, clubSite, user)),
-    orFallback("the member count", countCommunityMembers(supabase, communityId), null),
-    orFallback("events", listClubEventCards(supabase, communityId, new Date()), {
-      events: [],
-      nextMeetupLabel: null,
-      nextEvent: null,
-    }),
-    orFallback("photos", listClubPhotoCards(communityId), []),
-  ]);
+  const { communityId, template } = clubSite;
+  // The page gets the built deck. The stored one can hold texts for events not on the page yet.
+  const { deck: deckContent, ...content } = clubSite.content;
+  const language = content.language ?? "en";
+  const now = new Date();
+  const [viewer, memberCount, { events, nextMeetupLabel, nextEvent }, photos, pastEvents] =
+    await Promise.all([
+      findAuthUser().then((user) => findClubViewer(supabase, clubSite, user)),
+      orFallback("the member count", countCommunityMembers(supabase, communityId), null),
+      orFallback("events", listClubEventCards(supabase, communityId, now, language), {
+        events: [],
+        nextMeetupLabel: null,
+        nextEvent: null,
+      }),
+      orFallback("photos", listClubPhotoCards(communityId, language), []),
+      template === "deck" ? listClubPastEvents(supabase, communityId, now) : [],
+    ]);
 
   return {
     communityId,
+    template,
+    language,
     content,
     memberCount,
     nextMeetupLabel,
@@ -142,5 +197,6 @@ export async function loadClubHome({
     events,
     photos,
     viewer,
+    deck: template === "deck" ? buildDeckHome({ deckContent, photos, pastEvents, language }) : null,
   };
 }

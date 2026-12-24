@@ -1,5 +1,6 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { clubSiteContext } from "~/modules/club-site/server/club-site-context.server";
+import { hideWhatsappLink } from "~/modules/club-site/server/hide-whatsapp-link.server";
 
 type RouteArgs = LoaderFunctionArgs | ActionFunctionArgs;
 
@@ -11,6 +12,7 @@ export function withClubSlug<Args extends RouteArgs, Result>(handler: (args: Arg
   return (args: Args): Result => {
     const clubSite = args.context.get(clubSiteContext);
     if (!clubSite) throw new Response("Not Found", { status: 404, statusText: "Not Found" });
-    return handler({ ...args, params: { ...args.params, slug: clubSite.communitySlug } });
+    const result = handler({ ...args, params: { ...args.params, slug: clubSite.communitySlug } });
+    return clubSite.content.isWhatsappHidden ? hideWhatsappLink(result) : result;
   };
 }

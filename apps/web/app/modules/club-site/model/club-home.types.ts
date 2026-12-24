@@ -1,4 +1,6 @@
-import type { ClubContent } from "~/modules/club-site/model/club-content";
+import type { ClubContent, ClubLanguage } from "~/modules/club-site/model/club-content";
+import type { ClubTemplate } from "~/modules/club-site/model/club-site.types";
+import type { DeckHome } from "~/modules/club-site/model/deck.types";
 
 /** An event row as the club page needs it. */
 export type ClubEvent = {
@@ -16,6 +18,12 @@ export type ClubEvent = {
   priceMinor: number | null;
   currency: string;
 };
+
+/** A finished event row. */
+export type ClubPastEvent = Pick<
+  ClubEvent,
+  "id" | "slug" | "title" | "coverUrl" | "startTime" | "endTime" | "timezone"
+>;
 
 /** Labels are made on the server, so the browser shows the same text. */
 export type ClubEventCard = {
@@ -57,6 +65,8 @@ export type ClubViewer = {
 
 export type ClubHome = {
   communityId: string;
+  template: ClubTemplate;
+  language: ClubLanguage;
   content: ClubContent;
   /** Null when it could not be read; the page then leaves it out. */
   memberCount: number | null;
@@ -65,4 +75,6 @@ export type ClubHome = {
   events: ClubEventCard[];
   photos: ClubPhoto[];
   viewer: ClubViewer | null;
+  /** What only the `deck` template shows. Null for the others. */
+  deck: DeckHome | null;
 };

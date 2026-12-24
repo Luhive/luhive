@@ -1,10 +1,18 @@
-import type { ClubContent, ClubSocialLinks } from "~/modules/club-site/model/club-content";
+import type {
+  ClubContent,
+  ClubLanguage,
+  ClubSocialLinks,
+} from "~/modules/club-site/model/club-content";
 
 /**
- * draft: served, hidden from search engines. live: served.
+ * draft: served, hidden from search engines, and luhive.com does not send anyone there yet.
+ * live: served, and the community's pages on luhive.com open here.
  * off: visitors go to the community page on luhive.com.
  */
 export type ClubSiteStatus = "draft" | "live" | "off";
+
+/** The look of the page at `/`. `club_sites.template`, where an unknown value means `club`. */
+export type ClubTemplate = "club" | "deck";
 
 /** A community served from its own address instead of luhive.com. */
 export type ClubSite = {
@@ -16,6 +24,7 @@ export type ClubSite = {
   socialLinks: ClubSocialLinks;
   hostname: string;
   status: ClubSiteStatus;
+  template: ClubTemplate;
   content: ClubContent;
 };
 
@@ -26,6 +35,10 @@ export type ClubAddress = Pick<ClubSite, "communitySlug" | "hostname">;
 export type ClubBrand = {
   communitySlug: string;
   communityName: string;
+  /** The club's short name, or the community's name when it has none. */
+  displayName: string;
+  language: ClubLanguage;
+  address: string | null;
   logoUrl: string | null;
   socialLinks: ClubSocialLinks;
   /** Fonts and colours, built on the server from checked values. */

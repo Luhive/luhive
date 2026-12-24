@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { ClubEvent } from "~/modules/club-site/model/club-home.types";
+import type { ClubEvent, ClubPastEvent } from "~/modules/club-site/model/club-home.types";
 import type { Database } from "~/shared/models/database.types";
 import type { Event } from "~/shared/models/entity.types";
 
@@ -22,6 +22,13 @@ type EventColumns = Pick<
   | "currency"
 >;
 
+const PAST_EVENT_COLUMNS = "id, slug, title, cover_url, start_time, end_time, timezone";
+
+type PastEventColumns = Pick<
+  Event,
+  "id" | "slug" | "title" | "cover_url" | "start_time" | "end_time" | "timezone"
+>;
+
 function toClubEvent(row: EventColumns): ClubEvent {
   return {
     id: row.id,
@@ -39,10 +46,28 @@ function toClubEvent(row: EventColumns): ClubEvent {
   };
 }
 
+function toClubPastEvent(row: PastEventColumns): ClubPastEvent {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title.trim(),
+    coverUrl: row.cover_url,
+    startTime: row.start_time,
+    endTime: row.end_time,
+    timezone: row.timezone,
+  };
+}
+
 /** Same rule as the hub: an event that is still running counts as upcoming. */
 function upcomingFilter(now: Date) {
   const nowIso = now.toISOString();
   return `end_time.gte.${nowIso},and(end_time.is.null,start_time.gte.${nowIso})`;
+}
+
+/** The exact opposite of `upcomingFilter`, so an event is always in one of the two lists. */
+function finishedFilter(now: Date) {
+  const nowIso = now.toISOString();
+  return `end_time.lt.${nowIso},and(end_time.is.null,start_time.lt.${nowIso})`;
 }
 
 export async function listUpcomingOwnEvents(
@@ -78,6 +103,47 @@ export async function listUpcomingCoHostedEvents(
     .or(upcomingFilter(now), { referencedTable: "event" });
   if (error) throw new Error(error.message);
   return data.map(({ event }) => toClubEvent(event));
+}
+
+/** Newest first. */
+export async function listPastOwnEvents(
+  supabase: SupabaseClient<Database>,
+  communityId: string,
+  now: Date,
+  limit: number,
+): Promise<ClubPastEvent[]> {
+  const { data, error } = await supabase
+    .from("events")
+    .select(PAST_EVENT_COLUMNS)
+    .eq("community_id", communityId)
+    .eq("status", "published")
+    .or(finishedFilter(now))
+    .order("start_time", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(error.message);
+  return data.map(toClubPastEvent);
+}
+
+/** Newest first. */
+export async function listPastCoHostedEvents(
+  supabase: SupabaseClient<Database>,
+  communityId: string,
+  now: Date,
+  limit: number,
+): Promise<ClubPastEvent[]> {
+  const { data, error } = await supabase
+    .from("event_collaborations")
+    .select(`event:events!event_collaborations_event_id_fkey!inner(${PAST_EVENT_COLUMNS})`)
+    .eq("community_id", communityId)
+    .eq("role", "co-host")
+    .eq("status", "accepted")
+    .eq("event.status", "published")
+    .or(finishedFilter(now), { referencedTable: "event" })
+    // Sorts the collaborations themselves; `referencedTable` would only sort inside each one.
+    .order("event(start_time)", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(error.message);
+  return data.map(({ event }) => toClubPastEvent(event));
 }
 
 /** People who hold a seat, counted as the event page counts them. Needs the service role. */

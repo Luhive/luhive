@@ -66,11 +66,14 @@ export async function findClubSiteByHostname(rawHostname: string): Promise<ClubS
   return findSite(hostname);
 }
 
-/** The club site that serves this community, or null when it is only on Luhive. */
+/**
+ * The club site that has replaced this community's pages on Luhive, or null. A draft does not
+ * count, so it can be tested on its address while members stay on luhive.com.
+ */
 export async function findActiveClubSiteBySlug(communitySlug: string): Promise<ClubSite | null> {
   const hostname = await findHostname(communitySlug);
   if (!hostname) return null;
   // Same cached answer as the club's address, so the two never redirect to each other.
   const site = await findClubSiteByHostname(hostname);
-  return site && site.status !== "off" ? site : null;
+  return site?.status === "live" ? site : null;
 }

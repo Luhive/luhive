@@ -2,7 +2,7 @@
 
 A community can have its own website on its own address, in its own look, served by
 the existing web app. Any community can also ask new members a few questions.
-The first club is Azərbaycan sayağı English.
+The first club is Azərbaycan sayağı English. The second look, `deck`, is in [section 7a](#7a-second-look-deck).
 
 To set up another club, follow [white-label-playbook.md](white-label-playbook.md).
 
@@ -166,8 +166,8 @@ GRANT ALL ON public.club_sites TO service_role;
 
 | Status | What a visitor gets |
 |---|---|
-| `draft` | The site, with `X-Robots-Tag: noindex` on every response. For testing on the real address. |
-| `live` | The site. |
+| `draft` | The site, with `X-Robots-Tag: noindex` on every response. For testing on the real address. luhive.com does not send anyone there and its links do not change. |
+| `live` | The site. The community's pages on luhive.com redirect to it. |
 | `off` | A redirect to the community page on luhive.com. This is the rollback switch. |
 
 ### 3.2 Hostname lookup
@@ -198,8 +198,8 @@ GRANT ALL ON public.club_sites TO service_role;
 | `/login`, `/signup`, `/logout`, `/auth/*`, `/api/*`, `/profile`, `/certificate/*`, `/privacy-policy`, `/terms-of-service`, `/unsubscribe`, `/stats.js` | Served |
 | Anything else: dashboard, other communities, `/app` | Redirect to the same path on `publicOrigin(request)` |
 
-The other way round, luhive.com sends visits to the club's community, event, register, team
-and invite pages to the club's address (`findClubPageRedirect`). So hub cards, emails and old
+The other way round, once the site is `live`, luhive.com sends visits to the club's community, event,
+register, team and invite pages to the club's address (`findClubPageRedirect`). So hub cards, emails and old
 links all end up there. Admin and collaboration invites stay on luhive.com, because they need
 the Luhive session. A community with `is_show = true` is listed on the hub like any other.
 
@@ -642,6 +642,39 @@ Use test accounts and remove them afterwards. Ask Ali before deleting anything e
 - [ ] Status is `live`, the page is no longer `noindex`
 - [ ] The owner has logged in and created an event without help
 - [ ] This file's status table and the vault blueprint are updated
+
+---
+
+## 7a. Second look: `deck`
+
+Built 25 December 2026 for a university incubator that was already a community on Luhive. No migration:
+`club_sites.template` existed since stage 1 and was not read until now. An unknown value means `club`.
+
+```
+club_sites.template
+  club  templates/club-home-page.tsx   components/*.tsx
+  deck  templates/deck-home-page.tsx   components/deck/*
+```
+
+- `routes/web/index.tsx` picks the template and loads only that one.
+- `model/deck-stories.ts` (`buildDeckHome`) joins `content.deck`, the photos and the finished events into
+  what the page shows. It is pure. `content.deck` itself is not sent to the browser, because it can hold
+  texts for events that are not on the page yet.
+- `model/club-labels.ts` holds the words Luhive puts on the page, in English and Azerbaijani. The home page
+  of `deck` and the header and footer on the shared pages (events, login) use it. `club` still has its
+  English words in its components.
+- `isWhatsappHidden` works in two places: `toClubBrand` for the club's own pages, and `withClubSlug` for the data of
+  the shared event and community pages.
+- `deck` has its own header and footer on the home page (`deck-header.tsx`, `deck-footer.tsx`).
+- Month and weekday names are in `model/club-calendar.ts`, so they do not depend on the server's locales.
+- Fonts: `deck` points `--font-inter` and `--font-geologica` at Albert Sans too, so the shared pages match.
+- The page is styled with one small inline stylesheet next to Tailwind. A normal CSS import would arrive
+  after the first paint, because the template is loaded lazily.
+- Motion is CSS in `components/deck/deck.css`. `useDeckView` only says what is on the screen, through
+  `data-view`: cards are dealt once, labels pop in on every visit. Nothing is hidden before the browser has
+  looked, so the page is complete without JavaScript. Reduced motion keeps short fades.
+- Only the photo wheel is moved by script, while a finger is on it (`hooks/use-deck-wheel.ts`, sums in
+  `model/deck-wheel.ts`).
 
 ---
 

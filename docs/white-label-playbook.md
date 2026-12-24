@@ -64,12 +64,14 @@ to Ali as a question.
 
 | Question | Options | Note |
 |---|---|---|
+| Look | `club` (a landing page) or `deck` (photo cards, for a community with past events and good photos) | [Section 3.5](#35-the-deck-look). Another look needs code |
 | Address | `<name>.luhive.com` | Settle it before it goes in an Instagram bio or on paper. Prefer a name members already use. Plain letters only |
 | On the Luhive hub? | Yes or no (`communities.is_show`) | Also decides whether event pages show the attendee list |
 | Who is the owner? | Their Luhive account email | They must sign up first. Only the owner can invite admins |
 | Paid events? | Yes or no | Who takes the money, and what the guest is told to do |
 | Join questions? | Up to 10, optional | Off by default, asked once after joining |
-| Page language | English labels today | Another language needs code |
+| Page language | `deck`: English or Azerbaijani. `club`: English | Event, login and sign-up pages stay in English. Tell the club |
+| Is it already a community on Luhive? | Yes or no | If yes, keep its slug and skip [section 3.1](#31-community). Going live moves its members to the new address, where they log in once more |
 | When does the next event happen? | Date | If it is before launch, take sign-ups on the normal Luhive page meanwhile |
 
 "5-ci gün 00:00" can mean two different nights. Always repeat a deadline back as "end of Friday 25 December".
@@ -82,6 +84,9 @@ Every write to production needs Ali's OK. Scripts must refuse to run on the wron
 refuse to run twice. The scripts used for the first club are in `docs/private/white-label-scripts/`.
 
 ### 3.1 Community
+
+**The community is already on Luhive?** Do not create or change anything here. Read its row, events and
+photos from production, and start at [section 3.3](#33-the-site-row). `draft` leaves luhive.com as it is.
 
 `communities`: `slug`, `name`, `tagline`, `description`, `logo_url`, `social_links`
 (`instagram`, `whatsapp`), `created_by`, and `is_show = false` while testing. Add the matching
@@ -116,23 +121,29 @@ that this is their job, and the event must require a phone number.
 ### 3.3 The site row
 
 ```sql
-INSERT INTO public.club_sites (community_id, hostname, status, content)
-VALUES ('<community id>', '<name>.luhive.com', 'draft', '<content json>');
+INSERT INTO public.club_sites (community_id, hostname, status, template, content)
+VALUES ('<community id>', '<name>.luhive.com', 'draft', 'club', '<content json>');
 ```
 
 `content` fields, all optional except `name`. Schema: `model/club-content-schema.ts`.
 
 | Field | Limit |
 |---|---|
-| `name` | 120 characters. The big headline |
+| `name` | 120 characters. The big headline. `\n` breaks the line in `deck` |
+| `shortName` | 40. For the header and tab titles, when the community's own name is long |
+| `language` | `en` (default) or `az` |
 | `tagline` | 400 |
-| `heroImageUrl` | `https://` only. Also the picture in link previews |
+| `address` | 120. Shown in the footer of `deck` |
+| `isWhatsappHidden` | `true` keeps WhatsApp group links off the site and out of its page source, without touching the community |
+| `heroImageUrl` | `https://` only. Also the picture in link previews. In `deck` it is only that |
 | `theme` | `background`, `surface`, `ink`, `muted`, `primary`, `accent`, each `#RRGGBB` |
 | `values` | Up to 3: `icon` (`chat`, `cards`, `heart`), `title` 120, `text` 300 |
-| `events`, `gallery` | `title` 120, `text` 400 |
+| `events`, `pastEvents`, `gallery` | `title` 120, `text` 400. `pastEvents` is only in `deck` |
+| `deck` | [Section 3.5](#35-the-deck-look) |
 
-- **One invalid field drops the whole content** to the community's own name, description and logo. The
-  page still opens, so this looks like "my texts disappeared". Look for `Invalid club site content` in the logs.
+- **One invalid field drops the whole content** to the community's own name, description and logo.
+  Only `shortName`, `language` and `isWhatsappHidden` stay. The page still opens, so this looks like "my texts
+  disappeared". Look for `Invalid club site content` in the logs.
 - Buttons put white text on `primary`. Check the contrast.
 - Sections without data hide themselves. A missing photo section means there are no photo rows, not a bug.
 - Changes appear within 60 seconds, without a deploy.
@@ -152,6 +163,37 @@ and the owner cannot change photos.
 
 To remove a photo: save the rows, delete the row **and the file**, then open the old link. The cache can keep
 serving it for a short time. Deleting only the row leaves the picture public.
+
+### 3.5 The deck look
+
+`template = 'deck'`: every picture is a card in somebody's hand. Next event, past events, a wheel of
+photos, and a last card for the visitor. **It works without `content.deck`**: past events come from the
+database, and the cards from the club's photos. `content.deck` adds what a person has to choose:
+
+| Field | What it does |
+|---|---|
+| `hero` | Up to 7 cards: `photoId`, `label` in the bubble, `tone`, `isLabelPinned` (always shown), `focusX`, `eventSlug` (where a click goes) |
+| `stories` | One per past event, by `eventSlug`: short `title`, `text`, `label`, `tone`, up to 5 `cards` (a photo, or `words` on a colour), `results`. `isFeatured` gives the large panel |
+| `gallery` | Which photos are in the wheel, in order. Without it, all of them |
+| `closing` | `title`, `text`, `label`, up to 4 `drawings`: `idea`, `team`, `prototype`, `stage` |
+
+- `tone`: `primary` and `accent` follow the theme, `green`, `red` and `ink` are fixed.
+- `focusX` is the part of a wide photo that stays visible: 0 left, 100 right.
+- `photoId` is `club_site_photos.id`, so choose the ids yourself before inserting. A deleted photo
+  disappears from every card, nothing breaks.
+- Do not write the date in a story's `text`. The page adds it from the event.
+- The page shows the featured event and the 4 newest others. A new event moves there by itself when it ends.
+- Only the featured story shows `results`, and with 3 or more cards it does not show its `label`. The others
+  show the event's cover with their first 2 cards.
+- The wheel needs at least 3 photos, or its whole section is left out.
+- 24 photos at most, 1200 px is enough: the widest card is 510 px, on a 2560 px screen.
+- A featured event is only found among the 24 newest finished events. A club with many events has to feature
+  a newer one from time to time.
+- On a phone only the labels with `isLabelPinned` are seen, and only 5 of the 7 hero cards.
+- To check it with a screenshot tool, turn on reduced motion and scroll first. Cards and labels wait until
+  they are on the screen.
+- The Browser pane pauses a page that is behind something, and then cards look stuck. Test motion in a
+  browser that is really painting.
 
 ---
 
@@ -223,8 +265,10 @@ A phone on the same Wi-Fi has the same problem.
   have to log in twice. Tell them.
 - **One rule for links.** Public links go through `toPublicUrl` (dashboard) or `toClubPath` (club pages).
   Never build `luhive.com/c/...` by hand.
-- **Status:** `draft` works for anyone with the link but is hidden from search engines, `live` is public,
-  `off` sends visitors to luhive.com. A change takes up to 60 seconds.
+- **Status:** `draft` works for anyone with the link but is hidden from search engines, and luhive.com and the
+  dashboard keep using luhive.com links. `live` is public, and from then on luhive.com sends the community's
+  visitors here. `off` sends visitors to luhive.com. A change takes up to 60 seconds.
+- **While in draft,** links in emails open on luhive.com, where a tester has a separate login.
 
 ---
 
@@ -310,6 +354,7 @@ Newest at the bottom. Add yours.
 | A stop command killed other apps' processes | `pkill` with a wide pattern | Stop only what you started, by its own id |
 | Local club address redirects in a loop | `APP_URL` was not set | `APP_URL=http://localhost:<port>` |
 | Node scripts cannot open `english.localhost` | Only browsers resolve it | Request `localhost`, or map the name in the script |
+| A draft would have moved a real community's visitors to an untested address | Any status except `off` redirected luhive.com. The first club was new, so nobody noticed | Fixed: only `live` redirects |
 | Every page works but the design was "not finished" | Parts of the prototype were left for a later stage | Show the full page with real content before calling a design done |
 
 ---
@@ -318,8 +363,9 @@ Newest at the bottom. Add yours.
 
 Check these against what you promise a new club.
 
-- Labels ("Join the club", "See all events"), date format and fonts are fixed in code: English,
-  British dates, Geologica and Inter. There is one template. Another language or layout needs code.
+- Two looks, `club` and `deck`. `club` has English labels, British dates, Geologica and Inter. `deck` has English
+  or Azerbaijani labels and dates, and Albert Sans. Another language or look needs code.
+- The join window, event pages, login and sign-up are shared with Luhive and are in English for every club.
 - Only `*.luhive.com`. A club's own domain needs its own certificate and DNS plan, and has not been tried.
 - Emails carry Luhive's name. Their links start on luhive.com and redirect.
 - The Google sign-in screen shows Luhive or Supabase, not the club.
@@ -355,3 +401,4 @@ Check these against what you promise a new club.
 | Date | Club | What changed here |
 |---|---|---|
 | 24 December 2026 | First club | First version |
+| 25 December 2026 | Second club | The `deck` look, Azerbaijani, clubs that are already on Luhive, `draft` no longer changes luhive.com |

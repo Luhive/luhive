@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Community } from "~/modules/hub/model/hub-types";
 import { ExploreCommunityCard } from "~/modules/hub/components/explore-community-card";
 import { ExploreCommunityRow } from "~/modules/hub/components/explore-community-row";
@@ -35,7 +36,7 @@ export function ExploreCommunitiesSection({
   communities,
   normalizedQuery,
 }: ExploreCommunitiesSectionProps) {
-  const { sectionRef, isExpanded, toggle } = useSectionExpansion<HTMLElement>();
+  const { sectionRef, isExpanded, toggle } = useSectionExpansion<HTMLElement>(useState(false));
   const isSearching = normalizedQuery.length > 0;
 
   const matches = communities.filter((community) =>

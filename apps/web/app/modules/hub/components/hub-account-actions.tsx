@@ -1,8 +1,8 @@
 import { Link } from "react-router";
 import { Plus } from "lucide-react";
 import type { HubViewer } from "~/modules/hub/model/hub-types";
-import { useCalBookingUrl } from "~/shared/hooks/use-cal-booking-url";
 import { Routes } from "~/shared/lib/routing/routes";
+import { LUHIVE_FOUNDER_WHATSAPP_URL } from "~/shared/lib/utils/url";
 import { HubProfileMenu } from "~/modules/hub/components/hub-profile-menu";
 
 type HubAccountActionsProps = {
@@ -28,13 +28,11 @@ export function HubAccountActions({
   isViewerPending = false,
   showCreateCommunity = true,
 }: HubAccountActionsProps) {
-  const bookingUrl = useCalBookingUrl();
-
   return (
     <div className="flex items-center gap-[10px] md:gap-2">
       {showCreateCommunity ? (
         <a
-          href={bookingUrl}
+          href={LUHIVE_FOUNDER_WHATSAPP_URL}
           target="_blank"
           rel="noopener noreferrer"
           data-hub-control

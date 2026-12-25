@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import type { HubEventSummary } from "~/modules/hub/model/hub-types";
 import { ExploreEventCard } from "~/modules/hub/components/explore-event-card";
 import { HubEmptyMessage } from "~/modules/hub/components/hub-empty-message";
@@ -9,7 +10,9 @@ import { HubSectionHeader } from "~/modules/hub/components/hub-section-header";
 import { HubSectionMoreButton } from "~/modules/hub/components/hub-section-more-button";
 import { NoUpcomingEventsNotice } from "~/modules/hub/components/no-upcoming-events-notice";
 import { PastEventsBlock } from "~/modules/hub/components/past-events-block";
+import { useEventsExpandedParam } from "~/modules/hub/hooks/use-events-expanded-param";
 import { useSectionExpansion } from "~/modules/hub/hooks/use-section-expansion";
+import { consumeOpenedLink } from "~/modules/hub/utils/consume-opened-link";
 import { getRiseDelayMs } from "~/modules/hub/utils/get-rise-delay-ms";
 import { matchesSearchQuery } from "~/modules/hub/utils/matches-search-query";
 
@@ -30,8 +33,17 @@ export function ExploreEventsSection({
   pastEvents,
   normalizedQuery,
 }: ExploreEventsSectionProps) {
-  const { sectionRef, isExpanded, toggle } = useSectionExpansion<HTMLElement>();
+  const { sectionRef, isExpanded, toggle } = useSectionExpansion<HTMLElement>(
+    useEventsExpandedParam(),
+  );
   const isSearching = normalizedQuery.length > 0;
+
+  useEffect(() => {
+    if (consumeOpenedLink() && isExpanded) {
+      sectionRef.current?.scrollIntoView({ block: "start" });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, when the section first appears
+  }, []);
 
   const matches = upcomingEvents.filter((event) =>
     matchesSearchQuery(normalizedQuery, [event.title, event.locationName, event.communityName]),

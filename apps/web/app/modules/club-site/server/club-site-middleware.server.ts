@@ -28,6 +28,13 @@ async function findRedirectToClub(request: Request): Promise<string | null> {
   });
 }
 
+/** A copy, because the headers of a response passed on from another server cannot be changed. */
+function hideFromSearch(response: Response) {
+  const hidden = new Response(response.body, response);
+  hidden.headers.set("X-Robots-Tag", "noindex");
+  return hidden;
+}
+
 /** Shows only the club's own pages on the club's address, and sends its Luhive pages there. */
 export const clubSiteMiddleware: MiddlewareFunction<Response> = async (
   { request, context },
@@ -60,6 +67,5 @@ export const clubSiteMiddleware: MiddlewareFunction<Response> = async (
     ? redirect(redirectUrl, REDIRECT_OPTIONS)
     : await next();
 
-  if (clubSite.status === "draft") response.headers.set("X-Robots-Tag", "noindex");
-  return response;
+  return clubSite.status === "draft" ? hideFromSearch(response) : response;
 };

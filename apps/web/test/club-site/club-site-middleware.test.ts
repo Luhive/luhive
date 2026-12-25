@@ -31,7 +31,11 @@ const clubSite: ClubSite = {
 };
 
 /** Follows redirects between the two addresses, as a browser does. */
-async function visit(startUrl: string, status: ClubSiteStatus) {
+async function visit(
+  startUrl: string,
+  status: ClubSiteStatus,
+  page = () => new Response("page"),
+) {
   // Fresh modules, so no answer from another status is remembered.
   vi.resetModules();
   vi.mocked(findClubHostnameBySlug).mockImplementation(async (_client, slug) =>
@@ -49,7 +53,7 @@ async function visit(startUrl: string, status: ClubSiteStatus) {
     const args = { request: new Request(url), context: new RouterContextProvider() };
     const response = (await clubSiteMiddleware(
       args as unknown as Parameters<typeof clubSiteMiddleware>[0],
-      async () => new Response("page"),
+      async () => page(),
     )) as Response;
     const location = response.headers.get("Location");
     if (!location) return { url, response };
@@ -75,6 +79,21 @@ describe("clubSiteMiddleware", () => {
       expect(url).toBe(`${LUHIVE_ORIGIN}${path}`);
       expect(response.headers.get("X-Robots-Tag")).toBeNull();
     }
+  });
+
+  // The Umami route passes on the response of another server, whose headers are locked.
+  it("hides a draft's response whose headers cannot be changed", async () => {
+    const page = () => {
+      const response = new Response("ok", { status: 202 });
+      response.headers.set = () => {
+        throw new TypeError("immutable");
+      };
+      return response;
+    };
+    const { response } = await visit(`${CLUB_ORIGIN}/api/send`, "draft", page);
+    expect(response.status).toBe(202);
+    expect(response.headers.get("X-Robots-Tag")).toBe("noindex");
+    expect(await response.text()).toBe("ok");
   });
 
   it("serves a draft on its own address, hidden from search engines", async () => {

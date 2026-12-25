@@ -1,0 +1,116 @@
+import { RouterContextProvider } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  findClubHostnameBySlug,
+  findClubSite,
+} from "~/modules/club-site/data/club-site-repo.server";
+import type { ClubSite, ClubSiteStatus } from "~/modules/club-site/model/club-site.types";
+
+vi.mock("~/modules/club-site/data/club-site-repo.server", () => ({
+  findClubSite: vi.fn(),
+  findClubHostnameBySlug: vi.fn(),
+}));
+vi.mock("~/shared/lib/supabase/server", () => ({ createServiceRoleClient: () => ({}) }));
+
+const CLUB_ORIGIN = "https://club.example.com";
+const LUHIVE_ORIGIN = "https://luhive.com";
+const MAX_REDIRECTS = 5;
+
+const clubSite: ClubSite = {
+  communityId: "id",
+  communitySlug: "club",
+  communityName: "Club",
+  communityOwnerId: "owner",
+  logoUrl: null,
+  socialLinks: { whatsapp: null, instagram: null },
+  hostname: "club.example.com",
+  status: "live",
+  template: "club",
+  content: { name: "Club" },
+};
+
+/** Follows redirects between the two addresses, as a browser does. */
+async function visit(startUrl: string, status: ClubSiteStatus) {
+  // Fresh modules, so no answer from another status is remembered.
+  vi.resetModules();
+  vi.mocked(findClubHostnameBySlug).mockImplementation(async (_client, slug) =>
+    slug === "club" ? clubSite.hostname : null,
+  );
+  vi.mocked(findClubSite).mockImplementation(async (_client, hostname) =>
+    hostname === clubSite.hostname ? { ...clubSite, status } : null,
+  );
+  const { clubSiteMiddleware } = await import(
+    "~/modules/club-site/server/club-site-middleware.server"
+  );
+
+  let url = startUrl;
+  for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects++) {
+    const args = { request: new Request(url), context: new RouterContextProvider() };
+    const response = (await clubSiteMiddleware(
+      args as unknown as Parameters<typeof clubSiteMiddleware>[0],
+      async () => new Response("page"),
+    )) as Response;
+    const location = response.headers.get("Location");
+    if (!location) return { url, response };
+    url = new URL(location, url).href;
+  }
+  throw new Error(`Redirect loop from ${startUrl}`);
+}
+
+beforeEach(() => vi.stubEnv("APP_URL", LUHIVE_ORIGIN));
+afterEach(() => vi.unstubAllEnvs());
+
+describe("clubSiteMiddleware", () => {
+  it("opens a live club's Luhive pages on its own address", async () => {
+    expect((await visit(`${LUHIVE_ORIGIN}/c/club`, "live")).url).toBe(`${CLUB_ORIGIN}/`);
+    expect((await visit(`${LUHIVE_ORIGIN}/c/club/talk?a=1`, "live")).url).toBe(
+      `${CLUB_ORIGIN}/talk?a=1`,
+    );
+  });
+
+  it("leaves luhive.com alone while the site is a draft", async () => {
+    for (const path of ["/c/club", "/c/club/events", "/c/club/talk"]) {
+      const { url, response } = await visit(`${LUHIVE_ORIGIN}${path}`, "draft");
+      expect(url).toBe(`${LUHIVE_ORIGIN}${path}`);
+      expect(response.headers.get("X-Robots-Tag")).toBeNull();
+    }
+  });
+
+  it("serves a draft on its own address, hidden from search engines", async () => {
+    for (const [path, shown] of [
+      ["/", "/"],
+      ["/c/club", "/"],
+      ["/c/club/talk", "/talk"],
+      ["/events", "/events"],
+      ["/login", "/login"],
+    ]) {
+      const { url, response } = await visit(`${CLUB_ORIGIN}${path}`, "draft");
+      expect(url).toBe(`${CLUB_ORIGIN}${shown}`);
+      expect(response.headers.get("X-Robots-Tag")).toBe("noindex");
+    }
+  });
+
+  it("sends the visitors of a site that is off to luhive.com", async () => {
+    expect((await visit(`${CLUB_ORIGIN}/talk`, "off")).url).toBe(`${LUHIVE_ORIGIN}/c/club`);
+  });
+
+  it.each(["draft", "live", "off"] as const)("never loops while the site is %s", async (status) => {
+    const paths = [
+      "/",
+      "/hub",
+      "/events",
+      "/talk",
+      "/c/club",
+      "/c/club/",
+      "/c/club/events",
+      "/c/club/talk/register",
+      "/c/club/admin-invite/1",
+      "/c/other",
+      "/dashboard/club",
+      "/login",
+    ];
+    for (const origin of [CLUB_ORIGIN, LUHIVE_ORIGIN]) {
+      for (const path of paths) await expect(visit(`${origin}${path}`, status)).resolves.toBeDefined();
+    }
+  });
+});

@@ -15,7 +15,7 @@ export function meta() {
 
 export default function ResetPasswordEmailSent() {
   const [searchParams] = useSearchParams();
-  const siteName = useClubBrand()?.communityName ?? "Luhive";
+  const siteName = useClubBrand()?.displayName ?? "Luhive";
   const email = searchParams.get("email") || "your email";
 
   return (

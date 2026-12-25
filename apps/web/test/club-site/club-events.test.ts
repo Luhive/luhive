@@ -1,11 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   buildNextMeetupLabel,
   formatClubEventDate,
+  formatClubEventDateRange,
   formatClubPhotoDate,
   getClubEventPriceLabel,
   getEventPlaceLabel,
   mergeClubEvents,
+  mergePastEvents,
 } from "~/modules/club-site/model/club-events";
 import type { ClubEvent } from "~/modules/club-site/model/club-home.types";
 
@@ -44,6 +46,13 @@ describe("mergeClubEvents", () => {
   });
 });
 
+describe("mergePastEvents", () => {
+  it("sorts newest first, drops repeats and keeps the limit", () => {
+    const merged = mergePastEvents([running, later, today, later], 2);
+    expect(merged.map((event) => event.id)).toEqual(["later", "today"]);
+  });
+});
+
 describe("buildNextMeetupLabel", () => {
   it("names the first event that has not started, in the event's time zone", () => {
     expect(buildNextMeetupLabel([running, today, later], now)).toBe(
@@ -58,6 +67,11 @@ describe("buildNextMeetupLabel", () => {
   it("is empty without events", () => {
     expect(buildNextMeetupLabel([], now)).toBeNull();
   });
+
+  it("follows the language of the club", () => {
+    expect(buildNextMeetupLabel([today], now, "az")).toBe("Növbəti tədbir · 19 dekabr, şənbə, 18:00");
+    expect(buildNextMeetupLabel([running], now, "az")).toBe("İndi keçirilir");
+  });
 });
 
 describe("event labels", () => {
@@ -66,9 +80,32 @@ describe("event labels", () => {
     expect(formatClubEventDate("2026-12-31T21:00:00Z", "UTC")).toBe("Thu, 31 Dec");
   });
 
+  it("writes the day in Azerbaijani, also in the event's time zone", () => {
+    expect(formatClubEventDate("2026-12-25T07:30:00Z", "Asia/Baku", "az")).toBe("25 dekabr, cümə");
+    expect(formatClubEventDate("2026-12-31T21:00:00Z", "Asia/Baku", "az")).toBe("1 yanvar, cümə");
+    expect(formatClubEventDate("2026-12-31T21:00:00Z", "UTC", "az")).toBe("31 dekabr, cümə axşamı");
+  });
+
+  it("knows every Azerbaijani weekday", () => {
+    // 21 December 2026 is a Monday.
+    const week = [21, 22, 23, 24, 25, 26, 27].map((day) =>
+      formatClubEventDate(`2026-12-${day}T12:00:00Z`, "UTC", "az"),
+    );
+    expect(week).toEqual([
+      "21 dekabr, bazar ertəsi",
+      "22 dekabr, çərşənbə axşamı",
+      "23 dekabr, çərşənbə",
+      "24 dekabr, cümə axşamı",
+      "25 dekabr, cümə",
+      "26 dekabr, şənbə",
+      "27 dekabr, bazar",
+    ]);
+  });
+
   it("shows Online instead of a place", () => {
     expect(getEventPlaceLabel({ isOnline: true, locationName: "Baku" })).toBe("Online");
     expect(getEventPlaceLabel({ isOnline: false, locationName: null })).toBeNull();
+    expect(getEventPlaceLabel({ isOnline: true, locationName: null }, "az")).toBe("Onlayn");
   });
 });
 
@@ -85,7 +122,53 @@ describe("formatClubPhotoDate", () => {
     expect(formatClubPhotoDate("2024-12-07")).toBe("Sat, 7 Dec");
   });
 
+  it("follows the language of the club", () => {
+    expect(formatClubPhotoDate("2024-12-07", "az")).toBe("7 dekabr, şənbə");
+  });
+
   it("has no label when the date is not known", () => {
     expect(formatClubPhotoDate(null)).toBeNull();
+  });
+});
+
+describe("formatClubEventDateRange", () => {
+  function range(startTime: string, endTime: string | null, language: "en" | "az") {
+    return formatClubEventDateRange({ startTime, endTime, timezone: "Asia/Baku" }, language);
+  }
+
+  it.each([
+    ["one day", "2027-04-14T14:00:00Z", "2027-04-14T16:00:00Z", "14 aprel 2027", "14 April 2027"],
+    ["no end", "2027-04-14T14:00:00Z", null, "14 aprel 2027", "14 April 2027"],
+    ["two days", "2027-03-03T06:00:00Z", "2027-03-04T15:00:00Z", "3–4 mart 2027", "3–4 March 2027"],
+    ["two months", "2026-11-30T06:00:00Z", "2026-12-01T15:00:00Z", "30 noyabr – 1 dekabr 2026", "30 November – 1 December 2026"],
+    ["two years", "2026-12-30T06:00:00Z", "2027-01-02T15:00:00Z", "30 dekabr 2026 – 2 yanvar 2027", "30 December 2026 – 2 January 2027"],
+    // Baku is four hours ahead of UTC.
+    ["the event's time zone", "2026-12-31T21:00:00Z", "2026-12-31T23:00:00Z", "1 yanvar 2027", "1 January 2027"],
+    ["an end at midnight", "2027-04-14T14:00:00Z", "2027-04-14T20:00:00Z", "14 aprel 2027", "14 April 2027"],
+    ["an end before the start", "2027-04-14T14:00:00Z", "2027-04-01T14:00:00Z", "14 aprel 2027", "14 April 2027"],
+  ])("shows %s", (_case, startTime, endTime, azerbaijani, english) => {
+    expect(range(startTime, endTime, "az")).toBe(azerbaijani);
+    expect(range(startTime, endTime, "en")).toBe(english);
+  });
+});
+
+describe("locales of the server", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  // Every Node build has English. Another locale may be missing and silently turn into English.
+  it("asks Intl for English only", () => {
+    const DateTimeFormat = Intl.DateTimeFormat;
+    const dateTimeFormat = vi
+      .spyOn(Intl, "DateTimeFormat")
+      .mockImplementation(function (...args) {
+        return new DateTimeFormat(...args);
+      });
+    buildNextMeetupLabel([today], now, "az");
+    formatClubEventDateRange(today, "az");
+    formatClubPhotoDate("2024-12-07", "az");
+
+    const locales = dateTimeFormat.mock.calls.map(([locale]) => locale);
+    expect(locales.length).toBeGreaterThan(0);
+    expect(locales.filter((locale) => locale !== "en-GB")).toEqual([]);
   });
 });

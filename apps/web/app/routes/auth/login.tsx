@@ -17,7 +17,7 @@ import { GoogleInAppBrowserHint } from "~/shared/components/google-in-app-browse
 
 export default function LoginPage() {
   const [searchParams] = useSearchParams();
-  const siteName = useClubBrand()?.communityName ?? "Luhive";
+  const siteName = useClubBrand()?.displayName ?? "Luhive";
   const actionData = useActionData<{ success: boolean; error?: string }>();
   const navigation = useNavigation();
   const isSubmitting = navigation.state === "submitting";

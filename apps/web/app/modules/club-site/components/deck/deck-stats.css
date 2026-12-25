@@ -1,0 +1,183 @@
+/* Rendered in a <style> by DeckStats. As in deck.css, data-view decides what waits, and a
+   page without JavaScript shows everything finished. */
+
+/* Numbers: every digit is a strip of 0 to 9, twice, seen through a window one digit high.
+   The digit itself, invisible, gives the window its width, so a 1 stays narrow. */
+
+.deck-digit {
+  position: relative;
+  display: inline-block;
+  height: 1.12em;
+  line-height: 1.12;
+  clip-path: inset(0 -0.2em);
+}
+.deck-digit::after {
+  content: attr(data-digit);
+  visibility: hidden;
+}
+.deck-digit::before {
+  position: absolute;
+  left: 50%;
+  text-align: center;
+  content: "0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9\a 0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9";
+  white-space: pre;
+  translate: -50% calc((10 + var(--digit)) * -1.12em);
+}
+
+/* The label over the visitor's seat */
+
+.deck-seat-label {
+  position: absolute;
+  z-index: 1;
+  translate: -50% 0;
+}
+.deck-seat-label::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 7px);
+  top: calc(100% - 1px);
+  border: 7px solid transparent;
+  border-top: 9px solid var(--club-accent);
+  border-bottom: 0;
+}
+
+.deck-page,
+.deck-sheet,
+.deck-seal {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.deck-page {
+  rotate: calc(var(--r) * 1deg);
+}
+.deck-eye {
+  transform-box: view-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .deck-stat[data-view="ahead"] .deck-digit::before {
+    translate: -50% 0;
+  }
+  .deck-stat[data-view="first"] .deck-digit::before {
+    transition: translate 1100ms var(--ease-out-strong) calc(var(--order) * 80ms);
+  }
+
+  /* The hall fills from left to right. */
+  .deck-stat[data-view="ahead"] .deck-seats {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  .deck-stat[data-view="first"] .deck-seats {
+    transition:
+      opacity 240ms var(--ease-out-strong),
+      translate 400ms var(--ease-out-strong);
+    transition-delay: calc(var(--wedge) * 45ms);
+  }
+
+  .deck-stat:is([data-view="ahead"], [data-view="away"]) .deck-seat-label {
+    opacity: 0;
+    scale: 0.9;
+  }
+  .deck-seat-label {
+    transform-origin: 50% calc(100% + 8px);
+  }
+  .deck-stat:is([data-view="first"], [data-view="again"]) .deck-seat-label {
+    transition:
+      opacity 200ms var(--ease-out-strong),
+      scale 200ms var(--ease-out-strong);
+    transition-delay: 80ms;
+  }
+  .deck-stat[data-view="first"] .deck-seat-label {
+    transition-delay: 760ms;
+  }
+  button.deck-seat-label:active {
+    scale: 0.97;
+    transition-delay: 0s;
+  }
+
+  .deck-page {
+    transition:
+      rotate 240ms var(--ease-out-strong),
+      translate 240ms var(--ease-out-strong);
+  }
+  .deck-stat[data-view="ahead"] .deck-page {
+    opacity: 0;
+    translate: 0 -14px;
+    rotate: 0deg;
+  }
+  .deck-stat[data-view="first"] .deck-page {
+    transition:
+      opacity 200ms var(--ease-out-strong),
+      translate 450ms var(--ease-out-strong),
+      rotate 450ms var(--ease-out-strong);
+    transition-delay: calc(var(--order) * 80ms);
+  }
+
+  /* The eye opens when it is looked at. */
+  .deck-stat[data-view="ahead"] .deck-eye {
+    scale: 1 0.04;
+  }
+  .deck-stat[data-view="first"] .deck-eye {
+    transition: scale 500ms var(--ease-out-strong) 160ms;
+  }
+  .deck-iris {
+    transition: translate 200ms var(--ease-out-strong);
+  }
+
+  /* The sheet is put down, and then stamped. */
+  .deck-sheet {
+    transition: rotate 240ms var(--ease-out-strong);
+  }
+  .deck-seal {
+    transition: rotate 400ms var(--ease-out-strong);
+  }
+  .deck-stat[data-view="ahead"] .deck-sheet {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  .deck-stat[data-view="first"] .deck-sheet {
+    transition:
+      opacity 200ms var(--ease-out-strong),
+      translate 450ms var(--ease-out-strong),
+      rotate 240ms var(--ease-out-strong);
+  }
+  .deck-stat[data-view="ahead"] .deck-seal {
+    opacity: 0;
+    scale: 1.45;
+  }
+  .deck-stat[data-view="first"] .deck-seal {
+    transition:
+      opacity 160ms var(--ease-out-strong) 520ms,
+      scale 260ms var(--ease-out-strong) 520ms,
+      rotate 400ms var(--ease-out-strong);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .deck-stat:hover .deck-page {
+      rotate: calc(var(--r) * 1.7deg);
+      translate: calc(var(--r) * 0.35px) -2px;
+      transition-delay: 0s;
+    }
+    .deck-stat:hover .deck-sheet {
+      rotate: -2deg;
+    }
+    .deck-stat:hover .deck-seal {
+      rotate: 45deg;
+    }
+  }
+}
+
+@media print {
+  .deck-digit::before {
+    translate: -50% calc((10 + var(--digit)) * -1.12em) !important;
+  }
+  .deck-stat :is(.deck-seats, .deck-page, .deck-sheet, .deck-seal, .deck-seat-label) {
+    opacity: 1 !important;
+    translate: none;
+    scale: none !important;
+  }
+  .deck-stat .deck-eye {
+    scale: none !important;
+  }
+}

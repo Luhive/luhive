@@ -2,7 +2,9 @@
 
 A community can have its own website on its own address, in its own look, served by
 the existing web app. Any community can also ask new members a few questions.
-The first club is Azərbaycan sayağı English.
+The first club is Azərbaycan sayağı English. The second look, `deck`, is in [section 7a](#7a-second-look-deck).
+
+To set up another club, follow [white-label-playbook.md](white-label-playbook.md).
 
 ## Status
 
@@ -15,7 +17,7 @@ File paths and behaviour below were checked against `origin/main` at `b2d4963`.
 | 2 | Club page, based on the prototype, with the photo section | `club_site_photos` | shipped 23 December 2026 |
 | 3 | Join questions and dashboard views | `community_join_questions` | shipped 23 December 2026 |
 | 4 | Gallery, visit tracking, registration maintenance | one from the private file | shipped 23 December 2026 |
-| 5 | Real content, full signup test, launch | none | in progress: address set up as a draft, short links built |
+| 5 | Real content, full signup test, launch | none | address, content and handover done 24 December 2026. Status `live` since 24 December 2026. Google login and Instagram not confirmed |
 
 Update this table, and add an "As built" note under a stage, when it ships.
 
@@ -94,11 +96,11 @@ secrets. Nothing from
 |---|---|
 | Structure | A module, `app/modules/club-site`, inside the existing web app. No separate project, no iframe, no copy per club. |
 | Choosing the club | By the request's hostname, looked up in `club_sites`. |
-| First address | A `*.luhive.com` subdomain. `ase.luhive.com`, chosen by Ali on 23 December 2026 for now. Not set up yet. |
+| First address | A `*.luhive.com` subdomain. `ase.luhive.com`, chosen by Ali on 23 December 2026. |
 | Login | Works on the club address. Session cookies belong to one host, so a member signed in on the club site is not signed in on luhive.com, and the reverse. |
 | Accounts | One Luhive account across all clubs. |
 | Dashboard | Only on luhive.com. Its links to public pages (community page, events, copy buttons) go to the club's own address through `toPublicUrl`. |
-| Emails and email links | Sent by Luhive, links go to luhive.com. |
+| Emails and email links | Sent by Luhive. Links go to luhive.com, which redirects to the club's address. |
 | Google sign-in screen | Shows Luhive or Supabase branding. |
 | Join questions | For every community, off by default, asked right after joining, never blocks joining. |
 | Out of scope | Own domains, page editor, self-service setup, club-branded emails, payments for white label. |
@@ -164,8 +166,8 @@ GRANT ALL ON public.club_sites TO service_role;
 
 | Status | What a visitor gets |
 |---|---|
-| `draft` | The site, with `X-Robots-Tag: noindex` on every response. For testing on the real address. |
-| `live` | The site. |
+| `draft` | The site, with `X-Robots-Tag: noindex` on every response. For testing on the real address. luhive.com does not send anyone there and its links do not change. |
+| `live` | The site. The community's pages on luhive.com redirect to it. |
 | `off` | A redirect to the community page on luhive.com. This is the rollback switch. |
 
 ### 3.2 Hostname lookup
@@ -196,8 +198,8 @@ GRANT ALL ON public.club_sites TO service_role;
 | `/login`, `/signup`, `/logout`, `/auth/*`, `/api/*`, `/profile`, `/certificate/*`, `/privacy-policy`, `/terms-of-service`, `/unsubscribe`, `/stats.js` | Served |
 | Anything else: dashboard, other communities, `/app` | Redirect to the same path on `publicOrigin(request)` |
 
-The other way round, luhive.com sends visits to the club's community, event, register, team
-and invite pages to the club's address (`findClubPageRedirect`). So hub cards, emails and old
+The other way round, once the site is `live`, luhive.com sends visits to the club's community, event,
+register, team and invite pages to the club's address (`findClubPageRedirect`). So hub cards, emails and old
 links all end up there. Admin and collaboration invites stay on luhive.com, because they need
 the Luhive session. A community with `is_show = true` is listed on the hub like any other.
 
@@ -643,11 +645,47 @@ Use test accounts and remove them afterwards. Ask Ali before deleting anything e
 
 ---
 
+## 7a. Second look: `deck`
+
+Built 25 December 2026 for a university incubator that was already a community on Luhive. No migration:
+`club_sites.template` existed since stage 1 and was not read until now. An unknown value means `club`.
+
+```
+club_sites.template
+  club  templates/club-home-page.tsx   components/*.tsx
+  deck  templates/deck-home-page.tsx   components/deck/*
+```
+
+- `routes/web/index.tsx` picks the template and loads only that one.
+- `model/deck-stories.ts` (`buildDeckHome`) joins `content.deck`, the photos and the finished events into
+  what the page shows. It is pure. `content.deck` itself is not sent to the browser, because it can hold
+  texts for events that are not on the page yet.
+- `model/club-labels.ts` holds the words Luhive puts on the page, in English and Azerbaijani. The home page
+  of `deck` and the header and footer on the shared pages (events, login) use it. `club` still has its
+  English words in its components.
+- `isWhatsappHidden` works in two places: `toClubBrand` for the club's own pages, and `withClubSlug` for the data of
+  the shared event and community pages.
+- `deck` has its own header and footer on the home page (`deck-header.tsx`, `deck-footer.tsx`).
+- Month and weekday names are in `model/club-calendar.ts`, so they do not depend on the server's locales.
+- Fonts: `deck` points `--font-inter` and `--font-geologica` at Albert Sans too, so the shared pages match.
+- The page is styled with one small inline stylesheet next to Tailwind. A normal CSS import would arrive
+  after the first paint, because the template is loaded lazily.
+- Motion is CSS in `components/deck/deck.css`. `useDeckView` only says what is on the screen, through
+  `data-view`: cards are dealt once, labels pop in on every visit. Nothing is hidden before the browser has
+  looked, so the page is complete without JavaScript. Reduced motion keeps short fades.
+- Script moves only three things: the photo wheel while a finger is on it (`hooks/use-deck-wheel.ts`, sums in
+  `model/deck-wheel.ts`), the eye that follows the mouse (`use-deck-gaze.ts`) and the wave in the hall
+  (`use-deck-wave.ts`).
+- The numbers section (`components/deck/deck-stats.tsx`) is there only when the content has `stats`.
+  `server/club-counts.server.ts` counts with the service role and sends only totals. `model/deck-hall.ts` seats
+  the members.
+
+---
+
 ## 8. Known limits
 
 - Being signed in on luhive.com does not sign a member in on the club address.
-- Links in emails open luhive.com, where a member may have to log in again.
-- The community page also exists on luhive.com, so search engines may see both.
+- Links in emails start on luhive.com and redirect to the club's address.
 - Unique visitors in the dashboard are counted from at most 1,000 rows, as today.
 
 ## 9. Later

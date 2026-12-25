@@ -6,5 +6,5 @@ export function meta({ matches }: { matches: ({ id: string; loaderData?: unknown
   const rootData = matches.find((match) => match?.id === "root")?.loaderData as
     | { clubBrand: ClubBrand | null }
     | undefined;
-  return [{ title: `Events - ${rootData?.clubBrand?.communityName ?? "Club"}` }];
+  return [{ title: `Events - ${rootData?.clubBrand?.displayName ?? "Club"}` }];
 }

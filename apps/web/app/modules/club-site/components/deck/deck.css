@@ -1,0 +1,356 @@
+/* Rendered in a <style> by the template, see deck-home-page.tsx. Only what Tailwind cannot say
+   well: card geometry in container units, and motion. Every picture is a card in somebody's hand.
+
+   Without JavaScript nothing here hides anything: data-view is set by useDeckView, and only
+   on parts that are still below the screen. */
+
+/* After the first label, its neighbours appear at once. See .deck-fan below. */
+@property --deck-label-time {
+  syntax: "<time>";
+  inherits: true;
+  initial-value: 130ms;
+}
+
+/* Geometry */
+
+.deck-hand {
+  position: relative;
+  container-type: inline-size;
+}
+.deck-fan {
+  --bubble-margin: 16px;
+  position: relative;
+  height: calc(var(--fan-height) * 1cqw);
+}
+.deck-card {
+  --x: var(--desktop-x);
+  --y: var(--desktop-y);
+  --w: var(--desktop-w);
+  position: absolute;
+  display: block;
+  left: calc(var(--x) * 1cqw);
+  top: calc(var(--y) * 1cqw);
+  width: calc(var(--w) * 1cqw);
+  aspect-ratio: 0.94;
+  rotate: calc(var(--r) * 1deg);
+  z-index: var(--layer);
+  /* A card that is let go stays on top until it is back in place. */
+  transition: z-index 0s 160ms;
+}
+/* The card's place and its turn stay on .deck-card. All motion is on the body, so an
+   entrance, a hover and a press add up instead of replacing each other. */
+.deck-card-body {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* A cover keeps its own shape, from portrait posters to squares, around the same centre.
+   --cover-aspect holds the place until the picture has loaded. */
+.deck-card[data-cover] {
+  top: calc((var(--y) + var(--w) / var(--cover-aspect) / 2) * 1cqw);
+  aspect-ratio: auto;
+  translate: 0 -50%;
+}
+.deck-card[data-cover] .deck-card-body {
+  height: auto;
+}
+.deck-cover {
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto var(--cover-aspect);
+  min-height: calc(var(--w) / 1.15 * 1cqw);
+  max-height: calc(var(--w) / 0.75 * 1cqw);
+  object-fit: cover;
+}
+/* The coloured card under a cover: 10 to the left and turned 12 degrees the other way. */
+.deck-card-under {
+  position: absolute;
+  inset: 0;
+  translate: calc(var(--w) * -0.142cqw) calc(var(--w) * 0.022cqw);
+  rotate: -12deg;
+}
+
+/* Labels */
+
+.deck-bubble {
+  --bubble-order: var(--order-desktop);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 14px);
+  display: flex;
+  justify-content: center;
+  width: 0;
+  rotate: calc(var(--r) * -0.35deg);
+  transition: opacity var(--deck-label-time) ease;
+}
+.deck-bubble[data-quiet] {
+  opacity: 0;
+  pointer-events: none;
+}
+.deck-bubble-pop {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 0;
+  /* The tip of the pointer. */
+  transform-origin: 50% calc(100% + 7px);
+}
+.deck-bubble-pop::after {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: calc(100% - 3px);
+  border: 7px solid transparent;
+  border-top: 10px solid var(--bubble-color);
+  border-bottom: 0;
+}
+/* Centred on the card, and pushed back when that would leave the fan by more than the margin. */
+.deck-bubble-text {
+  /* A turned card carries its label to the side. */
+  --lean: calc(sin(var(--r) * 1deg) * (var(--w) / 1.88 * 1cqw + 28px));
+  --space-left: calc((var(--x) + var(--w) / 2) * 1cqw + var(--lean) + var(--bubble-margin));
+  --space-right: calc(
+    (100 - var(--x) - var(--w) / 2) * 1cqw - var(--lean) + var(--bubble-margin)
+  );
+  flex: none;
+  width: max-content;
+  max-width: calc(100cqw + var(--bubble-margin) * 2);
+  translate: clamp(50% - var(--space-left), 0px, var(--space-right) - 50%) 0;
+}
+
+.deck-fan {
+  transition: --deck-label-time 0s;
+}
+.deck-fan:has(.deck-lift:focus-visible) .deck-bubble {
+  opacity: 0;
+}
+.deck-fan .deck-lift:focus-visible {
+  z-index: 30;
+  border-radius: 18px;
+}
+.deck-fan .deck-lift:focus-visible .deck-bubble {
+  opacity: 1;
+  transition: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .deck-fan:has(.deck-lift:hover) {
+    --deck-label-time: 0ms;
+    transition: --deck-label-time 0s 160ms;
+  }
+  .deck-fan:has(.deck-lift:hover) .deck-bubble {
+    opacity: 0;
+  }
+  .deck-fan .deck-lift:hover {
+    z-index: 30;
+    transition-delay: 0s;
+  }
+  .deck-fan .deck-lift:hover .deck-bubble {
+    opacity: 1;
+  }
+}
+
+/* The wheel: 30 photos on a circle, seen from above its top */
+
+.deck-wheel {
+  --wheel-radius: 1420px;
+  --wheel-photo: 286px;
+  position: relative;
+  height: 720px;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.deck-wheel-turn {
+  position: absolute;
+  left: 50%;
+  top: 26px;
+  width: 0;
+  height: 0;
+  transform-origin: 0 var(--wheel-radius);
+}
+.deck-wheel-slot {
+  position: absolute;
+  left: calc(var(--wheel-photo) / -2);
+  top: 0;
+  width: var(--wheel-photo);
+  height: calc(var(--wheel-photo) * 1.18);
+  transform-origin: 50% var(--wheel-radius);
+}
+
+@media (width < 860px) {
+  .deck-fan {
+    --bubble-margin: 10px;
+    height: calc(var(--fan-phone-height) * 1cqw);
+  }
+  .deck-card {
+    --x: var(--phone-x);
+    --y: var(--phone-y);
+    --w: var(--phone-w);
+  }
+  /* Not display: none, or these cards would be dealt again when a tablet is turned. */
+  .deck-card[data-phone-hidden] {
+    visibility: hidden;
+  }
+  .deck-bubble {
+    --bubble-order: var(--order-phone);
+    bottom: calc(100% + 11px);
+  }
+  .deck-bubble[data-phone-hidden] {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .deck-wheel {
+    --wheel-radius: 1090px;
+    --wheel-photo: 220px;
+    height: 420px;
+  }
+}
+
+/* Motion */
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.deck-fan) {
+    scroll-behavior: smooth;
+  }
+
+  .deck-card-body {
+    transition-property: translate, rotate, scale, transform, opacity;
+    transition-duration: 240ms, 240ms, 240ms, 0s, 0s;
+    transition-timing-function: var(--ease-out-strong);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .deck-lift:hover .deck-card-body {
+      translate: 0 -1.4cqw;
+      rotate: calc(var(--r) * -1deg);
+      scale: 1.07;
+    }
+    .deck-empty-card svg {
+      transition: rotate 200ms var(--ease-out-strong);
+    }
+    .deck-empty-card:hover svg {
+      rotate: 90deg;
+    }
+  }
+  :is(a, button).deck-lift:active .deck-card-body {
+    scale: 0.97;
+    transition-duration: 240ms, 240ms, 160ms, 0s, 0s;
+  }
+
+  /* Cards leave a straight stack in the middle of the fan, one by one. */
+  @keyframes deck-deal {
+    from {
+      transform: rotate(calc(var(--r) * -1deg))
+        translate(calc((50 - var(--w) / 2 - var(--x)) * 1cqw), 1cqw);
+    }
+  }
+  @keyframes deck-pop {
+    from {
+      opacity: 0;
+      scale: 0.9;
+    }
+  }
+
+  /* The first fan is on screen at once, so it does not wait for JavaScript. */
+  .deck-fan[data-entrance="load"] .deck-card-body {
+    animation: deck-deal 600ms var(--ease-out-strong) calc(var(--order) * 45ms) backwards;
+  }
+  .deck-fan[data-entrance="load"] .deck-bubble:not([data-quiet]) .deck-bubble-pop {
+    animation: deck-pop 200ms var(--ease-out-strong) calc(520ms + var(--bubble-order) * 60ms)
+      backwards;
+  }
+
+  .deck-fan[data-view="ahead"] .deck-card-body {
+    transition-duration: 0s;
+  }
+  .deck-fan[data-entrance="deal"][data-view="ahead"] .deck-card-body {
+    transform: rotate(calc(var(--r) * -1deg))
+      translate(calc((50 - var(--w) / 2 - var(--x)) * 1cqw), 1cqw);
+  }
+  .deck-fan[data-entrance="land"][data-view="ahead"] .deck-card-body {
+    opacity: 0;
+    transform: translateY(-6%) rotate(6deg) scale(1.04);
+  }
+  /* The last fan is played from both sides, and the empty card is put down last. */
+  .deck-fan[data-entrance="sides"][data-view="ahead"] .deck-card-body {
+    opacity: 0;
+    transform: translateX(calc(var(--side) * 14cqw)) rotate(calc(var(--side) * 8deg));
+  }
+  .deck-fan[data-entrance="sides"][data-view="ahead"] .deck-empty-card .deck-card-body {
+    transform: translateY(-8%) scale(1.04);
+  }
+
+  .deck-fan[data-view="first"] .deck-card-body {
+    transition-duration: 240ms, 240ms, 240ms, 600ms, 200ms;
+    transition-delay: 0s, 0s, 0s, calc(var(--order) * 50ms), calc(var(--order) * 50ms);
+  }
+  .deck-fan[data-entrance="land"][data-view="first"] .deck-card-body {
+    transition-duration: 240ms, 240ms, 240ms, 450ms, 200ms;
+  }
+
+  .deck-fan:is([data-view="ahead"], [data-view="away"])
+    .deck-bubble:not([data-quiet])
+    .deck-bubble-pop {
+    scale: 0.9;
+  }
+  .deck-fan:is([data-view="first"], [data-view="again"]) .deck-bubble-pop {
+    transition:
+      opacity 200ms var(--ease-out-strong),
+      scale 200ms var(--ease-out-strong);
+    transition-delay: calc(var(--bubble-wait) + var(--bubble-order) * 60ms);
+  }
+
+  .deck-rows[data-view="ahead"] li {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  .deck-rows[data-view="first"] li {
+    transition:
+      opacity 300ms var(--ease-out-strong),
+      transform 300ms var(--ease-out-strong);
+    transition-delay: calc(var(--order) * 50ms);
+  }
+
+  /* A transition, so quick clicks turn it further instead of starting over. */
+  .deck-wheel-turn {
+    transition:
+      transform 500ms cubic-bezier(0.32, 0.72, 0, 1),
+      rotate 800ms var(--ease-out-strong);
+  }
+  .deck-wheel[data-view="ahead"] .deck-wheel-turn {
+    rotate: 6deg;
+    transition: none;
+  }
+}
+
+/* Labels are put away once their fan is off the screen, so they pop in on every visit. */
+.deck-fan {
+  --bubble-wait: 80ms;
+}
+.deck-fan[data-view="first"] {
+  --bubble-wait: 420ms;
+}
+.deck-fan:is([data-view="ahead"], [data-view="away"])
+  .deck-bubble:not([data-quiet])
+  .deck-bubble-pop {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-fan:is([data-view="first"], [data-view="again"]) .deck-bubble-pop {
+    transition: opacity 160ms ease;
+  }
+}
+
+/* Paper has no scroll position. */
+@media print {
+  .deck-card-body,
+  .deck-bubble-pop,
+  .deck-rows li {
+    opacity: 1 !important;
+    scale: none !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}

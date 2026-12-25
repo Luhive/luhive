@@ -20,10 +20,15 @@ import { LandingPricing } from "~/modules/landing/components/landing-pricing";
 import { LandingFAQ } from "~/modules/landing/components/landing-faq";
 import { LandingFooter } from "~/modules/landing/components/landing-footer";
 
-// Loaded only on a club's own address, so the landing page does not carry it.
+// Loaded only on a club's own address, and only the template it uses.
 const ClubHomePage = lazy(() =>
   import("~/modules/club-site/templates/club-home-page").then((module) => ({
     default: module.ClubHomePage,
+  })),
+);
+const DeckHomePage = lazy(() =>
+  import("~/modules/club-site/templates/deck-home-page").then((module) => ({
+    default: module.DeckHomePage,
   })),
 );
 
@@ -41,7 +46,13 @@ export function meta({ loaderData }: Route.MetaArgs) {
 export default function HomePage() {
   const loaderData = useLoaderData<typeof loader>();
   if ("clubHome" in loaderData) {
-    return <ClubHomePage home={loaderData.clubHome} visitAnalytics={loaderData.visitAnalytics} />;
+    const { clubHome, visitAnalytics } = loaderData;
+    const { deck } = clubHome;
+    return clubHome.template === "deck" && deck ? (
+      <DeckHomePage home={{ ...clubHome, deck }} visitAnalytics={visitAnalytics} />
+    ) : (
+      <ClubHomePage home={clubHome} visitAnalytics={visitAnalytics} />
+    );
   }
   return <LandingPage hubPreview={loaderData.hubPreview} />;
 }

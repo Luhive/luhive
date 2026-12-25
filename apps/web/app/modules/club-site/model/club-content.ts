@@ -1,8 +1,19 @@
 import type { z } from "zod";
-import { clubContentSchema, httpsUrlSchema } from "~/modules/club-site/model/club-content-schema";
+import {
+  type CLUB_LANGUAGES,
+  clubContentBasicsSchema,
+  clubContentSchema,
+  type DECK_DRAWINGS,
+  type DECK_TONES,
+  httpsUrlSchema,
+} from "~/modules/club-site/model/club-content-schema";
 
 export type ClubContent = z.infer<typeof clubContentSchema>;
 export type ClubValue = NonNullable<ClubContent["values"]>[number];
+export type ClubLanguage = (typeof CLUB_LANGUAGES)[number];
+export type DeckTone = (typeof DECK_TONES)[number];
+export type DeckDrawing = (typeof DECK_DRAWINGS)[number];
+export type DeckContent = NonNullable<ClubContent["deck"]>;
 export type ClubTheme = Required<NonNullable<ClubContent["theme"]>>;
 
 export type ClubSocialLinks = { whatsapp: string | null; instagram: string | null };
@@ -31,7 +42,13 @@ export function resolveClubContent(
 
   const parsed = clubContentSchema.safeParse(storedContent);
   if (parsed.success) return { content: parsed.data, problem: null };
-  return { content: buildContentFromCommunity(community), problem: parsed.error.message };
+  return {
+    content: {
+      ...buildContentFromCommunity(community),
+      ...clubContentBasicsSchema.safeParse(storedContent).data,
+    },
+    problem: parsed.error.message,
+  };
 }
 
 export function readClubSocialLinks(socialLinks: unknown): ClubSocialLinks {

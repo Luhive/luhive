@@ -1,26 +1,58 @@
 import type { ClubContent, ClubTheme } from "~/modules/club-site/model/club-content";
+import type { ClubTemplate } from "~/modules/club-site/model/club-site.types";
 
-const DEFAULT_CLUB_THEME: ClubTheme = {
-  background: "#FBF8F6",
-  surface: "#EADDF7",
-  ink: "#2A1E30",
-  muted: "#6E6474",
-  primary: "#5B2D86",
-  accent: "#E3799C",
+const DEFAULT_THEMES: Record<ClubTemplate, ClubTheme> = {
+  club: {
+    background: "#FBF8F6",
+    surface: "#EADDF7",
+    ink: "#2A1E30",
+    muted: "#6E6474",
+    primary: "#5B2D86",
+    accent: "#E3799C",
+  },
+  deck: {
+    background: "#E6E7E9",
+    surface: "#FDFDFD",
+    ink: "#17181A",
+    muted: "#5B5E64",
+    primary: "#1D5FC4",
+    accent: "#FFC93C",
+  },
 };
 
-export const CLUB_FONTS_URL =
-  "https://fonts.googleapis.com/css2?family=Geologica:wght@500;600;800&family=Inter:wght@400;500;600&display=swap";
+export const CLUB_FONTS_URLS: Record<ClubTemplate, string> = {
+  club: "https://fonts.googleapis.com/css2?family=Geologica:wght@500;600;800&family=Inter:wght@400;500;600&display=swap",
+  deck: "https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600&display=swap",
+};
 
-export function resolveClubTheme(theme: ClubContent["theme"]): ClubTheme {
-  return { ...DEFAULT_CLUB_THEME, ...theme };
+const INTER = '"Inter", ui-sans-serif, system-ui, sans-serif';
+const ALBERT_SANS = '"Albert Sans", "Helvetica Neue", Arial, sans-serif';
+
+/**
+ * The `font-*` utilities read these. Pages shared with Luhive ask for Inter and Geologica by
+ * name, so a template with its own font replaces those two as well.
+ */
+const FONT_VARIABLES: Record<ClubTemplate, Record<string, string>> = {
+  club: { "--font-sans": INTER },
+  deck: {
+    "--font-sans": ALBERT_SANS,
+    "--font-inter": ALBERT_SANS,
+    "--font-geologica": ALBERT_SANS,
+  },
+};
+
+export function resolveClubTheme(
+  theme: ClubContent["theme"],
+  template: ClubTemplate = "club",
+): ClubTheme {
+  return { ...DEFAULT_THEMES[template], ...theme };
 }
 
 /**
  * Colours for a whole club address. They go on `:root` because dialogs render outside the page.
  * Only values that passed the content schema may reach this, since it writes raw CSS.
  */
-export function buildClubThemeCss(theme: ClubTheme): string {
+export function buildClubThemeCss(theme: ClubTheme, template: ClubTemplate = "club"): string {
   const variables = {
     "--club-background": theme.background,
     "--club-surface": theme.surface,
@@ -41,7 +73,7 @@ export function buildClubThemeCss(theme: ClubTheme): string {
     "--accent": theme.primary,
     "--accent-foreground": "#FFFFFF",
     "--ring": theme.primary,
-    "--font-sans": '"Inter", ui-sans-serif, system-ui, sans-serif',
+    ...FONT_VARIABLES[template],
   };
   const declarations = Object.entries(variables).map(([name, value]) => `${name}:${value}`);
   return `:root{${declarations.join(";")}}html,body{background:${theme.background}}`;

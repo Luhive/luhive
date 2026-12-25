@@ -1,8 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { findClubSite } from "~/modules/club-site/data/club-site-repo.server";
+import {
+  findClubHostnameBySlug,
+  findClubSite,
+} from "~/modules/club-site/data/club-site-repo.server";
 import type { ClubSite } from "~/modules/club-site/model/club-site.types";
 
-vi.mock("~/modules/club-site/data/club-site-repo.server", () => ({ findClubSite: vi.fn() }));
+vi.mock("~/modules/club-site/data/club-site-repo.server", () => ({
+  findClubSite: vi.fn(),
+  findClubHostnameBySlug: vi.fn(),
+}));
 vi.mock("~/shared/lib/supabase/server", () => ({ createServiceRoleClient: () => ({}) }));
 
 const clubSite: ClubSite = {
@@ -14,17 +20,19 @@ const clubSite: ClubSite = {
   socialLinks: { whatsapp: null, instagram: null },
   hostname: "club.example.com",
   status: "live",
+  template: "club",
   content: { name: "Club" },
 };
 const findClubSiteMock = vi.mocked(findClubSite);
 
 /** A fresh module per test, so no answers are cached yet. */
-async function loadLookup() {
+async function loadLookupModule() {
   vi.resetModules();
-  const { findClubSiteByHostname } = await import(
-    "~/modules/club-site/server/club-site-lookup.server"
-  );
-  return findClubSiteByHostname;
+  return import("~/modules/club-site/server/club-site-lookup.server");
+}
+
+async function loadLookup() {
+  return (await loadLookupModule()).findClubSiteByHostname;
 }
 
 beforeEach(() => {
@@ -88,5 +96,34 @@ describe("findClubSiteByHostname", () => {
     expect(findClubSiteMock).not.toHaveBeenCalled();
     await findClubSiteByHostname("host-0.example.com");
     expect(findClubSiteMock).toHaveBeenCalledOnce();
+  });
+});
+
+describe("findActiveClubSiteBySlug", () => {
+  const findHostnameMock = vi.mocked(findClubHostnameBySlug);
+
+  beforeEach(() => {
+    findHostnameMock.mockReset().mockResolvedValue(clubSite.hostname);
+  });
+
+  it("finds a live site", async () => {
+    const { findActiveClubSiteBySlug } = await loadLookupModule();
+    findClubSiteMock.mockResolvedValue(clubSite);
+    expect(await findActiveClubSiteBySlug("club")).toEqual(clubSite);
+  });
+
+  it.each(["draft", "off"] as const)("keeps visitors on luhive.com while the site is %s", async (status) => {
+    const { findActiveClubSiteBySlug, findClubSiteByHostname } = await loadLookupModule();
+    findClubSiteMock.mockResolvedValue({ ...clubSite, status });
+    expect(await findActiveClubSiteBySlug("club")).toBeNull();
+    // The address itself still works.
+    expect(await findClubSiteByHostname(clubSite.hostname)).toMatchObject({ status });
+  });
+
+  it("finds nothing for a community without a site", async () => {
+    const { findActiveClubSiteBySlug } = await loadLookupModule();
+    findHostnameMock.mockResolvedValue(null);
+    expect(await findActiveClubSiteBySlug("other")).toBeNull();
+    expect(findClubSiteMock).not.toHaveBeenCalled();
   });
 });

@@ -322,7 +322,7 @@ Indexable, server-rendered, ready for Google Search Console.
   JSON-LD is generated from the same content, so it always matches the page.
 - **Headings**: one h1 ("Luhive Mobile app on the way"; "Luhive" is `sr-only`, the app icon
   carries it visually), then h2 → h3.
-- **Sitemap / robots**: `/app` added to `public/sitemap.xml`. `robots.txt` now
+- **Sitemap / robots**: `/app` added to `app/assets/seo/luhive-sitemap.xml`. `robots.txt` now
   `Allow: /api/og/` ahead of `Disallow: /api/`, so link-preview crawlers (LinkedIn obeys
   robots.txt) can fetch the share image.
 

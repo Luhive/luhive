@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { ClubContent } from "~/modules/club-site/model/club-content";
 import {
   findLanguageChoice,
-  inVisitorLanguage,
+  findRememberedLanguage,
+  inLanguage,
   toLanguageHref,
 } from "~/modules/club-site/model/club-language";
 import type { ClubSite } from "~/modules/club-site/model/club-site.types";
@@ -19,12 +20,14 @@ const clubSite: ClubSite = {
   status: "live",
   template: "deck",
   content,
+  defaultLanguage: "az",
   translations: { en: { ...content, name: "Club", language: "en" } },
 };
 
 describe("findLanguageChoice", () => {
   it("keeps the page and its other parameters", () => {
     expect(findLanguageChoice("https://club.example.com/talk?a=1&lang=en", content)).toEqual({
+      language: "en",
       location: "/talk?a=1",
       cookie: "club_language=en; Path=/; Max-Age=31536000; SameSite=Lax; Secure",
     });
@@ -44,7 +47,10 @@ describe("findLanguageChoice", () => {
   });
 });
 
-describe("inVisitorLanguage", () => {
+describe("the remembered language", () => {
+  const inVisitorLanguage = (site: ClubSite, cookie: string | null) =>
+    inLanguage(site, findRememberedLanguage(site.content, cookie));
+
   it("uses the remembered language", () => {
     expect(inVisitorLanguage(clubSite, "a=1; club_language=en").content.name).toBe("Club");
   });

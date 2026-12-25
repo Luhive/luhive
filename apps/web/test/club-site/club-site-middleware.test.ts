@@ -27,6 +27,7 @@ const clubSite: ClubSite = {
   status: "live",
   template: "club",
   content: { name: "Club" },
+  defaultLanguage: "en",
   translations: {},
 };
 
@@ -96,6 +97,15 @@ describe("clubSiteMiddleware", () => {
     expect(await response.text()).toBe("ok");
   });
 
+  it("keeps forms and account pages of a live club out of search results", async () => {
+    const readRobotsTag = async (path: string) =>
+      (await visit(`${CLUB_ORIGIN}${path}`, "live")).response.headers.get("X-Robots-Tag");
+    for (const path of ["/", "/events", "/talk", "/announcements/1", "/robots.txt", "/sitemap.xml"])
+      expect(await readRobotsTag(path), path).toBeNull();
+    for (const path of ["/login", "/signup", "/profile", "/talk/register", "/talk/join/abc"])
+      expect(await readRobotsTag(path), path).toBe("noindex");
+  });
+
   it("serves a draft on its own address, hidden from search engines", async () => {
     for (const [path, shown] of [
       ["/", "/"],
@@ -135,7 +145,12 @@ describe("clubSiteMiddleware", () => {
   });
 
   it("remembers the language chosen on a club's address, on the same page", async () => {
-    const site: ClubSite = { ...clubSite, content: { name: "Klub", languages: ["az", "en"] } };
+    const site: ClubSite = {
+      ...clubSite,
+      content: { name: "Klub", language: "az", languages: ["az", "en"] },
+      defaultLanguage: "az",
+      translations: { en: { name: "Club", language: "en", languages: ["az", "en"] } },
+    };
     vi.resetModules();
     vi.mocked(findClubSite).mockResolvedValue(site);
     const { clubSiteMiddleware } = await import(
@@ -149,10 +164,15 @@ describe("clubSiteMiddleware", () => {
       )) as Response;
     };
 
-    const response = await send(`${CLUB_ORIGIN}/talk?a=1&lang=en`);
-    expect(response.status).toBe(302);
-    expect(response.headers.get("Location")).toBe("/talk?a=1");
-    expect(response.headers.get("Set-Cookie")).toContain("club_language=en; Path=/");
+    const translated = await send(`${CLUB_ORIGIN}/talk?a=1&lang=en`);
+    expect(translated.status).toBe(200);
+    expect(translated.headers.get("Set-Cookie")).toContain("club_language=en; Path=/");
+
+    // The default language has the plain address.
+    const plain = await send(`${CLUB_ORIGIN}/talk?a=1&lang=az`);
+    expect(plain.status).toBe(302);
+    expect(plain.headers.get("Location")).toBe("/talk?a=1");
+    expect(plain.headers.get("Set-Cookie")).toContain("club_language=az; Path=/");
     expect((await send(`${CLUB_ORIGIN}/talk?lang=ru`)).status).toBe(200);
     expect((await send(`${CLUB_ORIGIN}/talk?lang=en`, "POST")).status).toBe(200);
   });

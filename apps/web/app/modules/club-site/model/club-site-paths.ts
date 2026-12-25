@@ -14,6 +14,8 @@ const SHARED_PATHS = [
   "/api",
   "/certificate",
   "/stats.js",
+  "/robots.txt",
+  "/sitemap.xml",
 ];
 
 /** First segments that belong to Luhive's own pages, so no event can use them as a short address. */
@@ -35,7 +37,9 @@ export const LUHIVE_SEGMENTS = new Set([
   "press",
   "privacy-policy",
   "profile",
+  "robots.txt",
   "signup",
+  "sitemap.xml",
   "stats.js",
   "terms-of-service",
   "tools",
@@ -51,6 +55,26 @@ const SHORT_PATHS = [
   /^\/announcements\/(?!new$)[^/.]+$/,
   /^\/(?!events(?:\/|$)|announcements(?:\/|$))[^/.]+(?:\/register|\/join\/[^/]+|\/invite\/accept)?$/,
 ];
+
+/** Forms and account pages: the same on every club, or meant for one person. */
+const UNLISTED_PATHS = [
+  Routes.login,
+  Routes.signup,
+  Routes.logout,
+  Routes.profile,
+  Routes.privacyPolicy,
+  Routes.termsOfService,
+  Routes.unsubscribe,
+  "/auth",
+];
+const UNLISTED_EVENT_PATH = /^\/[^/]+\/(?:register|join\/[^/]+|invite\/accept)\/?$/;
+
+/** Pages of a club address that do not belong in search results. */
+export function isUnlistedClubPath(pathname: string) {
+  return (
+    UNLISTED_PATHS.some((base) => isPathWithin(pathname, base)) || UNLISTED_EVENT_PATH.test(pathname)
+  );
+}
 
 /** React Router adds this to its own data requests; it must not end up in the address bar. */
 const DATA_REQUEST_PARAM = "_routes";

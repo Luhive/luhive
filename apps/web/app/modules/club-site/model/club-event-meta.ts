@@ -1,31 +1,68 @@
-import { toClubPath } from "~/modules/club-site/model/club-site-paths";
+import { CLUB_EVENTS_PATH } from "~/modules/club-site/model/club-site-paths";
+import {
+  findBrandInMatches,
+  toClubOrigin,
+  toClubTags,
+  toStructuredDataTag,
+} from "~/modules/club-site/model/club-seo";
+import { buildEventNode } from "~/modules/club-site/model/club-structured-data";
 import { meta as eventDetailMeta } from "~/modules/events/model/event-detail-meta";
 import { meta as eventRegisterMeta } from "~/modules/events/model/event-register-meta";
 import type { EventDetailLoaderData } from "~/modules/events/server/event-detail-loader.server";
 import { publicEventSlug } from "~/modules/events/utils/event-slug";
 import { Routes } from "~/shared/lib/routing/routes";
 
-/** The event page's tags, with the club's short address as the page's own address. */
-export function clubEventDetailMeta({ data }: { data?: EventDetailLoaderData }) {
-  const tags = eventDetailMeta({ data });
-  if (!data) return tags;
+type MetaMatch = { id: string; loaderData?: unknown; data?: unknown };
+type MetaMatches = (MetaMatch | undefined)[];
 
-  const { event, community, origin } = data;
-  const longPath = Routes.community.event(community.slug, publicEventSlug(event));
-  const longUrl = Routes.absolute(origin, longPath);
-  const shortUrl = Routes.absolute(origin, toClubPath(longPath, community.slug));
-
-  return tags.map((tag) => {
-    if ("href" in tag && tag.href === longUrl) return { ...tag, href: shortUrl };
-    if ("content" in tag && tag.content === longUrl) return { ...tag, content: shortUrl };
-    return tag;
-  });
+/** The content of the first tag that is this property. */
+function findProperty(tags: object[], property: string): string | null {
+  const tag = tags.find((candidate) => "property" in candidate && candidate.property === property);
+  return tag && "content" in tag ? String(tag.content) : null;
 }
 
-type MetaMatch = { id: string; data?: unknown };
+/** The event page's tags as the club's own page, and the event in a form machines can read. */
+export function clubEventDetailMeta({
+  data,
+  matches,
+}: {
+  data?: EventDetailLoaderData;
+  matches: MetaMatches;
+}) {
+  const brand = findBrandInMatches(matches);
+  const sharedTags = eventDetailMeta({ data });
+  if (!data || !brand) return sharedTags;
+
+  const longPath = Routes.community.event(data.community.slug, publicEventSlug(data.event));
+  const tags = toClubTags(sharedTags, { brand, origins: [data.origin], longPath });
+  const url = findProperty(tags, "og:url") ?? toClubOrigin(brand.hostname);
+  const imageUrl = findProperty(tags, "og:image");
+  return [...tags, toStructuredDataTag(buildEventNode({ data, brand, url, imageUrl }))];
+}
+
+/** The list itself is loaded in the browser, so this says what the page is about. */
+export function clubEventsMeta({ matches }: { matches: MetaMatches }) {
+  const brand = findBrandInMatches(matches);
+  const title = `Events - ${brand?.displayName ?? "Club"}`;
+  if (!brand) return [{ title }];
+
+  const url = `${toClubOrigin(brand.hostname)}${CLUB_EVENTS_PATH}`;
+  const description = `Upcoming and past events of ${brand.communityName}.`;
+  return [
+    { title },
+    { name: "description", content: description },
+    { tagName: "link", rel: "canonical", href: url },
+    { property: "og:type", content: "website" },
+    { property: "og:site_name", content: brand.displayName },
+    { property: "og:url", content: url },
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
+    ...(brand.logoUrl ? [{ property: "og:image", content: brand.logoUrl }] : []),
+  ];
+}
 
 /** The shared register tags look for the event page by its luhive.com route id. */
-export function clubEventRegisterMeta({ matches }: { matches: (MetaMatch | undefined)[] }) {
+export function clubEventRegisterMeta({ matches }: { matches: MetaMatches }) {
   return eventRegisterMeta({
     matches: matches
       .filter((match) => match !== undefined)

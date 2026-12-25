@@ -107,6 +107,15 @@ export function createClubContentSchemas(
     /** The languages a visitor can choose from. Without it there is no choice. */
     languages: z.array(languageSchema).min(2).max(CLUB_LANGUAGES.length).optional(),
     tagline: text(400).optional(),
+    /** For search engines and link previews. Without it they get the headline and tagline. */
+    seo: z
+      .object({
+        title: text(70).optional(),
+        description: text(300).optional(),
+        /** Other names people search for: the full name, an abbreviation, another spelling. */
+        alternateNames: z.array(plainText(120)).max(10).optional(),
+      })
+      .optional(),
     /** Keeps the community's WhatsApp group off this site. It stays on its Luhive profile. */
     isWhatsappHidden: z.boolean().optional(),
     heroImageUrl: httpsUrlSchema.optional(),

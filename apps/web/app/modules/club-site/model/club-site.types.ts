@@ -27,6 +27,8 @@ export type ClubSite = {
   template: ClubTemplate;
   /** In the visitor's language once the request has passed `clubSiteMiddleware`. */
   content: ClubContent;
+  /** The language of a new visitor, whatever `content` is in now. */
+  defaultLanguage: ClubLanguage;
   /** The other languages a visitor can choose. */
   translations: Partial<Record<ClubLanguage, ClubContent>>;
 };

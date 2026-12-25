@@ -242,6 +242,9 @@ export default [
 
   // Formerly Netlify rewrites and an edge function.
   route("stats.js", "routes/stats.tsx"),
+  // Not static files, because every club address has its own.
+  route("robots.txt", "routes/robots.tsx"),
+  route("sitemap.xml", "routes/sitemap.tsx"),
   route("api/send", "routes/api/send.tsx"),
   route("tools", "routes/tools.tsx"),
   route("tools/*", "routes/tools-proxy.tsx"),

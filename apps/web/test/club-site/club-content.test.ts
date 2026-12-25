@@ -161,6 +161,7 @@ describe("resolveClubContents", () => {
   it("has no translations for a club in one language", () => {
     expect(resolveClubContents(fullContent, community)).toEqual({
       content: fullContent,
+      defaultLanguage: "en",
       translations: {},
       problem: null,
     });

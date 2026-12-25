@@ -6,7 +6,9 @@ const site = {
   hostname: "club.example.com",
   communityName: "Community",
   logoUrl: "https://example.com/logo.png",
-  content: { name: "Club" },
+  content: { name: "Club" } as ClubContent,
+  defaultLanguage: "en" as const,
+  socialLinks: { whatsapp: null, instagram: "https://www.instagram.com/club/" },
 };
 
 describe("buildClubHomeMeta", () => {
@@ -44,5 +46,41 @@ describe("buildClubHomeMeta", () => {
   it("has no image without a hero image or logo", () => {
     const meta = buildClubHomeMeta({ ...site, logoUrl: null });
     expect(JSON.stringify(meta)).not.toContain("og:image");
+  });
+
+  it("prefers the texts written for search engines", () => {
+    const content = { name: "Headline", tagline: "Tagline", seo: { title: "T", description: "D" } };
+    const meta = buildClubHomeMeta({ ...site, content });
+    expect(meta).toContainEqual({ title: "T" });
+    expect(meta).toContainEqual({ name: "description", content: "D" });
+  });
+
+  it("gives every language its own address and links them to each other", () => {
+    const content: ClubContent = { name: "Club", language: "en", languages: ["az", "en"] };
+    const meta = buildClubHomeMeta({ ...site, content, defaultLanguage: "az" });
+    const links = meta.filter((tag) => "rel" in tag);
+    expect(links).toEqual([
+      { tagName: "link", rel: "canonical", href: "https://club.example.com/?lang=en" },
+      { tagName: "link", rel: "alternate", hrefLang: "az", href: "https://club.example.com/" },
+      { tagName: "link", rel: "alternate", hrefLang: "en", href: "https://club.example.com/?lang=en" },
+      { tagName: "link", rel: "alternate", hrefLang: "x-default", href: "https://club.example.com/" },
+    ]);
+  });
+
+  it("says who the club is, without its WhatsApp group", () => {
+    const content = { name: "Big headline", shortName: "Club", seo: { alternateNames: ["CLB"] } };
+    const socialLinks = { ...site.socialLinks, whatsapp: "https://chat.whatsapp.com/secret" };
+    const meta = buildClubHomeMeta({ ...site, content, socialLinks });
+    const tag = meta.find((candidate) => "script:ld+json" in candidate);
+    expect(tag).toMatchObject({
+      "script:ld+json": {
+        "@graph": [
+          { "@type": "WebSite", name: "Club", alternateName: ["Community", "CLB", "club.example.com"] },
+          { "@type": "Organization", name: "Club", sameAs: ["https://www.instagram.com/club/"] },
+          { "@type": "WebPage" },
+        ],
+      },
+    });
+    expect(JSON.stringify(meta)).not.toContain("whatsapp");
   });
 });

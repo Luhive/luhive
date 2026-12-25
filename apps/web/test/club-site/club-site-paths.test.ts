@@ -100,7 +100,7 @@ describe("findClubAddressRedirect", () => {
   });
 
   it("does not take files or unknown deep paths for events", () => {
-    for (const path of ["/robots.txt", "/my-event/other", "/events/abc", "/announcements"]) {
+    for (const path of ["/humans.txt", "/my-event/other", "/events/abc", "/announcements"]) {
       expect(findRedirect(path)).toBe(`${LUHIVE_ORIGIN}${path}`);
     }
   });

@@ -17,7 +17,7 @@ function findOffered(content: ClubContent, value: string | null | undefined) {
   return content.languages?.find((language) => language === value) ?? null;
 }
 
-/** Where a language link leads: the same page without the parameter, and the cookie to set. */
+/** The language a link asks for, the same page without the parameter, and the cookie to set. */
 export function findLanguageChoice(requestUrl: string, content: ClubContent) {
   const { pathname, searchParams, protocol } = new URL(requestUrl);
   const language = findOffered(content, searchParams.get(LANGUAGE_PARAM));
@@ -27,19 +27,24 @@ export function findLanguageChoice(requestUrl: string, content: ClubContent) {
   const search = searchParams.toString();
   const secure = protocol === "https:" ? "; Secure" : "";
   return {
+    language,
     // One slash, so `//other.example` can never become another site.
     location: `${pathname.replace(/^\/+/, "/")}${search && `?${search}`}`,
     cookie: `${LANGUAGE_COOKIE}=${language}; Path=/; Max-Age=${ONE_YEAR_S}; SameSite=Lax${secure}`,
   };
 }
 
-/** The site with its content in the language the visitor chose earlier. */
-export function inVisitorLanguage(clubSite: ClubSite, cookieHeader: string | null): ClubSite {
+/** The language the visitor chose earlier, or null. */
+export function findRememberedLanguage(content: ClubContent, cookieHeader: string | null) {
   const pair = cookieHeader
     ?.split(";")
     .map((part) => part.trim())
     .find((part) => part.startsWith(`${LANGUAGE_COOKIE}=`));
-  const language = findOffered(clubSite.content, pair?.slice(LANGUAGE_COOKIE.length + 1));
+  return findOffered(content, pair?.slice(LANGUAGE_COOKIE.length + 1));
+}
+
+/** The site with its content in this language, or as it is when there is none. */
+export function inLanguage(clubSite: ClubSite, language: ClubLanguage | null): ClubSite {
   const content = language && clubSite.translations[language];
   return content ? { ...clubSite, content } : clubSite;
 }

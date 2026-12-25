@@ -33,7 +33,7 @@ export async function findClubSite(
   if (communityError) throw new Error(communityError.message);
   if (!community) return null;
 
-  const { content, translations, problem } = resolveClubContents(site.content, community);
+  const { content, defaultLanguage, translations, problem } = resolveClubContents(site.content, community);
   if (problem) console.error("Invalid club site content:", hostname, problem);
 
   return {
@@ -48,6 +48,7 @@ export async function findClubSite(
     status: site.status as ClubSiteStatus,
     template: toClubTemplate(site.template),
     content,
+    defaultLanguage,
     translations,
   };
 }

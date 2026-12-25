@@ -38,7 +38,6 @@ export type ClubBrand = {
   /** The club's short name, or the community's name when it has none. */
   displayName: string;
   language: ClubLanguage;
-  address: string | null;
   logoUrl: string | null;
   socialLinks: ClubSocialLinks;
   /** Fonts and colours, built on the server from checked values. */

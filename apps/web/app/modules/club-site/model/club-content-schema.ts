@@ -83,7 +83,6 @@ export const clubContentSchema = z.object({
   shortName: text(40).optional(),
   language: z.enum(CLUB_LANGUAGES).optional(),
   tagline: text(400).optional(),
-  address: text(120).optional(),
   /** Keeps the community's WhatsApp group off this site. It stays on its Luhive profile. */
   isWhatsappHidden: z.boolean().optional(),
   heroImageUrl: httpsUrlSchema.optional(),

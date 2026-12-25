@@ -1,4 +1,5 @@
 import { InstagramIcon, WhatsappIcon } from "~/modules/club-site/components/club-icons";
+import { LuhiveCredit } from "~/modules/club-site/components/luhive-credit";
 import { CLUB_LABELS } from "~/modules/club-site/model/club-labels";
 import type { ClubBrand } from "~/modules/club-site/model/club-site.types";
 
@@ -28,16 +29,7 @@ export function ClubFooter({ brand }: { brand: ClubBrand }) {
             </a>
           )}
         </div>
-        <a
-          href="https://luhive.com"
-          target="_blank"
-          rel="noopener"
-          className={`flex items-center gap-2 text-[14px] ${focusClassName}`}
-        >
-          {labels.poweredByBefore}{" "}
-          <img src="/brand/luhive-logo.svg" alt="Luhive" width={94} height={19} className="h-4.5 w-auto" />
-          {labels.poweredByAfter && ` ${labels.poweredByAfter}`}
-        </a>
+        <LuhiveCredit language={brand.language} className={focusClassName} />
       </div>
     </footer>
   );

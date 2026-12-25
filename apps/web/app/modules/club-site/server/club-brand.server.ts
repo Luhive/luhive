@@ -12,7 +12,6 @@ export function toClubBrand(clubSite: ClubSite): ClubBrand {
     communityName: clubSite.communityName,
     displayName: content.shortName ?? clubSite.communityName,
     language: content.language ?? "en",
-    address: content.address ?? null,
     logoUrl: clubSite.logoUrl,
     socialLinks: {
       ...clubSite.socialLinks,

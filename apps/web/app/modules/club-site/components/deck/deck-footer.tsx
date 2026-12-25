@@ -1,32 +1,36 @@
+import { InstagramIcon, WhatsappIcon } from "~/modules/club-site/components/club-icons";
 import { navLinkClassName } from "~/modules/club-site/components/deck/deck-class-names";
+import { LuhiveCredit } from "~/modules/club-site/components/luhive-credit";
 import { CLUB_LABELS } from "~/modules/club-site/model/club-labels";
 import type { ClubBrand } from "~/modules/club-site/model/club-site.types";
 import { cn } from "~/shared/lib/utils/cn";
 
-const linkClassName = cn(navLinkClassName, "min-h-11");
+const iconLinkClassName = cn(navLinkClassName, "min-w-11 justify-center");
 
 /** One quiet line under the last panel. */
 export function DeckFooter({ brand }: { brand: ClubBrand }) {
-  const labels = CLUB_LABELS[brand.language];
   const { instagram, whatsapp } = brand.socialLinks;
   return (
-    <footer className="flex flex-wrap items-center justify-between gap-x-8 gap-y-1 px-10 pt-6 pb-2 text-[16px] text-[color-mix(in_srgb,var(--club-muted)_80%,var(--club-ink))] max-[860px]:flex-col max-[860px]:items-start max-[860px]:px-3 max-[860px]:pt-4.5 max-[860px]:pb-1.5">
-      <span>{brand.address}</span>
-      <div className="flex flex-wrap gap-x-7">
+    <footer className="flex items-center justify-between gap-4 px-7 pt-6 pb-2 max-[860px]:px-1 max-[860px]:pt-4 max-[860px]:pb-1.5">
+      <div className="flex">
         {instagram && (
-          <a href={instagram} target="_blank" rel="noopener noreferrer" className={linkClassName}>
-            Instagram
+          <a href={instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className={iconLinkClassName}>
+            <InstagramIcon className="size-6" />
           </a>
         )}
         {whatsapp && (
-          <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={linkClassName}>
-            {labels.whatsappGroup}
+          <a
+            href={whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={CLUB_LABELS[brand.language].whatsappGroup}
+            className={iconLinkClassName}
+          >
+            <WhatsappIcon className="size-6" outlineOnly />
           </a>
         )}
-        <a href="https://luhive.com" target="_blank" rel="noopener" className={linkClassName}>
-          {[labels.poweredByBefore, "Luhive", labels.poweredByAfter].filter(Boolean).join(" ")}
-        </a>
       </div>
+      <LuhiveCredit language={brand.language} className={cn(navLinkClassName, "px-3")} />
     </footer>
   );
 }

@@ -133,7 +133,6 @@ VALUES ('<community id>', '<name>.luhive.com', 'draft', 'club', '<content json>'
 | `shortName` | 40. For the header and tab titles, when the community's own name is long |
 | `language` | `en` (default) or `az` |
 | `tagline` | 400 |
-| `address` | 120. Shown in the footer of `deck` |
 | `isWhatsappHidden` | `true` keeps WhatsApp group links off the site and out of its page source, without touching the community |
 | `heroImageUrl` | `https://` only. Also the picture in link previews. In `deck` it is only that |
 | `theme` | `background`, `surface`, `ink`, `muted`, `primary`, `accent`, each `#RRGGBB` |

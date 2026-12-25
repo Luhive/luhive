@@ -29,7 +29,6 @@ const deckContent = {
   ...fullContent,
   shortName: "Club",
   language: "az",
-  address: "Main street 1",
   pastEvents: { title: "Past events" },
   deck: {
     hero: [{ photoId, focusX: 30, label: "Opening", tone: "accent", isLabelPinned: true, eventSlug: "talk" }],

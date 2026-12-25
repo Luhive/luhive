@@ -21,22 +21,20 @@ describe("toClubBrand", () => {
     expect(brand).toMatchObject({
       displayName: "A Community With A Long Name",
       language: "en",
-      address: null,
     });
     expect(brand.fontsUrl).toContain("Geologica");
   });
 
-  it("uses the club's short name, language, address and template", () => {
+  it("uses the club's short name, language and template", () => {
     const brand = toClubBrand({
       ...clubSite,
       template: "deck",
-      content: { name: "Headline", shortName: "Club", language: "az", address: "Main street 1" },
+      content: { name: "Headline", shortName: "Club", language: "az" },
     });
     expect(brand).toMatchObject({
       communityName: "A Community With A Long Name",
       displayName: "Club",
       language: "az",
-      address: "Main street 1",
     });
     expect(brand.fontsUrl).toContain("Albert+Sans");
     expect(brand.themeCss).toContain("--club-primary:#1D5FC4;");

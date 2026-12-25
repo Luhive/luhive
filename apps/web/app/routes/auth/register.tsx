@@ -12,6 +12,8 @@ import { Spinner } from "~/shared/components/ui/spinner";
 import { toast } from "sonner";
 import { useIsInAppBrowser } from "~/shared/hooks/use-is-in-app-browser";
 import { GoogleInAppBrowserHint } from "~/shared/components/google-in-app-browser-hint";
+import { AUTH_TEXTS, translateAuthError } from "~/modules/auth/model/auth-texts";
+import { useClubLanguage } from "~/modules/club-site/hooks/use-club-language";
 
 type ActionData = {
   success: boolean;
@@ -27,6 +29,8 @@ type ActionData = {
 
 export default function RegisterPage() {
   const actionData = useActionData<ActionData>();
+  const language = useClubLanguage();
+  const t = AUTH_TEXTS[language];
   const navigation = useNavigation();
   const [searchParams] = useSearchParams();
   const isSubmitting = navigation.state === "submitting";
@@ -69,7 +73,7 @@ export default function RegisterPage() {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!trimmedEmail || !emailRegex.test(trimmedEmail)) {
-      setEmailStepError("Please enter a valid email address.");
+      setEmailStepError(t.errors.invalidEmail);
       return;
     }
 
@@ -80,9 +84,9 @@ export default function RegisterPage() {
   useEffect(() => {
     if (actionData) {
       if ("error" in actionData && actionData.error) {
-        toast.error(String(actionData.error));
+        toast.error(translateAuthError(String(actionData.error), language));
       } else if ("message" in actionData && actionData.message) {
-        toast.success(String(actionData.message));
+        toast.success(translateAuthError(String(actionData.message), language));
         setFormKey((prev) => prev + 1);
       }
     }
@@ -94,13 +98,13 @@ export default function RegisterPage() {
         <AuthLogo className="h-12 w-12 mb-6" />
         <h1 className="text-2xl font-bold mb-2">
           {communityNameParam
-            ? `Join ${communityNameParam}`
-            : "Welcome to Our Platform!"}
+            ? t.joinHeading(communityNameParam)
+            : t.welcomeHeading}
         </h1>
         <p className="text-sm text-muted-foreground mb-4">
           {communityNameParam
-            ? "Create your account to join the community"
-            : "Lets see who you are."}
+            ? t.joinSubheading
+            : t.welcomeSubheading}
         </p>
       </div>
 
@@ -108,9 +112,7 @@ export default function RegisterPage() {
         {communityNameParam && (
           <div className="mb-6 rounded-lg bg-muted/50 p-4 text-sm text-muted-foreground">
             <p>
-              By joining {communityNameParam}, you'll receive email
-              notifications about announcements, posts, and events. You can
-              manage your notification preferences anytime.
+              {t.joinNotice(communityNameParam)}
             </p>
           </div>
         )}
@@ -147,7 +149,7 @@ export default function RegisterPage() {
                     <path fill="#4CAF50" d="M24 44c5.196 0 9.86-1.992 13.38-5.223l-6.173-5.234C29.093 34.484 26.682 35.5 24 35.5c-5.262 0-9.799-3.507-11.397-8.248l-6.52 5.017C8.704 39.043 15.83 44 24 44z" />
                     <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-1.018 2.977-3.279 5.308-6.093 6.443l.001-.001 6.173 5.234C34.84 40.782 43 36 43 24c0-1.341-.147-2.652-.432-3.917z" />
                   </svg>
-                  Continue with Google
+                  {t.continueWithGoogle}
                 </>
               )}
             </Button>
@@ -157,7 +159,7 @@ export default function RegisterPage() {
 
         <div className="my-6 flex items-center gap-4">
           <div className="h-px flex-1 bg-border" />
-          <span className="text-xs text-muted-foreground">or</span>
+          <span className="text-xs text-muted-foreground">{t.or}</span>
           <div className="h-px flex-1 bg-border" />
         </div>
 
@@ -174,7 +176,7 @@ export default function RegisterPage() {
               id="email"
               name="email"
               type="email"
-              placeholder="Email"
+              placeholder={t.email}
               value={emailValue}
               onChange={(event) => {
                 setEmailValue(event.target.value);
@@ -185,7 +187,7 @@ export default function RegisterPage() {
               }
             />
             {fieldErrors?.email && (
-              <p className="text-sm text-destructive">{fieldErrors.email[0]}</p>
+              <p className="text-sm text-destructive">{translateAuthError(fieldErrors.email[0], language)}</p>
             )}
             {emailStepError && (
               <p className="text-sm text-destructive">{emailStepError}</p>
@@ -194,7 +196,7 @@ export default function RegisterPage() {
 
           {!isEmailStepComplete ? (
             <Button type="button" onClick={handleContinueWithEmail}>
-              Sign up with Email
+              {t.signUpWithEmail}
             </Button>
           ) : (
             <>
@@ -203,12 +205,12 @@ export default function RegisterPage() {
                   id="name"
                   name="name"
                   type="text"
-                  placeholder="Name"
+                  placeholder={t.name}
                   defaultValue={nameParam}
                   className={fieldErrors?.name ? "border-destructive" : ""}
                 />
                 {fieldErrors?.name && (
-                  <p className="text-sm text-destructive">{fieldErrors.name[0]}</p>
+                  <p className="text-sm text-destructive">{translateAuthError(fieldErrors.name[0], language)}</p>
                 )}
               </div>
               <div className="flex flex-col gap-2">
@@ -216,13 +218,13 @@ export default function RegisterPage() {
                   id="surname"
                   name="surname"
                   type="text"
-                  placeholder="Surname"
+                  placeholder={t.surname}
                   defaultValue={surnameParam}
                   className={fieldErrors?.surname ? "border-destructive" : ""}
                 />
                 {fieldErrors?.surname && (
                   <p className="text-sm text-destructive">
-                    {fieldErrors.surname[0]}
+                    {translateAuthError(fieldErrors.surname[0], language)}
                   </p>
                 )}
               </div>
@@ -232,7 +234,7 @@ export default function RegisterPage() {
                     id="password"
                     type={showPassword ? "text" : "password"}
                     name="password"
-                    placeholder="Password"
+                    placeholder={t.password}
                     className={
                       fieldErrors?.password ? "border-destructive pr-10" : "pr-10"
                     }
@@ -252,21 +254,21 @@ export default function RegisterPage() {
                 </div>
                 {fieldErrors?.password && (
                   <p className="text-sm text-destructive">
-                    {fieldErrors.password[0]}
+                    {translateAuthError(fieldErrors.password[0], language)}
                   </p>
                 )}
               </div>
               <Button disabled={isSubmittingPassword} type="submit">
-                {isSubmittingPassword ? <Spinner /> : "Sign up with Email"}
+                {isSubmittingPassword ? <Spinner /> : t.signUpWithEmail}
               </Button>
             </>
           )}
         </Form>
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          Already with us?{" "}
+          {t.alreadyWithUs}{" "}
           <Link to="/login" className="underline">
-            Log in
+            {t.logIn}
           </Link>
         </p>
       </div>

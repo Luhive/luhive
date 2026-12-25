@@ -4,6 +4,12 @@
    Without JavaScript nothing here hides anything: data-view is set by useDeckView, and only
    on parts that are still below the screen. */
 
+/* The shared pages are white. Also seen here when the page is pulled past its end. */
+html,
+body {
+  background: var(--club-background);
+}
+
 /* After the first label, its neighbours appear at once. See .deck-fan below. */
 @property --deck-label-time {
   syntax: "<time>";

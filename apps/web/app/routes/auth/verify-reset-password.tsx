@@ -11,9 +11,13 @@ import { Label } from "~/shared/components/ui/label";
 import { AuthLogo } from "~/modules/auth/components/auth-logo";
 import { Spinner } from "~/shared/components/ui/spinner";
 import { toast } from "sonner";
+import { AUTH_TEXTS, translateAuthError } from "~/modules/auth/model/auth-texts";
+import { useClubLanguage } from "~/modules/club-site/hooks/use-club-language";
 
 export default function VerifyResetPasswordPage() {
   const actionData = useActionData<{ success: boolean; error?: string }>();
+  const language = useClubLanguage();
+  const t = AUTH_TEXTS[language];
   const navigation = useNavigation();
   const isSubmitting = navigation.state === "submitting";
   const isNavigating = navigation.state === "loading";
@@ -22,7 +26,7 @@ export default function VerifyResetPasswordPage() {
 
   useEffect(() => {
     if (actionData && "error" in actionData && actionData.error) {
-      toast.error(String(actionData.error));
+      toast.error(translateAuthError(String(actionData.error), language));
     }
   }, [actionData]);
 
@@ -36,9 +40,9 @@ export default function VerifyResetPasswordPage() {
           >
             <AuthLogo className="h-10 w-10" />
           </Link>
-          <h1 className="text-2xl font-bold mb-2">Verifying Token...</h1>
+          <h1 className="text-2xl font-bold mb-2">{t.verifyingHeading}</h1>
           <p className="text-sm text-muted-foreground mb-4">
-            Please wait while we verify your reset link.
+            {t.verifyingText}
           </p>
         </div>
         <div className="mx-auto border rounded-md border-muted max-w-md px-6 py-12 flex justify-center">
@@ -57,22 +61,22 @@ export default function VerifyResetPasswordPage() {
         >
           <AuthLogo className="h-10 w-10" />
         </Link>
-        <h1 className="text-2xl font-bold mb-2">Reset Your Password</h1>
+        <h1 className="text-2xl font-bold mb-2">{t.newPasswordHeading}</h1>
         <p className="text-sm text-muted-foreground mb-4">
-          Enter your new password below.
+          {t.newPasswordText}
         </p>
       </div>
 
       <div className="mx-auto border rounded-md border-muted max-w-md px-6 py-12">
         <Form method="post" className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="password">New Password</Label>
+            <Label htmlFor="password">{t.newPasswordLabel}</Label>
             <div className="relative">
               <Input
                 id="password"
                 type={showPassword ? "text" : "password"}
                 name="password"
-                placeholder="Enter new password"
+                placeholder={t.newPasswordPlaceholder}
                 className="pr-10"
                 required
                 minLength={8}
@@ -92,19 +96,18 @@ export default function VerifyResetPasswordPage() {
               </button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Must be at least 8 characters with uppercase, lowercase, and
-              number
+              {t.passwordRules}
             </p>
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="confirmPassword">Confirm New Password</Label>
+            <Label htmlFor="confirmPassword">{t.confirmPasswordLabel}</Label>
             <div className="relative">
               <Input
                 id="confirmPassword"
                 type={showConfirmPassword ? "text" : "password"}
                 name="confirmPassword"
-                placeholder="Confirm new password"
+                placeholder={t.confirmPasswordPlaceholder}
                 className="pr-10"
                 required
                 minLength={8}
@@ -125,15 +128,15 @@ export default function VerifyResetPasswordPage() {
           </div>
 
           <Button disabled={isSubmitting} type="submit">
-            {isSubmitting ? <Spinner /> : "Reset Password"}
+            {isSubmitting ? <Spinner /> : t.resetPassword}
           </Button>
         </Form>
 
         <div className="mt-6 pt-6 border-t border-border">
           <p className="text-center text-sm text-muted-foreground">
-            Remember your password?{" "}
+            {t.rememberPassword}{" "}
             <Link to="/login" className="underline hover:text-foreground">
-              Back to Login
+              {t.backToLogin}
             </Link>
           </p>
         </div>

@@ -14,9 +14,13 @@ import { Spinner } from "~/shared/components/ui/spinner";
 import { toast } from "sonner";
 import { useIsInAppBrowser } from "~/shared/hooks/use-is-in-app-browser";
 import { GoogleInAppBrowserHint } from "~/shared/components/google-in-app-browser-hint";
+import { AUTH_TEXTS, translateAuthError } from "~/modules/auth/model/auth-texts";
+import { useClubLanguage } from "~/modules/club-site/hooks/use-club-language";
 
 export default function LoginPage() {
   const [searchParams] = useSearchParams();
+  const language = useClubLanguage();
+  const t = AUTH_TEXTS[language];
   const siteName = useClubBrand()?.displayName ?? "Luhive";
   const actionData = useActionData<{ success: boolean; error?: string }>();
   const navigation = useNavigation();
@@ -35,14 +39,14 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (actionData && "error" in actionData && actionData.error) {
-      toast.error(String(actionData.error));
+      toast.error(translateAuthError(String(actionData.error), language));
     }
   }, [actionData]);
 
   useEffect(() => {
     if (searchParams.get("reset") === "success") {
-      toast.success("Password reset successfully!", {
-        description: "Please log in with your new password.",
+      toast.success(t.passwordResetDone, {
+        description: t.passwordResetDoneHint,
       });
       window.history.replaceState({}, "", "/login");
     }
@@ -61,9 +65,9 @@ export default function LoginPage() {
         >
           <AuthLogo className="h-10 w-10" />
         </Link>
-        <h1 className="text-2xl font-bold mb-2">Nice to See You!</h1>
+        <h1 className="text-2xl font-bold mb-2">{t.loginHeading}</h1>
         <p className="text-sm text-muted-foreground mb-4">
-          Welcome to {siteName}. Please enter your details.
+          {t.loginWelcome(siteName)}
         </p>
       </div>
 
@@ -95,7 +99,7 @@ export default function LoginPage() {
                     <path fill="#4CAF50" d="M24 44c5.196 0 9.86-1.992 13.38-5.223l-6.173-5.234C29.093 34.484 26.682 35.5 24 35.5c-5.262 0-9.799-3.507-11.397-8.248l-6.52 5.017C8.704 39.043 15.83 44 24 44z" />
                     <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-1.018 2.977-3.279 5.308-6.093 6.443l.001-.001 6.173 5.234C34.84 40.782 43 36 43 24c0-1.341-.147-2.652-.432-3.917z" />
                   </svg>
-                  Login with Google
+                  {t.loginWithGoogle}
                 </>
               )}
             </Button>
@@ -105,7 +109,7 @@ export default function LoginPage() {
 
         <div className="my-6 flex items-center gap-4">
           <div className="h-px flex-1 bg-border" />
-          <span className="text-xs text-muted-foreground">or</span>
+          <span className="text-xs text-muted-foreground">{t.or}</span>
           <div className="h-px flex-1 bg-border" />
         </div>
 
@@ -113,23 +117,23 @@ export default function LoginPage() {
           <input type="hidden" name="intent" value="password" />
           {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
           <div className="flex flex-col gap-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t.email}</Label>
             <Input
               id="email"
               name="email"
               type="email"
-              placeholder="Email"
+              placeholder={t.email}
               required
             />
           </div>
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t.password}</Label>
               <Link
                 className="text-xs text-muted-foreground hover:underline"
                 to="/auth/forgot-password"
               >
-                Forgot your password?
+                {t.forgotPasswordLink}
               </Link>
             </div>
             <div className="relative">
@@ -137,7 +141,7 @@ export default function LoginPage() {
                 id="password"
                 type={showPassword ? "text" : "password"}
                 name="password"
-                placeholder="Password"
+                placeholder={t.password}
                 className="pr-10"
                 required
               />
@@ -156,12 +160,12 @@ export default function LoginPage() {
             </div>
           </div>
           <Button disabled={isSubmittingPassword} type="submit">
-            {isSubmittingPassword ? <Spinner /> : "Log in"}
+            {isSubmittingPassword ? <Spinner /> : t.logIn}
           </Button>
         </Form>
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          No account?{" "}
+          {t.noAccount}{" "}
           <Link
             to={
               returnToParam
@@ -170,7 +174,7 @@ export default function LoginPage() {
             }
             className="underline"
           >
-            Sign up
+            {t.signUp}
           </Link>
         </p>
       </div>

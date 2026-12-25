@@ -1,6 +1,9 @@
 import React from "react";
+import { AUTH_TEXTS } from "~/modules/auth/model/auth-texts";
+import { useClubLanguage } from "~/modules/club-site/hooks/use-club-language";
 
 export function OtpSpamHint() {
+  const t = AUTH_TEXTS[useClubLanguage()];
   const [shrunk, setShrunk] = React.useState(false);
 
   React.useEffect(() => {
@@ -14,8 +17,8 @@ export function OtpSpamHint() {
         ${shrunk ? "text-xs" : "text-sm"}`}
       style={{ willChange: "font-size" }}
     >
-      Please check your <span className="font-bold text-orange-500">spam</span>{" "}
-      folder and mark us as safe
+      {t.spamBefore}<span className="font-bold text-orange-500">{t.spamHighlight}</span>{" "}
+      {t.spamAfter}
     </p>
   );
 }

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { readClubSocialLinks, resolveClubContent } from "~/modules/club-site/model/club-content";
+import {
+  readClubSocialLinks,
+  resolveClubContent,
+  resolveClubContents,
+} from "~/modules/club-site/model/club-content";
 import {
   buildClubThemeCss,
   CLUB_FONTS_URLS,
@@ -129,6 +133,48 @@ describe("resolveClubContent", () => {
   });
 });
 
+describe("resolveClubContents", () => {
+  const stored = {
+    language: "az",
+    languages: ["az", "en", "ru"],
+    name: { az: "Klub", en: "Club", ru: "Клуб" },
+    tagline: { az: "Salam", en: "Hello" },
+    gallery: { title: "Foto" },
+    photoAlts: { [photoId]: { az: "Zal", en: "A hall" } },
+  };
+
+  it("gives plain texts in every language, and the default one where a text is missing", () => {
+    const { content, translations, problem } = resolveClubContents(stored, community);
+    expect(problem).toBeNull();
+    expect(content).toMatchObject({ language: "az", name: "Klub", tagline: "Salam" });
+    expect(translations.en).toMatchObject({
+      language: "en",
+      name: "Club",
+      tagline: "Hello",
+      gallery: { title: "Foto" },
+      photoAlts: { [photoId]: "A hall" },
+    });
+    expect(translations.ru).toMatchObject({ language: "ru", name: "Клуб", tagline: "Salam" });
+    expect(Object.keys(translations)).toEqual(["en", "ru"]);
+  });
+
+  it("has no translations for a club in one language", () => {
+    expect(resolveClubContents(fullContent, community)).toEqual({
+      content: fullContent,
+      translations: {},
+      problem: null,
+    });
+  });
+
+  it.each([
+    ["an unknown language", { ...stored, name: { az: "Klub", xx: "Club" } }],
+    ["no text in the default language", { ...stored, name: { en: "Club" } }],
+    ["a text that is too long", { ...stored, name: { az: "Klub", en: "C".repeat(121) } }],
+  ])("reports %s", (_case, content) => {
+    expect(resolveClubContents(content, community).problem).toBeTruthy();
+  });
+});
+
 describe("readClubSocialLinks", () => {
   it("keeps https links only", () => {
     expect(
@@ -153,6 +199,13 @@ describe("club theme", () => {
     expect(theme.primary).toBe("#112233");
     expect(theme.background).toBe("#FBF8F6");
     expect(buildClubThemeCss(theme)).toContain("--primary:#112233;");
+  });
+
+  it("keeps the shared pages and dialogs white next to the grey page of the deck", () => {
+    const css = buildClubThemeCss(resolveClubTheme({ background: "#112233" }, "deck"), "deck");
+    expect(css).toContain("--club-background:#112233;");
+    expect(css).toContain("--background:#FFFFFF;");
+    expect(css).toContain("html,body{background:#FFFFFF}");
   });
 
   // The whole text, because the first club is live: adding a template must not change it.

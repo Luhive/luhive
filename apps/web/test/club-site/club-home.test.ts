@@ -24,6 +24,7 @@ const clubSite: ClubSite = {
   status: "live",
   template: "club",
   content: { name: "Club" },
+  translations: {},
 };
 const event: ClubEvent = {
   id: "event",

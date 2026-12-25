@@ -1,6 +1,5 @@
-export function meta() {
-  return [
-    { title: "Sign Up - Luhive" },
-    { name: "description", content: "Create your Luhive account" },
-  ];
+import { authPageMeta } from "~/modules/auth/model/auth-texts";
+
+export function meta({ matches }: { matches?: ({ id: string; loaderData?: unknown } | undefined)[] }) {
+  return authPageMeta(matches, "signup");
 }

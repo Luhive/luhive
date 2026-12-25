@@ -1,4 +1,5 @@
 import { redirect, type MiddlewareFunction } from "react-router";
+import { findLanguageChoice, inVisitorLanguage } from "~/modules/club-site/model/club-language";
 import { findClubAddressRedirect } from "~/modules/club-site/model/club-site-paths";
 import { findClubPageRedirect } from "~/modules/club-site/model/public-url";
 import { clubSiteContext } from "~/modules/club-site/server/club-site-context.server";
@@ -39,7 +40,14 @@ export const clubSiteMiddleware: MiddlewareFunction<Response> = async (
     return clubUrl ? redirect(clubUrl, REDIRECT_OPTIONS) : next();
   }
 
-  context.set(clubSiteContext, clubSite);
+  const languageChoice =
+    request.method === "GET" ? findLanguageChoice(request.url, clubSite.content) : null;
+  if (languageChoice) {
+    const { location, cookie } = languageChoice;
+    return redirect(location, { headers: { ...REDIRECT_OPTIONS.headers, "Set-Cookie": cookie } });
+  }
+
+  context.set(clubSiteContext, inVisitorLanguage(clubSite, request.headers.get("Cookie")));
 
   const redirectUrl = findClubAddressRedirect({
     method: request.method,

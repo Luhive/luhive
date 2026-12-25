@@ -92,7 +92,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <html lang="en" {...{ [CLUB_SLUG_ATTRIBUTE]: rootData?.clubBrand?.communitySlug }}>
+    <html lang={rootData?.clubBrand?.language ?? "en"} {...{ [CLUB_SLUG_ATTRIBUTE]: rootData?.clubBrand?.communitySlug }}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content={viewportContent} />

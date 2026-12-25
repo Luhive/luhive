@@ -22,6 +22,7 @@ const clubSite: ClubSite = {
   status: "live",
   template: "club",
   content: { name: "Club" },
+  translations: {},
 };
 const findClubSiteMock = vi.mocked(findClubSite);
 

@@ -33,18 +33,44 @@ export const MONTH_NAMES: Record<ClubLanguage, readonly string[]> = {
     "noyabr",
     "dekabr",
   ],
+  // The form used after a day number: "17 ноября".
+  ru: [
+    "января",
+    "февраля",
+    "марта",
+    "апреля",
+    "мая",
+    "июня",
+    "июля",
+    "августа",
+    "сентября",
+    "октября",
+    "ноября",
+    "декабря",
+  ],
 };
 
-/** Sunday first, as `Date` counts them. */
-export const AZ_WEEKDAY_NAMES = [
-  "bazar",
-  "bazar ertəsi",
-  "çərşənbə axşamı",
-  "çərşənbə",
-  "cümə axşamı",
-  "cümə",
-  "şənbə",
-] as const;
+/** Sunday first, as `Date` counts them. English dates get theirs from `Intl`. */
+export const WEEKDAY_NAMES: Record<Exclude<ClubLanguage, "en">, readonly string[]> = {
+  az: [
+    "bazar",
+    "bazar ertəsi",
+    "çərşənbə axşamı",
+    "çərşənbə",
+    "cümə axşamı",
+    "cümə",
+    "şənbə",
+  ],
+  ru: [
+    "воскресенье",
+    "понедельник",
+    "вторник",
+    "среда",
+    "четверг",
+    "пятница",
+    "суббота",
+  ],
+};
 
 export type CalendarDay = {
   year: number;

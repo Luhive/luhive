@@ -72,6 +72,13 @@ describe("buildNextMeetupLabel", () => {
     expect(buildNextMeetupLabel([today], now, "az")).toBe("Növbəti tədbir · 19 dekabr, şənbə, 18:00");
     expect(buildNextMeetupLabel([running], now, "az")).toBe("İndi keçirilir");
   });
+
+  it("speaks Russian", () => {
+    expect(buildNextMeetupLabel([today], now, "ru")).toBe(
+      "Ближайшее событие · 19 декабря, суббота, 18:00",
+    );
+    expect(buildNextMeetupLabel([running], now, "ru")).toBe("Идёт сейчас");
+  });
 });
 
 describe("event labels", () => {
@@ -102,10 +109,26 @@ describe("event labels", () => {
     ]);
   });
 
+  it("knows every Russian weekday", () => {
+    const week = [21, 22, 23, 24, 25, 26, 27].map((day) =>
+      formatClubEventDate(`2026-12-${day}T12:00:00Z`, "UTC", "ru"),
+    );
+    expect(week).toEqual([
+      "21 декабря, понедельник",
+      "22 декабря, вторник",
+      "23 декабря, среда",
+      "24 декабря, четверг",
+      "25 декабря, пятница",
+      "26 декабря, суббота",
+      "27 декабря, воскресенье",
+    ]);
+  });
+
   it("shows Online instead of a place", () => {
     expect(getEventPlaceLabel({ isOnline: true, locationName: "Baku" })).toBe("Online");
     expect(getEventPlaceLabel({ isOnline: false, locationName: null })).toBeNull();
     expect(getEventPlaceLabel({ isOnline: true, locationName: null }, "az")).toBe("Onlayn");
+    expect(getEventPlaceLabel({ isOnline: true, locationName: null }, "ru")).toBe("Онлайн");
   });
 });
 
@@ -126,13 +149,17 @@ describe("formatClubPhotoDate", () => {
     expect(formatClubPhotoDate("2024-12-07", "az")).toBe("7 dekabr, şənbə");
   });
 
+  it("writes a plain date in Russian", () => {
+    expect(formatClubPhotoDate("2024-12-07", "ru")).toBe("7 декабря, суббота");
+  });
+
   it("has no label when the date is not known", () => {
     expect(formatClubPhotoDate(null)).toBeNull();
   });
 });
 
 describe("formatClubEventDateRange", () => {
-  function range(startTime: string, endTime: string | null, language: "en" | "az") {
+  function range(startTime: string, endTime: string | null, language: "en" | "az" | "ru") {
     return formatClubEventDateRange({ startTime, endTime, timezone: "Asia/Baku" }, language);
   }
 
@@ -150,6 +177,15 @@ describe("formatClubEventDateRange", () => {
     expect(range(startTime, endTime, "az")).toBe(azerbaijani);
     expect(range(startTime, endTime, "en")).toBe(english);
   });
+
+  it.each([
+    ["2027-04-14T14:00:00Z", "2027-04-14T16:00:00Z", "14 апреля 2027"],
+    ["2027-03-03T06:00:00Z", "2027-03-04T15:00:00Z", "3–4 марта 2027"],
+    ["2026-11-30T06:00:00Z", "2026-12-01T15:00:00Z", "30 ноября – 1 декабря 2026"],
+    ["2026-12-30T06:00:00Z", "2027-01-02T15:00:00Z", "30 декабря 2026 – 2 января 2027"],
+  ])("writes %s to %s in Russian", (startTime, endTime, russian) => {
+    expect(range(startTime, endTime, "ru")).toBe(russian);
+  });
 });
 
 describe("locales of the server", () => {
@@ -166,6 +202,8 @@ describe("locales of the server", () => {
     buildNextMeetupLabel([today], now, "az");
     formatClubEventDateRange(today, "az");
     formatClubPhotoDate("2024-12-07", "az");
+    buildNextMeetupLabel([today], now, "ru");
+    formatClubEventDateRange(today, "ru");
 
     const locales = dateTimeFormat.mock.calls.map(([locale]) => locale);
     expect(locales.length).toBeGreaterThan(0);

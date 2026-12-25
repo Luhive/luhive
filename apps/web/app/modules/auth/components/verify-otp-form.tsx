@@ -15,6 +15,8 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "~/shared/components/ui/in
 import { Button } from "~/shared/components/ui/button";
 import { Spinner } from "~/shared/components/ui/spinner";
 import { OtpSpamHint } from "~/modules/auth/components/otp-spam-hint";
+import { AUTH_TEXTS, translateAuthError } from "~/modules/auth/model/auth-texts";
+import { useClubLanguage } from "~/modules/club-site/hooks/use-club-language";
 
 type VerifyOtpLoaderData = {
   email: string;
@@ -39,6 +41,8 @@ export function VerifyOtpForm() {
   const navigation = useNavigation();
   const submit = useSubmit();
 
+  const language = useClubLanguage();
+  const t = AUTH_TEXTS[language];
   const [otpValue, setOtpValue] = useState("");
   const [storedReturnTo, setStoredReturnTo] = useState<string | null>(null);
   const [displayError, setDisplayError] = useState<string | null>(null);
@@ -78,7 +82,11 @@ export function VerifyOtpForm() {
     }
 
     if (resendFetcher.data.success) {
-      toast.success(resendFetcher.data.message || "A new code was sent.");
+      toast.success(
+        resendFetcher.data.message
+          ? translateAuthError(resendFetcher.data.message, language)
+          : t.newCodeSent,
+      );
       setSecondsLeft(RESEND_SECONDS);
       setOtpValue("");
       setDisplayError(null);
@@ -88,7 +96,7 @@ export function VerifyOtpForm() {
     }
 
     if (resendFetcher.data.error) {
-      toast.error(resendFetcher.data.error);
+      toast.error(translateAuthError(resendFetcher.data.error, language));
     }
   }, [resendFetcher.data]);
 
@@ -156,9 +164,9 @@ export function VerifyOtpForm() {
     <div className="mt-16">
       <div className="flex flex-col items-center text-center">
         <AuthLogo className="h-12 w-12 mb-6" />
-        <h1 className="text-2xl font-bold mb-2">Enter Verification Code</h1>
+        <h1 className="text-2xl font-bold mb-2">{t.codeHeading}</h1>
         <p className="text-sm text-muted-foreground mb-2">
-          We sent a 6-digit code to <span className="font-medium text-foreground">{email}</span>
+          {t.codeSentToBefore}<span className="font-medium text-foreground">{email}</span>{t.codeSentToAfter}
         </p>
         <div className="mb-4">
           <OtpSpamHint />
@@ -195,7 +203,7 @@ export function VerifyOtpForm() {
           </div>
 
           {displayError && (
-            <p className="text-sm text-destructive text-center">{displayError}</p>
+            <p className="text-sm text-destructive text-center">{translateAuthError(displayError, language)}</p>
           )}
 
           <Button
@@ -207,11 +215,11 @@ export function VerifyOtpForm() {
             {isVerifying ? (
               <Spinner />
             ) : otpValue.length === OTP_LENGTH ? (
-              "Paste Code"
+              t.pasteCode
             ) : (
               <>
                 <ClipboardPaste className="h-4 w-4 mr-2" />
-                Paste Code
+                {t.pasteCode}
               </>
             )}
           </Button>
@@ -227,17 +235,17 @@ export function VerifyOtpForm() {
             className="text-muted-foreground text-sm"
           >
             {isResending
-              ? "Sending..."
+              ? t.sending
               : secondsLeft > 0
-                ? `Resend code in ${secondsLeft}s`
-                : "Resend code"}
+                ? t.resendCodeIn(secondsLeft)
+                : t.resendCode}
           </Button>
         </div>
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          Wrong email?{" "}
+          {t.wrongEmail}{" "}
           <Link to="/signup" className="underline">
-            Go back to sign up
+            {t.backToSignUp}
           </Link>
         </p>
       </div>

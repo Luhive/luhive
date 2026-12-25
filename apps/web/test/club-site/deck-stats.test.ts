@@ -50,6 +50,15 @@ describe("buildDeckStats", () => {
     });
   });
 
+  it("names the months in Russian", () => {
+    const stats = buildDeckStats({ counts, memberCount: 100, pastEvents, language: "ru" });
+    expect(stats?.eventDays).toEqual([
+      { day: 3, month: "марта" },
+      { day: 2, month: "апреля" },
+      { day: 15, month: "апреля" },
+    ]);
+  });
+
   it("leaves out zeros like numbers that are not known", () => {
     const stats = build({ certificateCount: 0, certificateViewCount: 0, eventViewCount: null });
     expect(stats).toMatchObject({
@@ -77,5 +86,6 @@ describe("formatCount", () => {
   ])("writes %i", (count, english, azerbaijani) => {
     expect(formatCount(count, "en")).toBe(english);
     expect(formatCount(count, "az")).toBe(azerbaijani);
+    expect(formatCount(count, "ru")).toBe(azerbaijani);
   });
 });

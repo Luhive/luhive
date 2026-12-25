@@ -1,6 +1,5 @@
-export function meta() {
-  return [
-    { title: "Sign In Page - Luhive" },
-    { name: "description", content: "Welcome to React Router!" },
-  ];
+import { authPageMeta } from "~/modules/auth/model/auth-texts";
+
+export function meta({ matches }: { matches?: ({ id: string; loaderData?: unknown } | undefined)[] }) {
+  return authPageMeta(matches, "login");
 }

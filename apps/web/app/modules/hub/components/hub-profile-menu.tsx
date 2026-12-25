@@ -4,6 +4,8 @@ import type { HubViewer } from "~/modules/hub/model/hub-types";
 import { clearEventRegistrationSessionState } from "~/modules/events/hooks/use-event-registration-query";
 import { EVENT_PREVIEW_PARAM } from "~/modules/hub/hooks/use-event-preview-selection";
 import { CommunityLogo } from "~/modules/hub/components/community-logo";
+import { PROFILE_MENU_TEXTS } from "~/modules/hub/model/profile-menu-texts";
+import { useClubLanguage } from "~/modules/club-site/hooks/use-club-language";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -58,6 +60,7 @@ export function HubProfileMenu({ viewer }: HubProfileMenuProps) {
   const location = useLocation();
   const queryClient = useQueryClient();
   const setCurrentUserCache = useSetCurrentUserCache();
+  const t = PROFILE_MENU_TEXTS[useClubLanguage()];
 
   function handleSignOut() {
     const params = new URLSearchParams(location.search);
@@ -75,7 +78,7 @@ export function HubProfileMenu({ viewer }: HubProfileMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label="Account menu"
+        aria-label={t.accountMenu}
         className="-m-1 flex items-center justify-center rounded-full p-1 outline-none [transition:background-color_300ms_var(--ease-standard),transform_150ms_var(--ease-out-strong)] hover:bg-[#95959522] active:scale-[0.97] data-[state=open]:bg-[#95959522]"
       >
         <ViewerAvatar
@@ -93,7 +96,7 @@ export function HubProfileMenu({ viewer }: HubProfileMenuProps) {
           <ViewerAvatar viewer={viewer} className="size-9" />
           <div className="flex min-w-0 flex-col gap-0.5">
             <p className="truncate text-[15px] font-semibold leading-tight text-[#111]">
-              {viewer.full_name || "Your account"}
+              {viewer.full_name || t.yourAccount}
             </p>
             {viewer.email && (
               <p className="truncate text-[13px] leading-tight text-[#8c8e9a]">{viewer.email}</p>
@@ -105,7 +108,7 @@ export function HubProfileMenu({ viewer }: HubProfileMenuProps) {
           <>
             <DropdownMenuGroup className="py-1">
               <DropdownMenuLabel className="px-4 pb-1 pt-1.5 text-[12px] font-medium text-[#8c8e9a]">
-                Your communities
+                {t.yourCommunities}
               </DropdownMenuLabel>
               <div className="max-h-[188px] overflow-y-auto overscroll-contain">
                 {viewer.managedCommunities.map((community) => (
@@ -128,11 +131,11 @@ export function HubProfileMenu({ viewer }: HubProfileMenuProps) {
         <div className="py-1">
           <DropdownMenuItem asChild className={itemClassName}>
             <Link to={Routes.profile} prefetch="intent">
-              View Profile
+              {t.viewProfile}
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={handleSignOut} className={itemClassName}>
-            Sign Out
+            {t.signOut}
           </DropdownMenuItem>
         </div>
       </DropdownMenuContent>

@@ -11,9 +11,13 @@ import { Label } from "~/shared/components/ui/label";
 import { AuthLogo } from "~/modules/auth/components/auth-logo";
 import { Spinner } from "~/shared/components/ui/spinner";
 import { toast } from "sonner";
+import { AUTH_TEXTS, translateAuthError } from "~/modules/auth/model/auth-texts";
+import { useClubLanguage } from "~/modules/club-site/hooks/use-club-language";
 
 export default function ForgotPasswordPage() {
   const [searchParams] = useSearchParams();
+  const language = useClubLanguage();
+  const t = AUTH_TEXTS[language];
   const actionData = useActionData<{ success: boolean; error?: string }>();
   const navigation = useNavigation();
   const isSubmitting = navigation.state === "submitting";
@@ -22,11 +26,11 @@ export default function ForgotPasswordPage() {
   const getErrorMessage = (errorCode: string | null) => {
     switch (errorCode) {
       case "invalid-token":
-        return "The reset link is invalid. Please request a new one.";
+        return t.linkInvalid;
       case "expired-token":
-        return "The reset link has expired. Please request a new one.";
+        return t.linkExpired;
       case "missing-token":
-        return "No reset token found. Please use the link from your email.";
+        return t.linkMissing;
       default:
         return null;
     }
@@ -36,7 +40,7 @@ export default function ForgotPasswordPage() {
 
   useEffect(() => {
     if (actionData && "error" in actionData && actionData.error) {
-      toast.error(String(actionData.error));
+      toast.error(translateAuthError(String(actionData.error), language));
     }
   }, [actionData]);
 
@@ -49,9 +53,9 @@ export default function ForgotPasswordPage() {
         >
           <AuthLogo className="h-10 w-10" />
         </Link>
-        <h1 className="text-2xl font-bold mb-2">Forgot Password?</h1>
+        <h1 className="text-2xl font-bold mb-2">{t.forgotHeading}</h1>
         <p className="text-sm text-muted-foreground mb-4">
-          No worries! Enter your email and we'll send you reset instructions.
+          {t.forgotText}
         </p>
       </div>
 
@@ -65,19 +69,19 @@ export default function ForgotPasswordPage() {
 
         <Form method="post" className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t.email}</Label>
             <Input
               id="email"
               name="email"
               type="email"
-              placeholder="you@example.com"
+              placeholder={t.emailExample}
               required
               autoFocus
             />
           </div>
 
           <Button disabled={isSubmitting} type="submit">
-            {isSubmitting ? <Spinner /> : "Send Reset Link"}
+            {isSubmitting ? <Spinner /> : t.sendResetLink}
           </Button>
         </Form>
 
@@ -87,15 +91,15 @@ export default function ForgotPasswordPage() {
             className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Login
+            {t.backToLogin}
           </Link>
         </div>
 
         <div className="mt-6 pt-6 border-t border-border">
           <p className="text-center text-sm text-muted-foreground">
-            Don't have an account?{" "}
+            {t.dontHaveAccount}{" "}
             <Link to="/signup" className="underline hover:text-foreground">
-              Sign up
+              {t.signUp}
             </Link>
           </p>
         </div>

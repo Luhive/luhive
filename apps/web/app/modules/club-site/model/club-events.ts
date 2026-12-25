@@ -1,9 +1,9 @@
 import { minorToMajorUnits } from "@luhive/domain/v1/money";
 import {
-  AZ_WEEKDAY_NAMES,
   type CalendarDay,
   MONTH_NAMES,
   toCalendarDay,
+  WEEKDAY_NAMES,
 } from "~/modules/club-site/model/club-calendar";
 import type { ClubLanguage } from "~/modules/club-site/model/club-content";
 import type { ClubEvent, ClubPastEvent } from "~/modules/club-site/model/club-home.types";
@@ -30,17 +30,18 @@ export function mergePastEvents(events: ClubPastEvent[], limit: number): ClubPas
 const NEXT_MEETUP_WORDS: Record<ClubLanguage, { next: string; now: string }> = {
   en: { next: "Next meetup", now: "Meetup happening now" },
   az: { next: CLUB_LABELS.az.nextEvent, now: CLUB_LABELS.az.happeningNow },
+  ru: { next: CLUB_LABELS.ru.nextEvent, now: CLUB_LABELS.ru.happeningNow },
 };
 
-/** "Sat, 19 Dec" or "19 dekabr, şənbə", in the event's own time zone. */
+/** "Sat, 19 Dec", "19 dekabr, şənbə" or "19 декабря, суббота", in the event's own time zone. */
 export function formatClubEventDate(
   startTime: string,
   timeZone: string,
   language: ClubLanguage = "en",
 ): string {
-  if (language === "az") {
+  if (language !== "en") {
     const { day, monthIndex, weekdayIndex } = toCalendarDay(Date.parse(startTime), timeZone);
-    return `${day} ${MONTH_NAMES.az[monthIndex]}, ${AZ_WEEKDAY_NAMES[weekdayIndex]}`;
+    return `${day} ${MONTH_NAMES[language][monthIndex]}, ${WEEKDAY_NAMES[language][weekdayIndex]}`;
   }
 
   const parts = new Intl.DateTimeFormat("en-GB", {

@@ -70,7 +70,7 @@ to Ali as a question.
 | Who is the owner? | Their Luhive account email | They must sign up first. Only the owner can invite admins |
 | Paid events? | Yes or no | Who takes the money, and what the guest is told to do |
 | Join questions? | Up to 10, optional | Off by default, asked once after joining |
-| Page language | `deck`: English or Azerbaijani. `club`: English | Event, login and sign-up pages stay in English. Tell the club |
+| Languages | Any of English, Azerbaijani, Russian, and which one is the default | [Section 3.6](#36-languages). `club` has English words in its own sections. Event pages stay in English. Tell the club |
 | Is it already a community on Luhive? | Yes or no | If yes, keep its slug and skip [section 3.1](#31-community). Going live moves its members to the new address, where they log in once more |
 | When does the next event happen? | Date | If it is before launch, take sign-ups on the normal Luhive page meanwhile |
 
@@ -131,7 +131,9 @@ VALUES ('<community id>', '<name>.luhive.com', 'draft', 'club', '<content json>'
 |---|---|
 | `name` | 120 characters. The big headline. `\n` breaks the line in `deck` |
 | `shortName` | 40. For the header and tab titles, when the community's own name is long |
-| `language` | `en` (default) or `az` |
+| `language` | `en` (default), `az` or `ru`. What every new visitor sees |
+| `languages` | The ones a visitor can choose. With two or more, the header shows a language button |
+| `photoAlts` | Photo id → description, 300. Replaces the stored one, so it can be translated |
 | `tagline` | 400 |
 | `isWhatsappHidden` | `true` keeps WhatsApp group links off the site and out of its page source, without touching the community |
 | `heroImageUrl` | `https://` only. Also the picture in link previews. In `deck` it is only that |
@@ -142,7 +144,7 @@ VALUES ('<community id>', '<name>.luhive.com', 'draft', 'club', '<content json>'
 | `deck` | [Section 3.5](#35-the-deck-look) |
 
 - **One invalid field drops the whole content** to the community's own name, description and logo.
-  Only `shortName`, `language` and `isWhatsappHidden` stay. The page still opens, so this looks like "my texts
+  Only `shortName`, `language`, `languages` and `isWhatsappHidden` stay. The page still opens, so this looks like "my texts
   disappeared". Look for `Invalid club site content` in the logs.
 - Buttons put white text on `primary`. Check the contrast.
 - Sections without data hide themselves. A missing photo section means there are no photo rows, not a bug.
@@ -199,6 +201,20 @@ database, and the cards from the club's photos. `content.deck` adds what a perso
   they are on the screen.
 - The Browser pane pauses a page that is behind something, and then cards look stuck. Test motion in a
   browser that is really painting.
+
+### 3.6 Languages
+
+```json
+{ "language": "az", "languages": ["az", "en", "ru"], "tagline": { "az": "…", "en": "…", "ru": "…" } }
+```
+
+- Every text is one string for all languages, or one per language. A missing translation shows the default one.
+- New visitors get `language`, whatever their browser says. The choice is remembered for a year.
+- `?lang=ru` on any page of the club opens it in that language, so the club can share such links.
+- The home page, join window, login, sign-up and account menu follow the choice.
+- **Deploy first, then change the content.** Older code rejects translated texts and shows the club without its content.
+- Look at 320 and 375 px in every language. Russian is the longest.
+- Have the club read the translations.
 
 ---
 
@@ -368,9 +384,10 @@ Newest at the bottom. Add yours.
 
 Check these against what you promise a new club.
 
-- Two looks, `club` and `deck`. `club` has English labels, British dates, Geologica and Inter. `deck` has English
-  or Azerbaijani labels and dates, and Albert Sans. Another language or look needs code.
-- The join window, event pages, login and sign-up are shared with Luhive and are in English for every club.
+- Two looks, `club` and `deck`. `club` has English labels, British dates, Geologica and Inter. `deck` has English,
+  Azerbaijani or Russian labels and dates, and Albert Sans (Onest for Cyrillic). Another language or look needs code.
+- Event pages are shared with Luhive and are in English for every club. So are emails, with their login codes.
+- Event titles and descriptions stay as the organiser wrote them.
 - Only `*.luhive.com`. A club's own domain needs its own certificate and DNS plan, and has not been tried.
 - Emails carry Luhive's name. Their links start on luhive.com and redirect.
 - The Google sign-in screen shows Luhive or Supabase, not the club.

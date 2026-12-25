@@ -6,6 +6,8 @@ import type { ClubLanguage } from "~/modules/club-site/model/club-content";
  * still has its English words in its components.
  */
 export type ClubLabels = {
+  /** Before the name of the current one, for screen readers. */
+  language: string;
   mainNavigation: string;
   insideTheClub: string;
   dashboard: string;
@@ -46,8 +48,18 @@ export type ClubLabels = {
   yourSeat: string;
 };
 
+/** The Russian noun form for a number: 1, 21 take `one`, 2 to 4 `few`, 5 to 20 `many`. */
+function pickRussianForm(count: number, one: string, few: string, many: string) {
+  const lastTwo = count % 100;
+  const last = count % 10;
+  if (lastTwo >= 11 && lastTwo <= 14) return many;
+  if (last === 1) return one;
+  return last >= 2 && last <= 4 ? few : many;
+}
+
 export const CLUB_LABELS: Record<ClubLanguage, ClubLabels> = {
   en: {
+    language: "Language",
     mainNavigation: "Main",
     insideTheClub: "Inside the club",
     dashboard: "Dashboard",
@@ -86,6 +98,7 @@ export const CLUB_LABELS: Record<ClubLanguage, ClubLabels> = {
     yourSeat: "You are here",
   },
   az: {
+    language: "Dil",
     mainNavigation: "Əsas menyu",
     insideTheClub: "Fotolar",
     dashboard: "İdarə paneli",
@@ -122,5 +135,50 @@ export const CLUB_LABELS: Record<ClubLanguage, ClubLabels> = {
     certificatesIssued: () => "sertifikat verilib",
     emptySeat: "Boş yer sənindir",
     yourSeat: "Sən buradasan",
+  },
+  ru: {
+    language: "Язык",
+    mainNavigation: "Главное меню",
+    insideTheClub: "Фото",
+    dashboard: "Управление",
+    login: "Войти",
+    whatsappGroup: "Группа в WhatsApp",
+    poweredByBefore: "Сделано на",
+    poweredByAfter: "",
+    online: "Онлайн",
+    nextEvent: "Ближайшее событие",
+    events: "События",
+    pastEvents: "Прошедшие события",
+    gallery: "Фото",
+    seeEvents: "Смотреть события",
+    allEvents: "Все события",
+    register: "Зарегистрируйся",
+    registrationFull: "Мест нет",
+    seatsLeft: (count) =>
+      `Осталось ${count} ${pickRussianForm(count, "место", "места", "мест")}`,
+    noDateYetTitle: "Дата пока не объявлена",
+    noDateYetText: "Вступай в сообщество и узнай о новом событии, как только его объявят.",
+    soon: "Скоро",
+    happeningNow: "Идёт сейчас",
+    join: "Вступай в сообщество",
+    joinWithYourIdea: "Вступай в сообщество со своей идеей",
+    member: "Ты в сообществе",
+    you: "@ты",
+    closingTitle: "Следующая карта — твоя.",
+    previousPhoto: "Предыдущее фото",
+    nextPhoto: "Следующее фото",
+    stats: "В цифрах",
+    membersJoined: (count) =>
+      pickRussianForm(count, "участник уже с нами", "участника уже с нами", "участников уже с нами"),
+    eventsHeld: (count) =>
+      pickRussianForm(count, "событие проведено", "события проведено", "событий проведено"),
+    eventViews: (count) =>
+      `${pickRussianForm(count, "просмотр", "просмотра", "просмотров")} страниц событий`,
+    certificateViews: (count) =>
+      `${pickRussianForm(count, "просмотр", "просмотра", "просмотров")} сертификатов`,
+    certificatesIssued: (count) =>
+      pickRussianForm(count, "сертификат выдан", "сертификата выдано", "сертификатов выдано"),
+    emptySeat: "Свободное место — твоё",
+    yourSeat: "Ты здесь",
   },
 };

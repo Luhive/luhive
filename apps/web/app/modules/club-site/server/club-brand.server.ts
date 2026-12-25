@@ -9,6 +9,7 @@ import {
 export function toClubBrand(clubSite: ClubSite): ClubBrand {
   const { content, template } = clubSite;
   return {
+    hostname: clubSite.hostname,
     communitySlug: clubSite.communitySlug,
     communityName: clubSite.communityName,
     displayName: content.shortName ?? clubSite.communityName,

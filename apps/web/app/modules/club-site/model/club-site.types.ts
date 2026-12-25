@@ -36,6 +36,7 @@ export type ClubAddress = Pick<ClubSite, "communitySlug" | "hostname">;
 
 /** What every page on a club address needs to look like the club. Sent to the browser. */
 export type ClubBrand = {
+  hostname: string;
   communitySlug: string;
   communityName: string;
   /** The club's short name, or the community's name when it has none. */

@@ -697,6 +697,12 @@ Built 25 December 2026. No migration: `content.languages` lists what a visitor c
   and leave others as they are, so a changed message must be changed there too.
 - Event pages are still in English, and `routes/web/layout.tsx` marks them with `lang="en"`.
 
+### Umami
+
+Club addresses report to the same Umami website as luhive.com, with the tag `club`, each through its own
+`/api/send` (`shared/lib/analytics/umami-site.ts`). Filter by hostname for one club, or by tag `main` for Luhive
+alone. Only `*.luhive.com` is counted, so local and test addresses never are.
+
 ---
 
 ## 8. Known limits

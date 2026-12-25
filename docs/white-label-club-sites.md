@@ -689,8 +689,11 @@ Built 25 December 2026. No migration: `content.languages` lists what a visitor c
 
 - `model/club-content-schema.ts` reads a text as a string or as one per language. `resolveClubContents` parses the
   content once for each language, and falls back to the default for a missing text.
-- `server/club-site-middleware.server.ts` reads the choice from `?lang=` or from the `club_language` cookie. The
-  default language redirects to the plain address; the others stay on `?lang=`, so each can be found. It puts that language into `clubSite.content`. Loaders need not know about languages.
+- The home page has an address per language: `/` for the default, `/en` and `/ru` for the others (`routes/club/home.tsx`,
+  404 where the club does not offer the language). `/` sends a visitor who chose another language to its address.
+  Links to the home page use `brand.homePath`, because a redirect would lose the `#section`.
+- Other pages have one address for all languages. There `?lang=` sets the `club_language` cookie and redirects without it.
+- `server/club-site-middleware.server.ts` reads the choice from the address or the cookie. It puts that language into `clubSite.content`. Loaders need not know about languages.
 - Components ask `useClubLanguage()`, which is `en` on luhive.com. Texts of the shared parts:
   `auth/model/auth-texts.ts`, `community/model/join-texts.ts`, `hub/model/profile-menu-texts.ts`.
 - Servers still answer in English. `translateAuthError` and `translateJoinMessage` translate the messages they know

@@ -1,6 +1,6 @@
 import type { MetaDescriptor } from "react-router";
 import type { ClubLanguage } from "~/modules/club-site/model/club-content";
-import { LANGUAGE_PARAM } from "~/modules/club-site/model/club-language";
+import { toClubHomePath } from "~/modules/club-site/model/club-language";
 import { toClubPath } from "~/modules/club-site/model/club-site-paths";
 import type { ClubBrand, ClubSite } from "~/modules/club-site/model/club-site.types";
 import { Routes } from "~/shared/lib/routing/routes";
@@ -14,8 +14,7 @@ type ClubLanguages = Pick<ClubSite, "hostname" | "defaultLanguage">;
 
 /** The home page in one language. Every language has its own address, so each can be found. */
 export function toClubHomeUrl({ hostname, defaultLanguage }: ClubLanguages, language: ClubLanguage) {
-  const homeUrl = `${toClubOrigin(hostname)}/`;
-  return language === defaultLanguage ? homeUrl : `${homeUrl}?${LANGUAGE_PARAM}=${language}`;
+  return `${toClubOrigin(hostname)}${toClubHomePath(language, defaultLanguage)}`;
 }
 
 /** The home page's addresses by language, for `hreflang`. Empty with only one language. */

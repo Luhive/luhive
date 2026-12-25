@@ -1,3 +1,4 @@
+import { CLUB_LANGUAGES } from "~/modules/club-site/model/club-content-schema";
 import type { ClubSite } from "~/modules/club-site/model/club-site.types";
 import { Routes } from "~/shared/lib/routing/routes";
 
@@ -49,6 +50,9 @@ export const LUHIVE_SEGMENTS = new Set([
 /** The community's list of events, on the club's own address. */
 export const CLUB_EVENTS_PATH = "/events";
 
+/** The home page in each language, so no event can use them as a short address. */
+const HOME_PATHS = new Set(CLUB_LANGUAGES.map((language) => `/${language}`));
+
 // Matches the club routes in `routes.ts`. A dot means a file, never an event.
 const SHORT_PATHS = [
   /^\/events$/,
@@ -93,7 +97,11 @@ function isPathWithin(pathname: string, base: string) {
 
 function isClubShortPath(pathname: string) {
   const path = pathname.replace(/\/$/, "");
-  return !LUHIVE_SEGMENTS.has(path.split("/")[1]) && SHORT_PATHS.some((pattern) => pattern.test(path));
+  return (
+    !LUHIVE_SEGMENTS.has(path.split("/")[1]) &&
+    !HOME_PATHS.has(path) &&
+    SHORT_PATHS.some((pattern) => pattern.test(path))
+  );
 }
 
 /** `/c/<club>/my-event` is `/my-event` on the club's own address. Null when there is no short one. */
@@ -132,7 +140,7 @@ export function findClubAddressRedirect({
   const query = withoutDataRequestParam(search);
   const communityPath = Routes.community.detail(clubSite.communitySlug);
   if (clubSite.status === "off") return `${luhiveOrigin}${communityPath}${query}`;
-  if (pathname === Routes.home) return null;
+  if (pathname === Routes.home || HOME_PATHS.has(pathname.replace(/\/$/, ""))) return null;
 
   // The club's own page replaces both the hub and the community page.
   const isReplacedByHome = [Routes.hub, communityPath].includes(pathname.replace(/\/$/, ""));

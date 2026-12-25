@@ -4,6 +4,8 @@ import {
   findLanguageChoice,
   findRememberedLanguage,
   inLanguage,
+  findHomePathLanguage,
+  toClubHomePath,
   toLanguageHref,
 } from "~/modules/club-site/model/club-language";
 import type { ClubSite } from "~/modules/club-site/model/club-site.types";
@@ -27,7 +29,6 @@ const clubSite: ClubSite = {
 describe("findLanguageChoice", () => {
   it("keeps the page and its other parameters", () => {
     expect(findLanguageChoice("https://club.example.com/talk?a=1&lang=en", content)).toEqual({
-      language: "en",
       location: "/talk?a=1",
       cookie: "club_language=en; Path=/; Max-Age=31536000; SameSite=Lax; Secure",
     });
@@ -65,8 +66,27 @@ describe("the remembered language", () => {
 
 describe("toLanguageHref", () => {
   it("changes only the language", () => {
-    expect(toLanguageHref({ pathname: "/login", search: "?returnTo=%2Ftalk&lang=az" }, "en")).toBe(
+    expect(toLanguageHref({ pathname: "/login", search: "?returnTo=%2Ftalk&lang=az" }, "en", "/")).toBe(
       "/login?returnTo=%2Ftalk&lang=en",
     );
+  });
+
+  it("links the home page by its language", () => {
+    expect(toLanguageHref({ pathname: "/", search: "?a=1" }, "en", "/")).toBe("/en?a=1");
+    expect(toLanguageHref({ pathname: "/en/", search: "" }, "az", "/en")).toBe("/az");
+  });
+});
+
+describe("the home page's addresses", () => {
+  it("has the plain address for the default language only", () => {
+    expect(toClubHomePath("az", "az")).toBe("/");
+    expect(toClubHomePath("en", "az")).toBe("/en");
+  });
+
+  it("finds only the languages the club offers", () => {
+    expect(findHomePathLanguage("/en", content)).toBe("en");
+    expect(findHomePathLanguage("/en/", content)).toBe("en");
+    for (const path of ["/", "/ru", "/en/x", "/english"])
+      expect(findHomePathLanguage(path, content)).toBeNull();
   });
 });

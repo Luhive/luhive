@@ -34,7 +34,7 @@ export function ClubHeader({ brand, viewer, isManager, hasGallery = true }: Club
       className="mx-auto flex w-[min(1120px,100%-40px)] items-center justify-between gap-4 py-5 font-inter leading-[1.4] text-(--club-ink) antialiased"
     >
       <Link
-        to={Routes.home}
+        to={brand.homePath}
         className="flex min-w-0 items-center gap-2.5 font-geologica text-[17px] font-semibold tracking-[-0.01em] outline-offset-3 focus-visible:outline-2 focus-visible:outline-(--club-primary)"
       >
         <ClubLogo name={brand.displayName} logoUrl={brand.logoUrl} className="size-9 text-base" />
@@ -47,7 +47,7 @@ export function ClubHeader({ brand, viewer, isManager, hasGallery = true }: Club
       >
         {hasGallery && (
           <Link
-            to={{ pathname: Routes.home, hash: "inside" }}
+            to={{ pathname: brand.homePath, hash: "inside" }}
             className={`${linkClassName} text-(--club-muted) max-[760px]:hidden`}
           >
             {labels.insideTheClub}

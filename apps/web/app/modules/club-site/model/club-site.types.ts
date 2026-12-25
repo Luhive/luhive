@@ -44,6 +44,8 @@ export type ClubBrand = {
   /** The club's short name, or the community's name when it has none. */
   displayName: string;
   language: ClubLanguage;
+  /** The home page in this language: `/`, or `/ru`. */
+  homePath: string;
   /** The languages to choose from. Empty when there is only one. */
   languages: ClubLanguage[];
   logoUrl: string | null;

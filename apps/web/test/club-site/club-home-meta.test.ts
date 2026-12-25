@@ -60,9 +60,9 @@ describe("buildClubHomeMeta", () => {
     const meta = buildClubHomeMeta({ ...site, content, defaultLanguage: "az" });
     const links = meta.filter((tag) => "rel" in tag);
     expect(links).toEqual([
-      { tagName: "link", rel: "canonical", href: "https://club.example.com/?lang=en" },
+      { tagName: "link", rel: "canonical", href: "https://club.example.com/en" },
       { tagName: "link", rel: "alternate", hrefLang: "az", href: "https://club.example.com/" },
-      { tagName: "link", rel: "alternate", hrefLang: "en", href: "https://club.example.com/?lang=en" },
+      { tagName: "link", rel: "alternate", hrefLang: "en", href: "https://club.example.com/en" },
       { tagName: "link", rel: "alternate", hrefLang: "x-default", href: "https://club.example.com/" },
     ]);
   });

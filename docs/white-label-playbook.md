@@ -211,8 +211,9 @@ database, and the cards from the club's photos. `content.deck` adds what a perso
 
 - Every text is one string for all languages, or one per language. A missing translation shows the default one.
 - New visitors get `language`, whatever their browser says. The choice is remembered for a year.
-- `?lang=ru` on any page of the club opens it in that language, so the club can share such links. Search engines list
-  the home page once per language.
+- The default language is at `<name>.luhive.com/`, the others at `/en`, `/ru`. The club can share these links, and search
+  engines list each one. Settle the default before launch: changing it later moves pages that Google already knows.
+- Event, login and other pages have one address and follow the choice.
 - The home page, join window, login, sign-up and account menu follow the choice.
 - **Deploy first, then change the content.** Older code rejects translated texts and shows the club without its content.
 - Look at 320 and 375 px in every language. Russian is the longest.

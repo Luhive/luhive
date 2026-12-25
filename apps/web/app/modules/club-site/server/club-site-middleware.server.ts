@@ -1,10 +1,17 @@
 import { redirect, type MiddlewareFunction } from "react-router";
 import {
+  buildLanguageCookie,
+  findHomePathLanguage,
   findLanguageChoice,
   findRememberedLanguage,
   inLanguage,
+  toClubHomePath,
 } from "~/modules/club-site/model/club-language";
-import { findClubAddressRedirect, isUnlistedClubPath } from "~/modules/club-site/model/club-site-paths";
+import {
+  findClubAddressRedirect,
+  isUnlistedClubPath,
+  withoutDataRequestParam,
+} from "~/modules/club-site/model/club-site-paths";
 import { findClubPageRedirect } from "~/modules/club-site/model/public-url";
 import { clubSiteContext } from "~/modules/club-site/server/club-site-context.server";
 import {
@@ -44,7 +51,7 @@ export const clubSiteMiddleware: MiddlewareFunction<Response> = async (
   { request, context },
   next,
 ) => {
-  const { hostname, pathname, search } = new URL(request.url);
+  const { hostname, pathname, search, protocol } = new URL(request.url);
   const clubSite = await findClubSiteByHostname(hostname);
   if (!clubSite) {
     const clubUrl = await findRedirectToClub(request);
@@ -55,15 +62,24 @@ export const clubSiteMiddleware: MiddlewareFunction<Response> = async (
 
   const languageChoice =
     request.method === "GET" ? findLanguageChoice(request.url, clubSite.content) : null;
-  // The other languages are shown at their link's address, so each can be found on its own.
-  if (languageChoice?.language === clubSite.defaultLanguage) {
+  if (languageChoice) {
     const { location, cookie } = languageChoice;
     return redirect(location, { headers: { ...REDIRECT_OPTIONS.headers, "Set-Cookie": cookie } });
   }
 
+  // The home page has an address for each language, so search engines can find them all.
+  const isPageRequest = request.method === "GET" || request.method === "HEAD";
+  const homeLanguage = findHomePathLanguage(pathname, clubSite.content);
   const language =
-    languageChoice?.language ??
-    findRememberedLanguage(clubSite.content, request.headers.get("Cookie"));
+    homeLanguage ?? findRememberedLanguage(clubSite.content, request.headers.get("Cookie"));
+  const homeCookie = homeLanguage && buildLanguageCookie(homeLanguage, protocol);
+  const homePath = toClubHomePath(language ?? clubSite.defaultLanguage, clubSite.defaultLanguage);
+  const isHomePage = homeLanguage !== null || pathname === Routes.home;
+  if (isPageRequest && isHomePage && pathname !== homePath) {
+    const headers = new Headers(REDIRECT_OPTIONS.headers);
+    if (homeCookie) headers.set("Set-Cookie", homeCookie);
+    return redirect(`${homePath}${withoutDataRequestParam(search)}`, { headers });
+  }
   context.set(clubSiteContext, inLanguage(clubSite, language));
 
   const redirectUrl = findClubAddressRedirect({
@@ -78,9 +94,9 @@ export const clubSiteMiddleware: MiddlewareFunction<Response> = async (
     : await next();
 
   const isUnlisted = clubSite.status === "draft" || isUnlistedClubPath(pathname);
-  if (!isUnlisted && !languageChoice) return response;
+  if (!isUnlisted && !homeCookie) return response;
   return withHeaders(response, (headers) => {
     if (isUnlisted) headers.set("X-Robots-Tag", "noindex");
-    if (languageChoice) headers.append("Set-Cookie", languageChoice.cookie);
+    if (homeCookie) headers.append("Set-Cookie", homeCookie);
   });
 };

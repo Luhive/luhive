@@ -19,7 +19,7 @@ describe("buildClubSitemap", () => {
     });
     expect(listAddresses(sitemap)).toEqual([
       "https://club.example.com/",
-      "https://club.example.com/?lang=en",
+      "https://club.example.com/en",
       "https://club.example.com/events",
       "https://club.example.com/talk",
       "https://club.example.com/announcements/1",

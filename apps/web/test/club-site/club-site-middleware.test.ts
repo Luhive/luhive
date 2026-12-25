@@ -138,6 +138,8 @@ describe("clubSiteMiddleware", () => {
       "/c/other",
       "/dashboard/club",
       "/login",
+      "/en",
+      "/c/club/en",
     ];
     for (const origin of [CLUB_ORIGIN, LUHIVE_ORIGIN]) {
       for (const path of paths) await expect(visit(`${origin}${path}`, status)).resolves.toBeDefined();
@@ -156,24 +158,34 @@ describe("clubSiteMiddleware", () => {
     const { clubSiteMiddleware } = await import(
       "~/modules/club-site/server/club-site-middleware.server"
     );
-    const send = async (url: string, method = "GET") => {
-      const args = { request: new Request(url, { method }), context: new RouterContextProvider() };
+    const send = async (url: string, method = "GET", cookie = "") => {
+      const args = { request: new Request(url, { method, headers: { Cookie: cookie } }), context: new RouterContextProvider() };
       return (await clubSiteMiddleware(
         args as unknown as Parameters<typeof clubSiteMiddleware>[0],
         async () => new Response("page"),
       )) as Response;
     };
 
-    const translated = await send(`${CLUB_ORIGIN}/talk?a=1&lang=en`);
-    expect(translated.status).toBe(200);
-    expect(translated.headers.get("Set-Cookie")).toContain("club_language=en; Path=/");
-
-    // The default language has the plain address.
-    const plain = await send(`${CLUB_ORIGIN}/talk?a=1&lang=az`);
-    expect(plain.status).toBe(302);
-    expect(plain.headers.get("Location")).toBe("/talk?a=1");
-    expect(plain.headers.get("Set-Cookie")).toContain("club_language=az; Path=/");
+    const chosen = await send(`${CLUB_ORIGIN}/talk?a=1&lang=en`);
+    expect(chosen.status).toBe(302);
+    expect(chosen.headers.get("Location")).toBe("/talk?a=1");
+    expect(chosen.headers.get("Set-Cookie")).toContain("club_language=en; Path=/");
     expect((await send(`${CLUB_ORIGIN}/talk?lang=ru`)).status).toBe(200);
     expect((await send(`${CLUB_ORIGIN}/talk?lang=en`, "POST")).status).toBe(200);
+
+    // Every language of the home page has its own address.
+    const english = await send(`${CLUB_ORIGIN}/en`);
+    expect(english.status).toBe(200);
+    expect(english.headers.get("Set-Cookie")).toContain("club_language=en; Path=/");
+    const azerbaijani = await send(`${CLUB_ORIGIN}/az?a=1`);
+    expect(azerbaijani.headers.get("Location")).toBe("/?a=1");
+    expect(azerbaijani.headers.get("Set-Cookie")).toContain("club_language=az; Path=/");
+
+    // A visitor who chose English gets it at its address. A new one, or Google, stays on `/`.
+    const returning = await send(`${CLUB_ORIGIN}/?a=1`, "GET", "club_language=en");
+    expect(returning.headers.get("Location")).toBe("/en?a=1");
+    expect((await send(`${CLUB_ORIGIN}/`)).status).toBe(200);
+    expect((await send(`${CLUB_ORIGIN}/`, "GET", "club_language=az")).status).toBe(200);
+    expect((await send(`${CLUB_ORIGIN}/en`, "GET", "club_language=az")).status).toBe(200);
   });
 });

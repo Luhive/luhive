@@ -4,10 +4,16 @@ import {
   route,
   layout,
 } from "@react-router/dev/routes";
+import { CLUB_LANGUAGES } from "./modules/club-site/model/club-content-schema";
 
 export default [
   // Landing page (standalone, no navigation layout)
   index("routes/web/index.tsx"),
+
+  // The home page of a club in its other languages. 404 on luhive.com.
+  ...CLUB_LANGUAGES.map((language) =>
+    route(language, "routes/club/home.tsx", { id: `club-home-${language}` }),
+  ),
 
   // Routes with top navigation layout
   layout("routes/web/layout.tsx", [

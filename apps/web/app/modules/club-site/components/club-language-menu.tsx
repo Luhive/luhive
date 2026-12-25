@@ -35,7 +35,7 @@ export function ClubLanguageMenu({ brand, className }: ClubLanguageMenuProps) {
           >
             {/* A full page load, so every loader and cached answer is in the new language. */}
             <a
-              href={toLanguageHref(location, language)}
+              href={toLanguageHref(location, language, brand.homePath)}
               lang={language}
               hrefLang={language}
               aria-current={isCurrent(language) || undefined}

@@ -2,7 +2,9 @@ import { formatClubEventDateRange } from "~/modules/club-site/model/club-events"
 import type { ClubLanguage, DeckContent, DeckTone } from "~/modules/club-site/model/club-content";
 import type { ClubPastEvent, ClubPhoto } from "~/modules/club-site/model/club-home.types";
 import { CLUB_LABELS } from "~/modules/club-site/model/club-labels";
+import { buildDeckStats } from "~/modules/club-site/model/deck-stats";
 import type {
+  ClubCounts,
   DeckCard,
   DeckClosing,
   DeckHeroCard,
@@ -120,11 +122,16 @@ export function buildDeckHome({
   deckContent,
   photos,
   pastEvents,
+  counts,
+  memberCount,
   language,
 }: {
   deckContent: DeckContent | undefined;
   photos: ClubPhoto[];
   pastEvents: ClubPastEvent[];
+  /** Null when the club does not show its numbers. */
+  counts: ClubCounts | null;
+  memberCount: number | null;
   language: ClubLanguage;
 }): DeckHome {
   const photoById: PhotoById = new Map(photos.map((photo) => [photo.id, photo]));
@@ -146,6 +153,7 @@ export function buildDeckHome({
     hero: buildHero(deckContent?.hero, photos, photoById, shownSlugs),
     featuredStory,
     stories,
+    stats: counts && buildDeckStats({ counts, memberCount, pastEvents, language }),
     gallery: buildGallery(deckContent?.gallery, photos, photoById),
     closing: buildClosing(deckContent?.closing, language),
   };

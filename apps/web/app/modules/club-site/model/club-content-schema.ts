@@ -104,6 +104,8 @@ export const clubContentSchema = z.object({
     .optional(),
   events: sectionIntroSchema.optional(),
   pastEvents: sectionIntroSchema.optional(),
+  /** Turns on the club's numbers in `deck`. They are only in the dashboard otherwise. */
+  stats: sectionIntroSchema.partial().optional(),
   gallery: sectionIntroSchema.optional(),
   deck: deckContentSchema.optional(),
 });

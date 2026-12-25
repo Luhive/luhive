@@ -146,6 +146,49 @@ export async function listPastCoHostedEvents(
   return data.map(({ event }) => toClubPastEvent(event));
 }
 
+/** Finished events of the community, also the ones it co-hosted. */
+export async function countPastEvents(
+  supabase: SupabaseClient<Database>,
+  communityId: string,
+  now: Date,
+): Promise<number> {
+  const [own, coHosted] = await Promise.all([
+    supabase
+      .from("events")
+      .select("*", { count: "exact", head: true })
+      .eq("community_id", communityId)
+      .eq("status", "published")
+      .or(finishedFilter(now)),
+    supabase
+      .from("event_collaborations")
+      .select("event:events!event_collaborations_event_id_fkey!inner(id)", {
+        count: "exact",
+        head: true,
+      })
+      .eq("community_id", communityId)
+      .eq("role", "co-host")
+      .eq("status", "accepted")
+      .eq("event.status", "published")
+      .or(finishedFilter(now), { referencedTable: "event" }),
+  ]);
+  const error = own.error ?? coHosted.error;
+  if (error) throw new Error(error.message);
+  return (own.count ?? 0) + (coHosted.count ?? 0);
+}
+
+/** Visits to the pages of the community's own events. Needs the service role. */
+export async function countEventVisits(
+  serviceClient: SupabaseClient<Database>,
+  communityId: string,
+): Promise<number> {
+  const { count, error } = await serviceClient
+    .from("event_visits")
+    .select("id, event:events!event_visits_event_id_fkey!inner(id)", { count: "exact", head: true })
+    .eq("event.community_id", communityId);
+  if (error) throw new Error(error.message);
+  return count ?? 0;
+}
+
 /** People who hold a seat, counted as the event page counts them. Needs the service role. */
 export async function countGoingRegistrations(
   serviceClient: SupabaseClient<Database>,

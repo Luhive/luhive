@@ -139,6 +139,7 @@ VALUES ('<community id>', '<name>.luhive.com', 'draft', 'club', '<content json>'
 | `theme` | `background`, `surface`, `ink`, `muted`, `primary`, `accent`, each `#RRGGBB` |
 | `values` | Up to 3: `icon` (`chat`, `cards`, `heart`), `title` 120, `text` 300 |
 | `events`, `pastEvents`, `gallery` | `title` 120, `text` 400. `pastEvents` is only in `deck` |
+| `stats` | Turns on the numbers in `deck`. `{}` is enough; `title` and `text` are optional |
 | `deck` | [Section 3.5](#35-the-deck-look) |
 
 - **One invalid field drops the whole content** to the community's own name, description and logo.
@@ -183,6 +184,11 @@ database, and the cards from the club's photos. `content.deck` adds what a perso
   disappears from every card, nothing breaks.
 - Do not write the date in a story's `text`. The page adds it from the event.
 - The page shows the featured event and the 4 newest others. A new event moves there by itself when it ends.
+- **Numbers** (`stats`) are off until the club wants them, because views are otherwise only in the dashboard:
+  members, finished events (own and co-hosted), visits to the pages of its own events, and visits to its
+  certificates. They are live totals. Repeated visits count again, so do not call them people.
+- A number that is zero is left out, and the section needs two numbers. In the hall one dot is one member, up
+  to 240.
 - Only the featured story shows `results`, and with 3 or more cards it does not show its `label`. The others
   show the event's cover with their first 2 cards.
 - The wheel needs at least 3 photos, or its whole section is left out.

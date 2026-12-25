@@ -4,11 +4,13 @@ import * as membersRepo from "~/modules/club-site/data/club-members-repo.server"
 import * as photosRepo from "~/modules/club-site/data/club-photos-repo.server";
 import type { ClubEvent, ClubPastEvent } from "~/modules/club-site/model/club-home.types";
 import type { ClubSite } from "~/modules/club-site/model/club-site.types";
+import { loadClubCounts } from "~/modules/club-site/server/club-counts.server";
 import { loadClubHome } from "~/modules/club-site/server/club-home.server";
 
 vi.mock("~/modules/club-site/data/club-events-repo.server");
 vi.mock("~/modules/club-site/data/club-members-repo.server");
 vi.mock("~/modules/club-site/data/club-photos-repo.server");
+vi.mock("~/modules/club-site/server/club-counts.server");
 vi.mock("~/shared/lib/supabase/server", () => ({ createServiceRoleClient: () => ({}) }));
 
 const clubSite: ClubSite = {
@@ -187,5 +189,23 @@ describe("loadClubHome for the deck template", () => {
     expect(deck?.featuredStory?.slug).toBe(pastEvent.slug);
     expect(deck?.stories).toEqual([]);
     expect(deck?.gallery).toHaveLength(1);
+  });
+
+  it("counts for the numbers section only when the club asks for it", async () => {
+    vi.mocked(loadClubCounts).mockReset().mockResolvedValue({
+      eventCount: 3,
+      eventViewCount: 900,
+      certificateCount: null,
+      certificateViewCount: null,
+    });
+    expect((await load(null, deckSite)).deck?.stats).toBeNull();
+    expect(loadClubCounts).not.toHaveBeenCalled();
+
+    const content = { ...deckSite.content, stats: {} };
+    const { deck } = await load(null, { ...deckSite, content });
+    expect(deck?.stats).toMatchObject({ memberCount: 5, eventCount: 3, eventViewCount: 900 });
+
+    await load(null, { ...clubSite, content: { ...clubSite.content, stats: {} } });
+    expect(loadClubCounts).toHaveBeenCalledOnce();
   });
 });

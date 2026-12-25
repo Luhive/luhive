@@ -109,6 +109,31 @@ export async function recordEvent(code: string, kind: "view" | "share", channel:
   if (error) console.error("Failed to record certificate event:", error.message);
 }
 
+/** Valid certificates from the community's events. */
+export async function countIssued(communityId: string): Promise<number> {
+  const { count, error } = await table()
+    .select("code, event:events!inner(community_id)", { count: "exact", head: true })
+    .is("revoked_at", null)
+    .eq("event.community_id", communityId);
+  if (error) throw new Error(error.message);
+  return count ?? 0;
+}
+
+/** Visits to those certificates. Owners and link previews are not recorded as views. */
+export async function countViews(communityId: string): Promise<number> {
+  const { count, error } = await client()
+    .from("event_certificate_events")
+    .select("id, certificate:event_certificates!inner(event:events!inner(community_id))", {
+      count: "exact",
+      head: true,
+    })
+    .eq("kind", "view")
+    .is("certificate.revoked_at", null)
+    .eq("certificate.event.community_id", communityId);
+  if (error) throw new Error(error.message);
+  return count ?? 0;
+}
+
 export async function listBadgesForUser(userId: string): Promise<Badge[]> {
   const { data, error } = await table()
     .select("code, award, event_title, event_date")

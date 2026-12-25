@@ -7,6 +7,7 @@ import { DeckNextEvent } from "~/modules/club-site/components/deck/deck-next-eve
 import { DeckNoEvent } from "~/modules/club-site/components/deck/deck-no-event";
 import { DeckPastEvents } from "~/modules/club-site/components/deck/deck-past-events";
 import { DeckSectionHeading } from "~/modules/club-site/components/deck/deck-section-heading";
+import { DeckStats } from "~/modules/club-site/components/deck/deck-stats";
 import { DeckWheel } from "~/modules/club-site/components/deck/deck-wheel";
 import { useClubBrand } from "~/modules/club-site/hooks/use-club-brand";
 import { useTrackClubVisit } from "~/modules/club-site/hooks/use-track-club-visit";
@@ -73,6 +74,9 @@ export function DeckHomePage({ home, visitAnalytics }: DeckHomePageProps) {
           communitySlug={brand.communitySlug}
           hasGallery={hasGallery}
         />
+        {deck.stats && (
+          <DeckStats stats={deck.stats} home={home} communityName={brand.displayName} />
+        )}
         {hasGallery ? (
           <section id={DECK_ANCHORS.gallery}>
             <DeckSectionHeading

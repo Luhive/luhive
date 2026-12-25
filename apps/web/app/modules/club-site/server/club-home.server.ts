@@ -34,6 +34,8 @@ import type {
 } from "~/modules/club-site/model/club-home.types";
 import type { ClubSite } from "~/modules/club-site/model/club-site.types";
 import { buildDeckHome } from "~/modules/club-site/model/deck-stories";
+import { loadClubCounts } from "~/modules/club-site/server/club-counts.server";
+import { orFallback } from "~/modules/club-site/server/or-fallback.server";
 import { formatEventTimeRange } from "~/modules/hub/utils/format-event-schedule";
 import { createServiceRoleClient } from "~/shared/lib/supabase/server";
 import type { Database } from "~/shared/models/database.types";
@@ -43,16 +45,6 @@ const SHOWN_EVENT_COUNT = 4;
 const PAST_EVENT_COUNT = 24;
 
 type Supabase = SupabaseClient<Database>;
-
-/** One failed part leaves a gap on the page instead of an error page. */
-async function orFallback<Value>(part: string, promise: Promise<Value>, fallback: Value) {
-  try {
-    return await promise;
-  } catch (error) {
-    console.error(`Failed to load ${part} for the club page:`, error);
-    return fallback;
-  }
-}
 
 async function findSeatsLeft(serviceClient: Supabase, event: ClubEvent) {
   if (event.capacity === null) return null;
@@ -173,7 +165,8 @@ export async function loadClubHome({
   const { deck: deckContent, ...content } = clubSite.content;
   const language = content.language ?? "en";
   const now = new Date();
-  const [viewer, memberCount, { events, nextMeetupLabel, nextEvent }, photos, pastEvents] =
+  const isDeck = template === "deck";
+  const [viewer, memberCount, { events, nextMeetupLabel, nextEvent }, photos, pastEvents, counts] =
     await Promise.all([
       findAuthUser().then((user) => findClubViewer(supabase, clubSite, user)),
       orFallback("the member count", countCommunityMembers(supabase, communityId), null),
@@ -183,7 +176,8 @@ export async function loadClubHome({
         nextEvent: null,
       }),
       orFallback("photos", listClubPhotoCards(communityId, language), []),
-      template === "deck" ? listClubPastEvents(supabase, communityId, now) : [],
+      isDeck ? listClubPastEvents(supabase, communityId, now) : [],
+      isDeck && content.stats ? loadClubCounts(communityId, now) : null,
     ]);
 
   return {
@@ -197,6 +191,8 @@ export async function loadClubHome({
     events,
     photos,
     viewer,
-    deck: template === "deck" ? buildDeckHome({ deckContent, photos, pastEvents, language }) : null,
+    deck: isDeck
+      ? buildDeckHome({ deckContent, photos, pastEvents, counts, memberCount, language })
+      : null,
   };
 }

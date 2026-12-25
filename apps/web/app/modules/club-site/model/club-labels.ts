@@ -35,6 +35,15 @@ export type ClubLabels = {
   closingTitle: string;
   previousPhoto: string;
   nextPhoto: string;
+  stats: string;
+  /** The words after a number. The number itself is not in them. */
+  membersJoined: (count: number) => string;
+  eventsHeld: (count: number) => string;
+  eventViews: (count: number) => string;
+  certificateViews: (count: number) => string;
+  certificatesIssued: (count: number) => string;
+  emptySeat: string;
+  yourSeat: string;
 };
 
 export const CLUB_LABELS: Record<ClubLanguage, ClubLabels> = {
@@ -67,6 +76,14 @@ export const CLUB_LABELS: Record<ClubLanguage, ClubLabels> = {
     closingTitle: "The next card is yours.",
     previousPhoto: "Previous photo",
     nextPhoto: "Next photo",
+    stats: "In numbers",
+    membersJoined: (count) => (count === 1 ? "person has joined" : "people have joined"),
+    eventsHeld: (count) => (count === 1 ? "event held" : "events held"),
+    eventViews: (count) => (count === 1 ? "event page view" : "event page views"),
+    certificateViews: (count) => (count === 1 ? "certificate view" : "certificate views"),
+    certificatesIssued: (count) => (count === 1 ? "certificate issued" : "certificates issued"),
+    emptySeat: "The empty seat is yours",
+    yourSeat: "You are here",
   },
   az: {
     mainNavigation: "Əsas menyu",
@@ -97,5 +114,13 @@ export const CLUB_LABELS: Record<ClubLanguage, ClubLabels> = {
     closingTitle: "Növbəti kart sənindir.",
     previousPhoto: "Əvvəlki foto",
     nextPhoto: "Növbəti foto",
+    stats: "Rəqəmlərlə",
+    membersJoined: () => "nəfər icmaya qoşulub",
+    eventsHeld: () => "tədbir keçirilib",
+    eventViews: () => "tədbir səhifələrinə baxış",
+    certificateViews: () => "sertifikatlara baxış",
+    certificatesIssued: () => "sertifikat verilib",
+    emptySeat: "Boş yer sənindir",
+    yourSeat: "Sən buradasan",
   },
 };

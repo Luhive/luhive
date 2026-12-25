@@ -47,11 +47,30 @@ export type DeckClosing = {
   drawings: { drawing: DeckDrawing; label: string }[];
 };
 
+/** Counted for the whole club. Null when a number could not be read. */
+export type ClubCounts = {
+  eventCount: number | null;
+  /** Visits to the pages of the club's own events. */
+  eventViewCount: number | null;
+  certificateCount: number | null;
+  /** Visits to certificate pages, without their owners and without bots. */
+  certificateViewCount: number | null;
+};
+
+/** Null is a number the page leaves out. */
+export type DeckStats = ClubCounts & {
+  memberCount: number | null;
+  /** The last finished events, oldest first. */
+  eventDays: { day: number; month: string }[];
+};
+
 export type DeckHome = {
   hero: DeckHeroCard[];
   featuredStory: DeckStory | null;
   /** Newest first, without the featured one. */
   stories: DeckStory[];
+  /** Null unless the club asks for it. */
+  stats: DeckStats | null;
   gallery: DeckPhoto[];
   closing: DeckClosing;
 };

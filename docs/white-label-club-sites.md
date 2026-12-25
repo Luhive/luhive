@@ -673,8 +673,12 @@ club_sites.template
 - Motion is CSS in `components/deck/deck.css`. `useDeckView` only says what is on the screen, through
   `data-view`: cards are dealt once, labels pop in on every visit. Nothing is hidden before the browser has
   looked, so the page is complete without JavaScript. Reduced motion keeps short fades.
-- Only the photo wheel is moved by script, while a finger is on it (`hooks/use-deck-wheel.ts`, sums in
-  `model/deck-wheel.ts`).
+- Script moves only three things: the photo wheel while a finger is on it (`hooks/use-deck-wheel.ts`, sums in
+  `model/deck-wheel.ts`), the eye that follows the mouse (`use-deck-gaze.ts`) and the wave in the hall
+  (`use-deck-wave.ts`).
+- The numbers section (`components/deck/deck-stats.tsx`) is there only when the content has `stats`.
+  `server/club-counts.server.ts` counts with the service role and sends only totals. `model/deck-hall.ts` seats
+  the members.
 
 ---
 

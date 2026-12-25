@@ -1,6 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 import {
+  countEventVisits,
+  countPastEvents,
   listPastCoHostedEvents,
   listPastOwnEvents,
 } from "~/modules/club-site/data/club-events-repo.server";
@@ -13,7 +15,10 @@ import type { Database } from "~/shared/models/database.types";
 type Call = [method: string, ...args: unknown[]];
 
 /** Answers every query on a table with the same rows and remembers how it was asked. */
-function createFakeClient(dataByTable: Record<string, unknown>) {
+function createFakeClient(
+  dataByTable: Record<string, unknown>,
+  countByTable: Record<string, number> = {},
+) {
   const calls: Call[] = [];
   const from = (table: string) => {
     const query: unknown = new Proxy(
@@ -21,7 +26,11 @@ function createFakeClient(dataByTable: Record<string, unknown>) {
       {
         get: (_target, method: string) => {
           if (method === "then") {
-            const answer = Promise.resolve({ data: dataByTable[table] ?? null, error: null });
+            const answer = Promise.resolve({
+              data: dataByTable[table] ?? null,
+              count: countByTable[table] ?? null,
+              error: null,
+            });
             return answer.then.bind(answer);
           }
           return (...args: unknown[]) => {
@@ -83,7 +92,7 @@ describe("past events", () => {
     slug: "talk",
     title: " Talk ",
     cover_url: null,
-    start_time: "2026-11-17T06:00:00Z",
+    start_time: "2026-03-03T06:00:00Z",
     end_time: null,
     timezone: "Asia/Baku",
   };
@@ -92,7 +101,7 @@ describe("past events", () => {
     slug: "talk",
     title: "Talk",
     coverUrl: null,
-    startTime: "2026-11-17T06:00:00Z",
+    startTime: "2026-03-03T06:00:00Z",
     endTime: null,
     timezone: "Asia/Baku",
   };
@@ -121,5 +130,24 @@ describe("past events", () => {
         ["or", finishedFilter, { referencedTable: "event" }],
       ]),
     );
+  });
+
+  it("counts own and co-hosted finished events together", async () => {
+    const { client, calls } = createFakeClient({}, { events: 3, event_collaborations: 2 });
+    expect(await countPastEvents(client, "community", now)).toBe(5);
+    expect(calls).toEqual(
+      expect.arrayContaining([
+        ["eq", "status", "published"],
+        ["or", finishedFilter],
+        ["eq", "status", "accepted"],
+        ["or", finishedFilter, { referencedTable: "event" }],
+      ]),
+    );
+  });
+
+  it("counts visits only to the community's own events", async () => {
+    const { client, calls } = createFakeClient({}, { event_visits: 900 });
+    expect(await countEventVisits(client, "community")).toBe(900);
+    expect(calls).toContainEqual(["eq", "event.community_id", "community"]);
   });
 });

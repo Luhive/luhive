@@ -34,7 +34,14 @@ function build(
   deckContent?: DeckContent,
   { shownPhotos = photos, pastEvents = events, language = "en" as "en" | "az" } = {},
 ) {
-  return buildDeckHome({ deckContent, photos: shownPhotos, pastEvents, language });
+  return buildDeckHome({
+    deckContent,
+    photos: shownPhotos,
+    pastEvents,
+    counts: null,
+    memberCount: null,
+    language,
+  });
 }
 
 function slugsOf(stories: { slug: string }[]) {

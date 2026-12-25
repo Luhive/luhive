@@ -53,7 +53,7 @@ export function resolveClubContents(storedContent: unknown, community: ClubCommu
       .filter((language) => language !== defaultLanguage)
       .map((language) => [language, { ...resolveIn(language).content, language }]),
   );
-  return { content, translations, problem };
+  return { content, defaultLanguage, translations, problem };
 }
 
 /** `problem` is set when content is stored but unusable, so the caller can log it. */

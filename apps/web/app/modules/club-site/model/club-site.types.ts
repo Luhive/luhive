@@ -27,6 +27,8 @@ export type ClubSite = {
   template: ClubTemplate;
   /** In the visitor's language once the request has passed `clubSiteMiddleware`. */
   content: ClubContent;
+  /** The language of a new visitor, whatever `content` is in now. */
+  defaultLanguage: ClubLanguage;
   /** The other languages a visitor can choose. */
   translations: Partial<Record<ClubLanguage, ClubContent>>;
 };
@@ -42,6 +44,8 @@ export type ClubBrand = {
   /** The club's short name, or the community's name when it has none. */
   displayName: string;
   language: ClubLanguage;
+  /** The home page in this language: `/`, or `/ru`. */
+  homePath: string;
   /** The languages to choose from. Empty when there is only one. */
   languages: ClubLanguage[];
   logoUrl: string | null;

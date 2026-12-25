@@ -689,8 +689,11 @@ Built 25 December 2026. No migration: `content.languages` lists what a visitor c
 
 - `model/club-content-schema.ts` reads a text as a string or as one per language. `resolveClubContents` parses the
   content once for each language, and falls back to the default for a missing text.
-- `server/club-site-middleware.server.ts` reads the choice from `?lang=` (then redirects without it) or from the
-  `club_language` cookie, and puts that language into `clubSite.content`. Loaders need not know about languages.
+- The home page has an address per language: `/` for the default, `/en` and `/ru` for the others (`routes/club/home.tsx`,
+  404 where the club does not offer the language). `/` sends a visitor who chose another language to its address.
+  Links to the home page use `brand.homePath`, because a redirect would lose the `#section`.
+- Other pages have one address for all languages. There `?lang=` sets the `club_language` cookie and redirects without it.
+- `server/club-site-middleware.server.ts` reads the choice from the address or the cookie. It puts that language into `clubSite.content`. Loaders need not know about languages.
 - Components ask `useClubLanguage()`, which is `en` on luhive.com. Texts of the shared parts:
   `auth/model/auth-texts.ts`, `community/model/join-texts.ts`, `hub/model/profile-menu-texts.ts`.
 - Servers still answer in English. `translateAuthError` and `translateJoinMessage` translate the messages they know
@@ -702,6 +705,21 @@ Built 25 December 2026. No migration: `content.languages` lists what a visitor c
 Club addresses report to the same Umami website as luhive.com, with the tag `club`, each through its own
 `/api/send` (`shared/lib/analytics/umami-site.ts`). Filter by hostname for one club, or by tag `main` for Luhive
 alone. Only `*.luhive.com` is counted, so local and test addresses never are.
+
+### Search and AI assistants
+
+Built 25 December 2026. Every club gets all of it from its row, without code.
+
+- `model/club-seo.ts`: the club's public addresses, `hreflang`, and `toClubTags`, which turns the tags of a page shared
+  with luhive.com into the club's own. A new shared page needs only that call.
+- `model/club-structured-data.ts`: who the club is (home) and the event (event pages), as schema.org data. Only what the
+  page shows: never the meeting link or the WhatsApp group.
+- `routes/robots.tsx` and `routes/sitemap.tsx` answer by hostname. Luhive's own files are in `app/assets/seo/`. A static
+  file in `public/` would be served on every club address.
+- Login, sign-up, account, policy and registration pages of a club have `noindex` (`isUnlistedClubPath`).
+- `luhive.com/c/<slug>` redirects a live club with 301, so search engines move to the new address.
+- No `llms.txt`: Google says it does not use it, and no assistant we checked says it does.
+- `/events` loads its list in the browser. Crawlers that do not run scripts find events on the home page and in the sitemap.
 
 ---
 

@@ -366,7 +366,7 @@ Table: see "Database".
 - Canonical `https://luhive.com/directory/inmerge-2026`. Filtered URLs keep this canonical.
 - Open Graph and Twitter card, simple OG image in `public/og/`.
 - JSON-LD `FAQPage`. No `Person` schema. No `Event` schema for INMerge.
-- Add to `public/sitemap.xml`. Check `robots.txt` allows `/directory/`.
+- Add to `app/assets/seo/luhive-sitemap.xml`. Check `robots.txt` allows `/directory/`.
 - Banner link from `/hub` Nov 28 to Dec 1.
 
 ## Distribution

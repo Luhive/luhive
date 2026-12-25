@@ -34,7 +34,7 @@ export function DeckHeader({ brand, viewer, hasPastEvents, hasGallery }: DeckHea
   return (
     <header className="absolute inset-x-5 top-5 z-3 flex h-24.5 items-center justify-between gap-5 px-10 max-[860px]:inset-x-2.5 max-[860px]:top-2.5 max-[860px]:h-18.5 max-[860px]:gap-2 max-[860px]:px-3.5">
       <Link
-        to={Routes.home}
+        to={brand.homePath}
         className={cn(
           "flex min-w-0 items-center gap-3 rounded-full text-[20px] font-medium tracking-[-0.02em] max-[860px]:gap-[9px] max-[860px]:text-[18px]",
           focusClassName,

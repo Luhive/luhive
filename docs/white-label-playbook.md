@@ -135,6 +135,7 @@ VALUES ('<community id>', '<name>.luhive.com', 'draft', 'club', '<content json>'
 | `languages` | The ones a visitor can choose. With two or more, the header shows a language button |
 | `photoAlts` | Photo id → description, 300. Replaces the stored one, so it can be translated |
 | `tagline` | 400 |
+| `seo` | `title` 70, `description` 300, `alternateNames` up to 10. [Section 3.7](#37-search-and-ai-assistants) |
 | `isWhatsappHidden` | `true` keeps WhatsApp group links off the site and out of its page source, without touching the community |
 | `heroImageUrl` | `https://` only. Also the picture in link previews. In `deck` it is only that |
 | `theme` | `background`, `surface`, `ink`, `muted`, `primary`, `accent`, each `#RRGGBB` |
@@ -210,11 +211,39 @@ database, and the cards from the club's photos. `content.deck` adds what a perso
 
 - Every text is one string for all languages, or one per language. A missing translation shows the default one.
 - New visitors get `language`, whatever their browser says. The choice is remembered for a year.
-- `?lang=ru` on any page of the club opens it in that language, so the club can share such links.
+- The default language is at `<name>.luhive.com/`, the others at `/en`, `/ru`. The club can share these links, and search
+  engines list each one. Settle the default before launch: changing it later moves pages that Google already knows.
+- Event, login and other pages have one address and follow the choice.
 - The home page, join window, login, sign-up and account menu follow the choice.
 - **Deploy first, then change the content.** Older code rejects translated texts and shows the club without its content.
 - Look at 320 and 375 px in every language. Russian is the longest.
 - Have the club read the translations.
+
+### 3.7 Search and AI assistants
+
+```json
+{ "seo": { "title": "…", "description": "…", "alternateNames": ["full name", "abbreviation"] } }
+```
+
+Sitemap, `robots.txt`, language links, previews and structured data are automatic. The words are not:
+
+- **Title:** what the club is and where, in the words people search with, then its name. A slogan finds nobody.
+- **Description:** what, for whom, where, how often, and what it costs. Only facts the club confirmed.
+- **Alternate names:** the official name, abbreviations and other spellings.
+- Assistants repeat what the page says in text. If the city or who can join is missing from the page, they cannot say it.
+
+After the status is `live`:
+
+1. Google Search Console, the luhive.com domain property: Sitemaps, add `https://<name>.luhive.com/sitemap.xml`. Then
+   URL inspection of `https://<name>.luhive.com/`, Request indexing.
+2. Bing Webmaster Tools: add the club's address (import from Search Console), add the same sitemap.
+3. From `apps/web`: `pnpm indexnow <name>.luhive.com`, look at the list, then again with `--submit`. Repeat after new events.
+4. Check an event in Google's Rich Results Test.
+5. Ask the club to link its address from the Instagram bio, its university or partner pages, and Google Business Profile
+   if it has a place. Links from other sites are what new addresses lack.
+6. After two weeks, look at Search Console, and ask ChatGPT, Claude and Perplexity the questions a visitor would ask.
+
+Nobody can promise a position or an answer. New addresses usually take days to weeks.
 
 ---
 
@@ -321,6 +350,7 @@ had chosen to hold them back and did not ask again. Send Ali each line with its 
 - [ ] **Hidden:** `is_show`, site status, sections without data
 - [ ] **Unconfirmed:** captions, dates, claims, people's agreement
 - [ ] **Not tested,** in plain words
+- [ ] **Search:** `seo` texts confirmed by the club, submission steps of [section 3.7](#37-search-and-ai-assistants) planned
 - [ ] **Every place that shows or links to the club:** hub cards, dashboard links and copy buttons, emails,
       link previews, Instagram bio, the WhatsApp group
 
@@ -376,6 +406,7 @@ Newest at the bottom. Add yours.
 | Local club address redirects in a loop | `APP_URL` was not set | `APP_URL=http://localhost:<port>` |
 | Node scripts cannot open `english.localhost` | Only browsers resolve it | Request `localhost`, or map the name in the script |
 | A draft would have moved a real community's visitors to an untested address | Any status except `off` redirected luhive.com. The first club was new, so nobody noticed | Fixed: only `live` redirects |
+| Search engines were sent to luhive.com from a club address | `robots.txt` and the sitemap were static files, the same on every address | Fixed: they answer by hostname. Open them on a new club address |
 | Every page works but the design was "not finished" | Parts of the prototype were left for a later stage | Show the full page with real content before calling a design done |
 
 ---

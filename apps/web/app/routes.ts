@@ -4,10 +4,16 @@ import {
   route,
   layout,
 } from "@react-router/dev/routes";
+import { CLUB_LANGUAGES } from "./modules/club-site/model/club-content-schema";
 
 export default [
   // Landing page (standalone, no navigation layout)
   index("routes/web/index.tsx"),
+
+  // The home page of a club in its other languages. 404 on luhive.com.
+  ...CLUB_LANGUAGES.map((language) =>
+    route(language, "routes/club/home.tsx", { id: `club-home-${language}` }),
+  ),
 
   // Routes with top navigation layout
   layout("routes/web/layout.tsx", [
@@ -242,6 +248,9 @@ export default [
 
   // Formerly Netlify rewrites and an edge function.
   route("stats.js", "routes/stats.tsx"),
+  // Not static files, because every club address has its own.
+  route("robots.txt", "routes/robots.tsx"),
+  route("sitemap.xml", "routes/sitemap.tsx"),
   route("api/send", "routes/api/send.tsx"),
   route("tools", "routes/tools.tsx"),
   route("tools/*", "routes/tools-proxy.tsx"),

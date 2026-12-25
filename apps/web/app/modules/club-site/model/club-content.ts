@@ -1,14 +1,16 @@
 import type { z } from "zod";
 import {
   type CLUB_LANGUAGES,
-  clubContentBasicsSchema,
-  clubContentSchema,
+  createClubContentSchemas,
   type DECK_DRAWINGS,
   type DECK_TONES,
   httpsUrlSchema,
 } from "~/modules/club-site/model/club-content-schema";
 
-export type ClubContent = z.infer<typeof clubContentSchema>;
+type ClubContentSchemas = ReturnType<typeof createClubContentSchemas>;
+
+/** In one language. */
+export type ClubContent = z.infer<ClubContentSchemas["clubContentSchema"]>;
 export type ClubValue = NonNullable<ClubContent["values"]>[number];
 export type ClubLanguage = (typeof CLUB_LANGUAGES)[number];
 export type DeckTone = (typeof DECK_TONES)[number];
@@ -30,16 +32,46 @@ function buildContentFromCommunity(community: ClubCommunity): ClubContent {
   return { name: community.name, tagline: tagline || undefined };
 }
 
+/** The language of a site that says nothing about languages. */
+export const FALLBACK_LANGUAGE: ClubLanguage = "en";
+
+function readLanguages(storedContent: unknown) {
+  const { clubContentBasicsSchema } = createClubContentSchemas(FALLBACK_LANGUAGE, FALLBACK_LANGUAGE);
+  const basics = clubContentBasicsSchema.safeParse(storedContent).data;
+  const defaultLanguage = basics?.language ?? FALLBACK_LANGUAGE;
+  return { defaultLanguage, languages: basics?.languages ?? [] };
+}
+
+/** The content in the default language, and in every other language the visitor can choose. */
+export function resolveClubContents(storedContent: unknown, community: ClubCommunity) {
+  const { defaultLanguage, languages } = readLanguages(storedContent);
+  const resolveIn = (language: ClubLanguage) =>
+    resolveClubContent(storedContent, community, language, defaultLanguage);
+  const { content, problem } = resolveIn(defaultLanguage);
+  const translations: Partial<Record<ClubLanguage, ClubContent>> = Object.fromEntries(
+    languages
+      .filter((language) => language !== defaultLanguage)
+      .map((language) => [language, { ...resolveIn(language).content, language }]),
+  );
+  return { content, translations, problem };
+}
+
 /** `problem` is set when content is stored but unusable, so the caller can log it. */
 export function resolveClubContent(
   storedContent: unknown,
   community: ClubCommunity,
+  language: ClubLanguage = FALLBACK_LANGUAGE,
+  defaultLanguage: ClubLanguage = language,
 ): { content: ClubContent; problem: string | null } {
   const isEmpty =
     storedContent == null ||
     (typeof storedContent === "object" && Object.keys(storedContent).length === 0);
   if (isEmpty) return { content: buildContentFromCommunity(community), problem: null };
 
+  const { clubContentSchema, clubContentBasicsSchema } = createClubContentSchemas(
+    language,
+    defaultLanguage,
+  );
   const parsed = clubContentSchema.safeParse(storedContent);
   if (parsed.success) return { content: parsed.data, problem: null };
   return {

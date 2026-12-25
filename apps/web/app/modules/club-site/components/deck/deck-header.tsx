@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { ClubLogo } from "~/modules/club-site/components/club-logo";
+import { ClubLanguageMenu } from "~/modules/club-site/components/club-language-menu";
 import { InstagramIcon } from "~/modules/club-site/components/club-icons";
 import {
   focusClassName,
@@ -80,6 +81,10 @@ export function DeckHeader({ brand, viewer, hasPastEvents, hasGallery }: DeckHea
           </a>
         )}
         <div className="flex items-center gap-2.5">
+          <ClubLanguageMenu
+            brand={brand}
+            className={cn(roundButtonClassName, "size-11.5 text-[15px] font-medium")}
+          />
           {instagram && (
             <a
               href={instagram}
@@ -90,7 +95,7 @@ export function DeckHeader({ brand, viewer, hasPastEvents, hasGallery }: DeckHea
                 roundButtonClassName,
                 "size-11.5",
                 // Also in the footer, so it makes room first.
-                viewer?.isManager ? "max-[520px]:hidden" : "max-[370px]:hidden",
+                viewer?.isManager ? "max-[600px]:hidden" : "max-[430px]:hidden",
               )}
             >
               <InstagramIcon className="size-5" />

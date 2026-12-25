@@ -660,7 +660,7 @@ club_sites.template
 - `model/deck-stories.ts` (`buildDeckHome`) joins `content.deck`, the photos and the finished events into
   what the page shows. It is pure. `content.deck` itself is not sent to the browser, because it can hold
   texts for events that are not on the page yet.
-- `model/club-labels.ts` holds the words Luhive puts on the page, in English and Azerbaijani. The home page
+- `model/club-labels.ts` holds the words Luhive puts on the page, in English, Azerbaijani and Russian. The home page
   of `deck` and the header and footer on the shared pages (events, login) use it. `club` still has its
   English words in its components.
 - `isWhatsappHidden` works in two places: `toClubBrand` for the club's own pages, and `withClubSlug` for the data of
@@ -679,6 +679,29 @@ club_sites.template
 - The numbers section (`components/deck/deck-stats.tsx`) is there only when the content has `stats`.
   `server/club-counts.server.ts` counts with the service role and sends only totals. `model/deck-hall.ts` seats
   the members.
+
+- The shared pages and dialogs are white (`--background`), and only the home page has the club's background
+  (`--club-background`). The white fields of the shared components cannot be seen on grey.
+
+### Languages
+
+Built 25 December 2026. No migration: `content.languages` lists what a visitor can choose.
+
+- `model/club-content-schema.ts` reads a text as a string or as one per language. `resolveClubContents` parses the
+  content once for each language, and falls back to the default for a missing text.
+- `server/club-site-middleware.server.ts` reads the choice from `?lang=` (then redirects without it) or from the
+  `club_language` cookie, and puts that language into `clubSite.content`. Loaders need not know about languages.
+- Components ask `useClubLanguage()`, which is `en` on luhive.com. Texts of the shared parts:
+  `auth/model/auth-texts.ts`, `community/model/join-texts.ts`, `hub/model/profile-menu-texts.ts`.
+- Servers still answer in English. `translateAuthError` and `translateJoinMessage` translate the messages they know
+  and leave others as they are, so a changed message must be changed there too.
+- Event pages are still in English, and `routes/web/layout.tsx` marks them with `lang="en"`.
+
+### Umami
+
+Club addresses report to the same Umami website as luhive.com, with the tag `club`, each through its own
+`/api/send` (`shared/lib/analytics/umami-site.ts`). Filter by hostname for one club, or by tag `main` for Luhive
+alone. Only `*.luhive.com` is counted, so local and test addresses never are.
 
 ---
 

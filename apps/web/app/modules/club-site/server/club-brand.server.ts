@@ -1,3 +1,4 @@
+import { FALLBACK_LANGUAGE } from "~/modules/club-site/model/club-content";
 import type { ClubBrand, ClubSite } from "~/modules/club-site/model/club-site.types";
 import {
   buildClubThemeCss,
@@ -8,10 +9,12 @@ import {
 export function toClubBrand(clubSite: ClubSite): ClubBrand {
   const { content, template } = clubSite;
   return {
+    hostname: clubSite.hostname,
     communitySlug: clubSite.communitySlug,
     communityName: clubSite.communityName,
     displayName: content.shortName ?? clubSite.communityName,
-    language: content.language ?? "en",
+    language: content.language ?? FALLBACK_LANGUAGE,
+    languages: content.languages ?? [],
     logoUrl: clubSite.logoUrl,
     socialLinks: {
       ...clubSite.socialLinks,

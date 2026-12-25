@@ -27,6 +27,7 @@ const clubSite: ClubSite = {
   status: "live",
   template: "club",
   content: { name: "Club" },
+  translations: {},
 };
 
 /** Follows redirects between the two addresses, as a browser does. */
@@ -112,5 +113,28 @@ describe("clubSiteMiddleware", () => {
     for (const origin of [CLUB_ORIGIN, LUHIVE_ORIGIN]) {
       for (const path of paths) await expect(visit(`${origin}${path}`, status)).resolves.toBeDefined();
     }
+  });
+
+  it("remembers the language chosen on a club's address, on the same page", async () => {
+    const site: ClubSite = { ...clubSite, content: { name: "Klub", languages: ["az", "en"] } };
+    vi.resetModules();
+    vi.mocked(findClubSite).mockResolvedValue(site);
+    const { clubSiteMiddleware } = await import(
+      "~/modules/club-site/server/club-site-middleware.server"
+    );
+    const send = async (url: string, method = "GET") => {
+      const args = { request: new Request(url, { method }), context: new RouterContextProvider() };
+      return (await clubSiteMiddleware(
+        args as unknown as Parameters<typeof clubSiteMiddleware>[0],
+        async () => new Response("page"),
+      )) as Response;
+    };
+
+    const response = await send(`${CLUB_ORIGIN}/talk?a=1&lang=en`);
+    expect(response.status).toBe(302);
+    expect(response.headers.get("Location")).toBe("/talk?a=1");
+    expect(response.headers.get("Set-Cookie")).toContain("club_language=en; Path=/");
+    expect((await send(`${CLUB_ORIGIN}/talk?lang=ru`)).status).toBe(200);
+    expect((await send(`${CLUB_ORIGIN}/talk?lang=en`, "POST")).status).toBe(200);
   });
 });

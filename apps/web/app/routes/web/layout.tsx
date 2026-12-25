@@ -129,6 +129,8 @@ export default function TopNavigationLayout() {
 					/>
 				)}
 				<main
+					// The pages in here are in English, also on a club site in another language.
+					lang={clubBrand && clubBrand.language !== "en" ? "en" : undefined}
 					className={
 						isFocusedRoute
 							? "flex-1"

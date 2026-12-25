@@ -40,7 +40,7 @@ export function buildDeckStats({
   return { ...stats, certificateCount: orNull(counts.certificateCount), eventDays };
 }
 
-/** "1,234", or "1 234" in Azerbaijani. Written here for the same reason as the month names. */
+/** "1,234" in English, "1 234" in Azerbaijani and Russian. Written here for the same reason as the month names. */
 export function formatCount(count: number, language: ClubLanguage): string {
-  return String(count).replace(/\B(?=(\d{3})+$)/g, language === "az" ? "\u00a0" : ",");
+  return String(count).replace(/\B(?=(\d{3})+$)/g, language === "en" ? "," : "\u00a0");
 }

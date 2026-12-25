@@ -19,6 +19,7 @@ import {
 import { toClubBrand } from "~/modules/club-site/server/club-brand.server";
 import { clubSiteContext } from "~/modules/club-site/server/club-site-context.server";
 import { clubSiteMiddleware } from "~/modules/club-site/server/club-site-middleware.server";
+import { getUmamiSite } from "~/shared/lib/analytics/umami-site";
 import { analytics } from "~/shared/lib/analytics/analytics";
 import { readFirstTouchSource } from "~/shared/lib/first-touch.server";
 import { sharedCacheGuardMiddleware } from "~/shared/lib/http/shared-cache-guard.server";
@@ -82,6 +83,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const viewportContent = useViewportContent();
   const rootData = useRouteLoaderData<typeof loader>("root");
+  const umamiSite = getUmamiSite(rootData?.clubBrand?.hostname);
 
   useEffect(() => {
     analytics.trackPageView(location.pathname);
@@ -92,7 +94,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <html lang="en" {...{ [CLUB_SLUG_ATTRIBUTE]: rootData?.clubBrand?.communitySlug }}>
+    <html lang={rootData?.clubBrand?.language ?? "en"} {...{ [CLUB_SLUG_ATTRIBUTE]: rootData?.clubBrand?.communitySlug }}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content={viewportContent} />
@@ -104,9 +106,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
           defer
           src="/stats.js"
           data-website-id="f5c72579-b361-4002-bda5-bd5ffb7e247d"
-          data-host-url="https://luhive.com"
-          data-tag="main"
-          data-domains="luhive.com"
+          data-host-url={umamiSite.hostUrl}
+          data-tag={umamiSite.tag}
+          data-domains={umamiSite.domains}
           data-performance="true"
         />
       </head>

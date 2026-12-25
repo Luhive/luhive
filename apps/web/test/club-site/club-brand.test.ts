@@ -13,6 +13,7 @@ const clubSite: ClubSite = {
   status: "live",
   template: "club",
   content: { name: "Big headline" },
+  translations: {},
 };
 
 describe("toClubBrand", () => {

@@ -38,11 +38,13 @@ import { Input } from "~/shared/components/ui/input"
 import { Spinner } from "~/shared/components/ui/spinner"
 import { useFetcher, useRevalidator, useSubmit, useNavigation, useNavigate } from "react-router"
 import {
-  guestJoinSchema,
-  memberJoinSchema,
+  buildGuestJoinSchema,
+  buildMemberJoinSchema,
   type GuestJoinFormValues,
   type MemberJoinFormValues,
 } from "~/modules/community/model/registration-schema"
+import { JOIN_TEXTS, translateJoinMessage } from "~/modules/community/model/join-texts"
+import { useClubLanguage } from "~/modules/club-site/hooks/use-club-language"
 import { toast } from "sonner"
 import { OtpInputInline } from "~/modules/auth/components/otp-input-inline";
 
@@ -88,6 +90,8 @@ export function JoinCommunityForm({
   trigger,
   returnTo,
 }: JoinCommunityFormProps) {
+  const language = useClubLanguage();
+  const t = JOIN_TEXTS[language];
   const [open, setOpen] = React.useState(false);
   const isMobile = useIsMobile();
   const isInAppBrowser = useIsInAppBrowser();
@@ -106,7 +110,7 @@ export function JoinCommunityForm({
   const lastProcessedFetcherDataRef = React.useRef<unknown>(null);
 
   const guestForm = useForm<GuestJoinFormValues>({
-    resolver: zodResolver(guestJoinSchema),
+    resolver: zodResolver(buildGuestJoinSchema(t.fieldErrors)),
     defaultValues: {
       name: "",
       surname: "",
@@ -117,7 +121,7 @@ export function JoinCommunityForm({
   });
 
   const memberForm = useForm<MemberJoinFormValues>({
-    resolver: zodResolver(memberJoinSchema),
+    resolver: zodResolver(buildMemberJoinSchema(t.fieldErrors)),
     defaultValues: {
       communityId: communityId,
     },
@@ -201,14 +205,18 @@ export function JoinCommunityForm({
     if (lastProcessedFetcherDataRef.current === joinFetcher.data) return;
     lastProcessedFetcherDataRef.current = joinFetcher.data;
     if (data.success) {
-      toast.success(data.message || "Success!");
+      toast.success(
+        data.message ? translateJoinMessage(data.message, language) : t.success,
+      );
       setOpen(false);
       memberForm.reset();
       revalidator.revalidate();
     } else if (data.error) {
-      toast.error(data.error);
+      toast.error(translateJoinMessage(data.error, language));
     }
   }, [
+    language,
+    t,
     isLoggedIn,
     joinFetcher.state,
     joinFetcher.data,
@@ -228,9 +236,9 @@ export function JoinCommunityForm({
     }
 
     if (data.error) {
-      toast.error(data.error);
+      toast.error(translateJoinMessage(data.error, language));
     }
-  }, [guestForm, signupFetcher.data, signupFetcher.state]);
+  }, [guestForm, language, signupFetcher.data, signupFetcher.state]);
 
   React.useEffect(() => {
     const data = checkEmailFetcher.data;
@@ -246,9 +254,9 @@ export function JoinCommunityForm({
       return;
     }
     if (data.error) {
-      setEmailStepError(data.error);
+      setEmailStepError(translateJoinMessage(data.error, language));
     }
-  }, [checkEmailFetcher.data, checkEmailFetcher.state, guestForm]);
+  }, [checkEmailFetcher.data, checkEmailFetcher.state, guestForm, language]);
 
   React.useEffect(() => {
     if (open) return;
@@ -273,7 +281,7 @@ export function JoinCommunityForm({
       <span className="flex w-full items-center justify-between gap-3">
         <span className="flex items-center gap-2">
           <UserCheck className="h-4 w-4 opacity-90 text-primary" />
-          <span className="text-primary font-semibold">Joined</span>
+          <span className="text-primary font-semibold">{t.joined}</span>
         </span>
       </span>
     </Button>
@@ -282,18 +290,18 @@ export function JoinCommunityForm({
       <span className="flex w-full items-center justify-between gap-3">
         <span className="flex items-center gap-2">
           <Users className="h-4 w-4 opacity-90 text-foreground" />
-          <span className="text-foreground">Join Our Community</span>
+          <span className="text-foreground">{t.joinTrigger}</span>
         </span>
       </span>
     </Button>
   );
 
-  const consentMessage = `By joining ${communityName}, you agree to email notifications. Unsubscribe anytime.`;
+  const consentMessage = t.consent(communityName);
 
   const headerDescription = isMember
-    ? "You are currently a member of this community."
+    ? t.memberDescription
     : isLoggedIn
-      ? "Review the details below and confirm to join our community."
+      ? t.confirmDescription
       : null;
 
   const handleContinueWithEmail = () => {
@@ -302,7 +310,7 @@ export function JoinCommunityForm({
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!trimmedEmail || !emailRegex.test(trimmedEmail)) {
-      setEmailStepError("Please enter a valid email address.");
+      setEmailStepError(t.enterValidEmail);
       return;
     }
 
@@ -320,10 +328,7 @@ export function JoinCommunityForm({
   const LeaveConfirmationContent = () => (
     <div className="space-y-4">
       <div className="rounded-lg bg-muted/50 p-4 text-sm text-muted-foreground">
-        <p>
-          Are you sure you want to leave {communityName}? You will no longer
-          receive updates about events and announcements.
-        </p>
+        <p>{t.leaveQuestion(communityName)}</p>
       </div>
 
       {isMobile ? (
@@ -337,18 +342,18 @@ export function JoinCommunityForm({
             {isSubmitting ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Leaving...
+                {t.leaving}
               </>
             ) : (
               <>
                 <LogOut className="mr-2 h-4 w-4" />
-                Leave Community
+                {t.leave}
               </>
             )}
           </Button>
           <DrawerClose asChild>
             <Button variant="outline" disabled={isSubmitting}>
-              Cancel
+              {t.cancel}
             </Button>
           </DrawerClose>
         </DrawerFooter>
@@ -360,7 +365,7 @@ export function JoinCommunityForm({
             onClick={() => setOpen(false)}
             disabled={isSubmitting}
           >
-            Cancel
+            {t.cancel}
           </Button>
           <Button
             onClick={handleLeave}
@@ -370,12 +375,12 @@ export function JoinCommunityForm({
             {isSubmitting ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Leaving...
+                {t.leaving}
               </>
             ) : (
               <>
                 <LogOut className="mr-2 h-4 w-4" />
-                Leave Community
+                {t.leave}
               </>
             )}
           </Button>
@@ -393,7 +398,7 @@ export function JoinCommunityForm({
       >
         {userEmail && (
           <div className="space-y-2">
-            <FormLabel>Your Email</FormLabel>
+            <FormLabel>{t.yourEmail}</FormLabel>
             <Input
               type="email"
               value={userEmail}
@@ -411,15 +416,15 @@ export function JoinCommunityForm({
               {isSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Joining...
+                  {t.joining}
                 </>
               ) : (
-                "Join Community"
+                t.join
               )}
             </Button>
             <DrawerClose asChild>
               <Button variant="outline" disabled={isSubmitting}>
-                Cancel
+                {t.cancel}
               </Button>
             </DrawerClose>
           </DrawerFooter>
@@ -431,16 +436,16 @@ export function JoinCommunityForm({
               onClick={() => setOpen(false)}
               disabled={isSubmitting}
             >
-              Cancel
+              {t.cancel}
             </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Joining...
+                  {t.joining}
                 </>
               ) : (
-                "Join Community"
+                t.join
               )}
             </Button>
           </div>
@@ -491,14 +496,14 @@ export function JoinCommunityForm({
                 d="M43.611 20.083H42V20H24v8h11.303c-1.018 2.977-3.279 5.308-6.093 6.443l.001-.001 6.173 5.234C34.84 40.782 43 36 43 24c0-1.341-.147-2.652-.432-3.917z"
               />
             </svg>
-            {isSubmittingOAuth ? <Spinner /> : "Continue with Google"}
+            {isSubmittingOAuth ? <Spinner aria-label={t.loading} /> : t.continueWithGoogle}
           </Button>
           {isInAppBrowser ? <GoogleInAppBrowserHint /> : null}
         </div>
 
         <div className="my-4 flex items-center gap-4">
           <div className="h-px flex-1 bg-border" />
-          <span className="text-xs text-muted-foreground">or</span>
+          <span className="text-xs text-muted-foreground">{t.or}</span>
           <div className="h-px flex-1 bg-border" />
         </div>
 
@@ -510,8 +515,8 @@ export function JoinCommunityForm({
               <FormControl>
                 <Input
                   type="email"
-                  placeholder="Email"
-                  aria-label="Email"
+                  placeholder={t.email}
+                  aria-label={t.email}
                   {...field}
                   onChange={(event) => {
                     field.onChange(event.target.value);
@@ -538,7 +543,7 @@ export function JoinCommunityForm({
             disabled={isCheckingEmail || isSubmittingOAuth}
             className="w-full"
           >
-            {isCheckingEmail ? <Spinner /> : "Continue with Email"}
+            {isCheckingEmail ? <Spinner aria-label={t.loading} /> : t.continueWithEmail}
           </Button>
         )}
 
@@ -557,7 +562,7 @@ export function JoinCommunityForm({
                 render={({ field }) => (
                   <FormItem>
                     <FormControl>
-                      <Input placeholder="Name" aria-label="Name" {...field} />
+                      <Input placeholder={t.name} aria-label={t.name} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -571,8 +576,8 @@ export function JoinCommunityForm({
                   <FormItem>
                     <FormControl>
                       <Input
-                        placeholder="Surname"
-                        aria-label="Surname"
+                        placeholder={t.surname}
+                        aria-label={t.surname}
                         {...field}
                       />
                     </FormControl>
@@ -589,8 +594,8 @@ export function JoinCommunityForm({
                     <FormControl>
                       <Input
                         type="password"
-                        placeholder="Password"
-                        aria-label="Password"
+                        placeholder={t.password}
+                        aria-label={t.password}
                         {...field}
                       />
                     </FormControl>
@@ -601,13 +606,16 @@ export function JoinCommunityForm({
 
               {signupFetcher.data?.fieldErrors?.password && (
                 <p className="text-sm text-destructive">
-                  {signupFetcher.data.fieldErrors.password[0]}
+                  {translateJoinMessage(
+                    signupFetcher.data.fieldErrors.password[0],
+                    language,
+                  )}
                 </p>
               )}
 
               {signupFetcher.data?.error && (
                 <p className="text-sm text-destructive">
-                  {signupFetcher.data.error}
+                  {translateJoinMessage(signupFetcher.data.error, language)}
                 </p>
               )}
 
@@ -619,9 +627,9 @@ export function JoinCommunityForm({
                     className="w-full"
                   >
                     {isSubmittingGuestSignup ? (
-                      <Spinner />
+                      <Spinner aria-label={t.loading} />
                     ) : (
-                      "Continue to Verify"
+                      t.continueToVerify
                     )}
                   </Button>
                 </DrawerFooter>
@@ -631,7 +639,11 @@ export function JoinCommunityForm({
                   disabled={isSubmittingOAuth || isSubmittingGuestSignup}
                   className="w-full"
                 >
-                  {isSubmittingGuestSignup ? <Spinner /> : "Continue to Verify"}
+                  {isSubmittingGuestSignup ? (
+                    <Spinner aria-label={t.loading} />
+                  ) : (
+                    t.continueToVerify
+                  )}
                 </Button>
               )}
             </div>
@@ -658,10 +670,10 @@ export function JoinCommunityForm({
               }
             >
               {isMember
-                ? `Leave ${communityName}`
+                ? t.leaveTitle(communityName)
                 : !isLoggedIn && guestStep === "otp"
-                  ? "Verify your email"
-                  : `Join ${communityName}`}
+                  ? t.verifyTitle
+                  : t.joinTitle(communityName)}
             </DrawerTitle>
             {headerDescription && (
               <DrawerDescription className="">
@@ -680,7 +692,7 @@ export function JoinCommunityForm({
                 communityId={communityId}
                 returnTo={returnTo}
                 onSuccess={() => {
-                  toast.success(`Welcome to ${communityName}!`);
+                  toast.success(t.welcome(communityName));
                   setOpen(false);
                   navigate(window.location.pathname + window.location.search, {
                     replace: true,
@@ -709,10 +721,10 @@ export function JoinCommunityForm({
             }
           >
             {isMember
-              ? `Leave ${communityName}`
+              ? t.leaveTitle(communityName)
               : !isLoggedIn && guestStep === "otp"
-                ? "Verify your email"
-                : `Join ${communityName}`}
+                ? t.verifyTitle
+                : t.joinTitle(communityName)}
           </DialogTitle>
           {headerDescription && (
             <DialogDescription>{headerDescription}</DialogDescription>
@@ -728,7 +740,7 @@ export function JoinCommunityForm({
             communityId={communityId}
             returnTo={returnTo}
             onSuccess={() => {
-              toast.success(`Welcome to ${communityName}!`);
+              toast.success(t.welcome(communityName));
               setOpen(false);
               navigate(window.location.pathname + window.location.search, {
                 replace: true,

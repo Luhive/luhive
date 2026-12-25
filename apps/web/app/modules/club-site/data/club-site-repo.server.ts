@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { readClubSocialLinks, resolveClubContent } from "~/modules/club-site/model/club-content";
+import { readClubSocialLinks, resolveClubContents } from "~/modules/club-site/model/club-content";
 import type {
   ClubSite,
   ClubSiteStatus,
@@ -33,7 +33,7 @@ export async function findClubSite(
   if (communityError) throw new Error(communityError.message);
   if (!community) return null;
 
-  const { content, problem } = resolveClubContent(site.content, community);
+  const { content, translations, problem } = resolveClubContents(site.content, community);
   if (problem) console.error("Invalid club site content:", hostname, problem);
 
   return {
@@ -48,6 +48,7 @@ export async function findClubSite(
     status: site.status as ClubSiteStatus,
     template: toClubTemplate(site.template),
     content,
+    translations,
   };
 }
 

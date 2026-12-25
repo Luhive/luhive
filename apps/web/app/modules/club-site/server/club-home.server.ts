@@ -23,7 +23,7 @@ import {
   mergeClubEvents,
   mergePastEvents,
 } from "~/modules/club-site/model/club-events";
-import type { ClubLanguage } from "~/modules/club-site/model/club-content";
+import type { ClubContent, ClubLanguage } from "~/modules/club-site/model/club-content";
 import type {
   ClubEvent,
   ClubEventCard,
@@ -124,10 +124,12 @@ function hasShowableDate(event: ClubPastEvent) {
 async function listClubPhotoCards(
   communityId: string,
   language: ClubLanguage,
+  photoAlts: ClubContent["photoAlts"],
 ): Promise<ClubPhoto[]> {
   const photos = await listClubPhotos(createServiceRoleClient(), communityId);
   return photos.map(({ takenOn, ...photo }) => ({
     ...photo,
+    alt: photoAlts?.[photo.id] ?? photo.alt,
     dateLabel: formatClubPhotoDate(takenOn, language),
   }));
 }
@@ -162,7 +164,7 @@ export async function loadClubHome({
 }): Promise<ClubHome> {
   const { communityId, template } = clubSite;
   // The page gets the built deck. The stored one can hold texts for events not on the page yet.
-  const { deck: deckContent, ...content } = clubSite.content;
+  const { deck: deckContent, photoAlts, ...content } = clubSite.content;
   const language = content.language ?? "en";
   const now = new Date();
   const isDeck = template === "deck";
@@ -175,7 +177,7 @@ export async function loadClubHome({
         nextMeetupLabel: null,
         nextEvent: null,
       }),
-      orFallback("photos", listClubPhotoCards(communityId, language), []),
+      orFallback("photos", listClubPhotoCards(communityId, language, photoAlts), []),
       isDeck ? listClubPastEvents(supabase, communityId, now) : [],
       isDeck && content.stats ? loadClubCounts(communityId, now) : null,
     ]);

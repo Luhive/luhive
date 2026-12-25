@@ -25,7 +25,10 @@ export type ClubSite = {
   hostname: string;
   status: ClubSiteStatus;
   template: ClubTemplate;
+  /** In the visitor's language once the request has passed `clubSiteMiddleware`. */
   content: ClubContent;
+  /** The other languages a visitor can choose. */
+  translations: Partial<Record<ClubLanguage, ClubContent>>;
 };
 
 /** Enough to link to a club's own address. */
@@ -33,11 +36,14 @@ export type ClubAddress = Pick<ClubSite, "communitySlug" | "hostname">;
 
 /** What every page on a club address needs to look like the club. Sent to the browser. */
 export type ClubBrand = {
+  hostname: string;
   communitySlug: string;
   communityName: string;
   /** The club's short name, or the community's name when it has none. */
   displayName: string;
   language: ClubLanguage;
+  /** The languages to choose from. Empty when there is only one. */
+  languages: ClubLanguage[];
   logoUrl: string | null;
   socialLinks: ClubSocialLinks;
   /** Fonts and colours, built on the server from checked values. */

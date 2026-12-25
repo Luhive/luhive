@@ -3,6 +3,8 @@ import { Link, useFetcher } from "react-router";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Eye, EyeOff, XIcon } from "lucide-react";
 import LuhiveLogo from "~/assets/images/LuhiveLogo.svg";
+import { AUTH_TEXTS, translateAuthError } from "~/modules/auth/model/auth-texts";
+import { useClubLanguage } from "~/modules/club-site/hooks/use-club-language";
 import { GoogleInAppBrowserHint } from "~/shared/components/google-in-app-browser-hint";
 import { Button } from "~/shared/components/ui/button";
 import {
@@ -37,8 +39,8 @@ export function SignInOverlay({
 	open,
 	onOpenChange,
 	returnTo,
-	title = "Sign in to continue",
-	description = "Free. Your Luhive account works across every page and event.",
+	title,
+	description,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
@@ -47,6 +49,8 @@ export function SignInOverlay({
 	title?: string;
 	description?: string;
 }) {
+	const language = useClubLanguage();
+	const t = AUTH_TEXTS[language];
 	const emailId = useId();
 	const passwordId = useId();
 	const fetcher = useFetcher<LoginResult>();
@@ -68,9 +72,11 @@ export function SignInOverlay({
 							<img src={LuhiveLogo} alt="" className="size-7" />
 						</span>
 						<DialogTitle className="text-xl leading-tight font-bold">
-							{title}
+							{title ?? t.overlayTitle}
 						</DialogTitle>
-						<DialogDescription>{description}</DialogDescription>
+						<DialogDescription>
+							{description ?? t.overlayDescription}
+						</DialogDescription>
 					</div>
 
 					<div className="grid gap-2">
@@ -112,7 +118,7 @@ export function SignInOverlay({
 												d="M43.611 20.083H42V20H24v8h11.303c-1.018 2.977-3.279 5.308-6.093 6.443l.001-.001 6.173 5.234C34.84 40.782 43 36 43 24c0-1.341-.147-2.652-.432-3.917z"
 											/>
 										</svg>
-										Continue with Google
+										{t.continueWithGoogle}
 									</>
 								)}
 							</Button>
@@ -122,7 +128,7 @@ export function SignInOverlay({
 
 					<div className="flex items-center gap-4">
 						<div className="h-px flex-1 bg-border" />
-						<span className="text-xs text-muted-foreground">or</span>
+						<span className="text-xs text-muted-foreground">{t.or}</span>
 						<div className="h-px flex-1 bg-border" />
 					</div>
 
@@ -134,24 +140,24 @@ export function SignInOverlay({
 						<input type="hidden" name="intent" value="password" />
 						<input type="hidden" name="returnTo" value={returnTo} />
 						<div className="grid gap-2">
-							<Label htmlFor={emailId}>Email</Label>
+							<Label htmlFor={emailId}>{t.email}</Label>
 							<Input
 								id={emailId}
 								name="email"
 								type="email"
 								autoComplete="email"
-								placeholder="Email"
+								placeholder={t.email}
 								required
 							/>
 						</div>
 						<div className="grid gap-2">
 							<div className="flex items-center justify-between">
-								<Label htmlFor={passwordId}>Password</Label>
+								<Label htmlFor={passwordId}>{t.password}</Label>
 								<Link
 									to={Routes.auth.forgotPassword}
 									className="text-xs text-muted-foreground hover:underline"
 								>
-									Forgot your password?
+									{t.forgotPasswordLink}
 								</Link>
 							</div>
 							<div className="relative">
@@ -160,14 +166,14 @@ export function SignInOverlay({
 									name="password"
 									type={showPassword ? "text" : "password"}
 									autoComplete="current-password"
-									placeholder="Password"
+									placeholder={t.password}
 									className="pr-10"
 									required
 								/>
 								<button
 									type="button"
 									onClick={() => setShowPassword((shown) => !shown)}
-									aria-label={showPassword ? "Hide password" : "Show password"}
+									aria-label={showPassword ? t.hidePassword : t.showPassword}
 									className="absolute top-1/2 right-3 -translate-y-1/2 rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
 								>
 									{showPassword ? (
@@ -180,27 +186,27 @@ export function SignInOverlay({
 						</div>
 						{error ? (
 							<p role="alert" className="text-sm text-destructive">
-								{error}
+								{translateAuthError(error, language)}
 							</p>
 						) : null}
 						<Button type="submit" disabled={busy}>
-							{busy && intent === "password" ? <Spinner /> : "Log in"}
+							{busy && intent === "password" ? <Spinner /> : t.logIn}
 						</Button>
 					</fetcher.Form>
 
 					<p className="text-center text-sm text-muted-foreground">
-						No account?{" "}
+						{t.noAccount}{" "}
 						<Link
 							to={`${Routes.signup}?returnTo=${encodeURIComponent(returnTo)}`}
 							className="underline"
 						>
-							Sign up
+							{t.signUp}
 						</Link>
 					</p>
 
 					<DialogPrimitive.Close className="absolute top-4 right-4 rounded-sm text-muted-foreground opacity-70 outline-none hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50">
 						<XIcon className="size-4" />
-						<span className="sr-only">Close</span>
+						<span className="sr-only">{t.close}</span>
 					</DialogPrimitive.Close>
 				</DialogPrimitive.Content>
 			</DialogPortal>

@@ -7,6 +7,8 @@ import { Spinner } from "~/shared/components/ui/spinner";
 import { toast } from "sonner";
 import type { OtpVerifySuccessResult } from "~/modules/auth/model/otp.types";
 import { OtpSpamHint } from "~/modules/auth/components/otp-spam-hint";
+import { AUTH_TEXTS, translateAuthError } from "~/modules/auth/model/auth-texts";
+import { useClubLanguage } from "~/modules/club-site/hooks/use-club-language";
 import type { EventPageUserState } from "~/modules/events/model/event-detail-view.types";
 import type { Profile } from "~/shared/models/entity.types";
 
@@ -75,6 +77,8 @@ export function OtpInputInline({
 }: OtpInputInlineProps) {
   const verifyFetcher = useFetcher<VerifyFetcherData>();
   const resendFetcher = useFetcher<ResendFetcherData>();
+  const language = useClubLanguage();
+  const t = AUTH_TEXTS[language];
   const [otpValue, setOtpValue] = useState("");
   const [displayError, setDisplayError] = useState<string | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS);
@@ -109,7 +113,11 @@ export function OtpInputInline({
     }
 
     if (resendFetcher.data.success) {
-      toast.success(resendFetcher.data.message || "A new code was sent.");
+      toast.success(
+        resendFetcher.data.message
+          ? translateAuthError(resendFetcher.data.message, language)
+          : t.newCodeSent,
+      );
       setOtpValue("");
       setDisplayError(null);
       autoSubmittedTokenRef.current = "";
@@ -119,7 +127,7 @@ export function OtpInputInline({
     }
 
     if (resendFetcher.data.error) {
-      toast.error(resendFetcher.data.error);
+      toast.error(translateAuthError(resendFetcher.data.error, language));
     }
   }, [resendFetcher.data]);
 
@@ -280,7 +288,7 @@ export function OtpInputInline({
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground text-center">
-        We sent a 6-digit code to <span className="font-medium text-foreground">{email}</span>.
+        {t.codeSentInlineBefore}<span className="font-medium text-foreground">{email}</span>{t.codeSentInlineAfter}
       </p>
       <OtpSpamHint />
 
@@ -306,7 +314,7 @@ export function OtpInputInline({
       </div>
 
       {displayError && (
-        <p className="text-sm text-destructive text-center">{displayError}</p>
+        <p className="text-sm text-destructive text-center">{translateAuthError(displayError, language)}</p>
       )}
 
       <Button
@@ -318,11 +326,11 @@ export function OtpInputInline({
         {isVerifying ? (
           <Spinner />
         ) : otpValue.length === OTP_LENGTH ? (
-          "Paste Code"
+          t.pasteCode
         ) : (
           <>
             <ClipboardPaste className="h-4 w-4 mr-2" />
-            Paste Code
+            {t.pasteCode}
           </>
         )}
       </Button>
@@ -337,10 +345,10 @@ export function OtpInputInline({
           className="text-muted-foreground text-sm"
         >
           {isResending
-            ? "Sending..."
+            ? t.sending
             : secondsLeft > 0
-              ? `Resend code in ${secondsLeft}s`
-              : "Resend code"}
+              ? t.resendCodeIn(secondsLeft)
+              : t.resendCode}
         </Button>
       </div>
     </div>

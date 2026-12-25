@@ -1,10 +1,12 @@
 import { Link } from "react-router";
+import { ClubLanguageMenu } from "~/modules/club-site/components/club-language-menu";
 import { ClubLogo } from "~/modules/club-site/components/club-logo";
 import { CLUB_LABELS } from "~/modules/club-site/model/club-labels";
 import type { ClubBrand } from "~/modules/club-site/model/club-site.types";
 import { HubProfileMenu } from "~/modules/hub/components/hub-profile-menu";
 import type { HubViewer } from "~/modules/hub/model/hub-types";
 import { Routes } from "~/shared/lib/routing/routes";
+import { cn } from "~/shared/lib/utils/cn";
 
 const linkClassName =
   "shrink-0 outline-offset-3 focus-visible:outline-2 focus-visible:outline-(--club-primary)";
@@ -57,6 +59,10 @@ export function ClubHeader({ brand, viewer, isManager, hasGallery = true }: Club
             {labels.dashboard}
           </a>
         )}
+        <ClubLanguageMenu
+          brand={brand}
+          className={cn(linkClassName, "min-h-11 min-w-11 cursor-pointer")}
+        />
         {viewer ? (
           <HubProfileMenu viewer={viewer} />
         ) : (

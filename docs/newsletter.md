@@ -4,8 +4,9 @@ A form on every blog page (`docs/blog.md`), in English and Azerbaijani: leave an
 recap is out. It stores the signup and sends a short welcome email. Nothing sends the newsletter itself yet.
 
 - **Card**: floats at the bottom after 400 px of scrolling. On phones it is one line that opens into the form.
-  It goes away while the main button or the form at the end of the page is on the screen. Closing it (also with
-  Escape) or signing up keeps it away on that device for a year. Safari may forget this after a week without a visit.
+  It goes away while the main button or the form at the end of the page is on the screen. It cannot
+  be closed: the minus (or Escape) turns it into a round button in the corner, and it starts that way on this
+  device from then on. Signing up hides it there for a year. Safari may forget both after a week without a visit.
 - **End of the page**: the same form, always there. It works without JavaScript.
 
 ## Go live

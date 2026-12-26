@@ -1,6 +1,7 @@
 import type { ActionFunctionArgs } from "react-router";
 import { createClient } from "~/shared/lib/supabase/server";
 import * as HackathonTeams from "~/modules/events/server/hackathon-team.server";
+import { announceEventToSearch } from "~/modules/events/server/event-search-notice.server";
 import { notifyNewEvent } from "~/modules/events/server/notify-new-event.server";
 import { saveEventReminders } from "~/modules/events/server/event-reminders.server";
 import { GoogleMaps } from "~/modules/events/utils/google-maps";
@@ -219,6 +220,9 @@ export async function eventCreateAction({
   if (reminderTimes && reminderTimes.length > 0) {
     await saveEventReminders(newEvent.id, reminderTimes, reminderMessage || null);
   }
+
+  // Not awaited: a slow search engine must not hold up the save.
+  void announceEventToSearch(newEvent.id);
 
   if (status === "published") {
     try {

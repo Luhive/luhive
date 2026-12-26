@@ -177,6 +177,7 @@ export default [
     "api/events/payment-instructions",
     "routes/api/events/payment-instructions.tsx",
   ),
+  route("api/events/search-notice", "routes/api/events/search-notice.tsx"),
   route("api/events/schedule-update", "routes/api/events/schedule-update.tsx"),
   route("api/events/send-reminders", "routes/api/events/send-reminders.tsx"),
   route("api/join-community", "routes/api/join-community.tsx"),

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-  <!-- Static public routes -->
+  <!-- Pages that are not in the database. The hub, communities and events are added in
+       app/modules/hub/model/luhive-sitemap.ts. Leave out <lastmod> when the date is not known. -->
   <url>
     <loc>https://luhive.com/</loc>
-    <lastmod>2025-01-27</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
@@ -38,40 +38,9 @@
     </image:image>
   </url>
   <url>
-    <loc>https://luhive.com/login</loc>
-    <lastmod>2025-01-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://luhive.com/signup</loc>
-    <lastmod>2025-01-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://luhive.com/create-community</loc>
-    <lastmod>2025-01-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://luhive.com/forgot-password</loc>
-    <lastmod>2025-01-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://luhive.com/auth/verify</loc>
-    <lastmod>2025-01-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://luhive.com/auth/forgot-password</loc>
-    <lastmod>2025-01-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://luhive.com/directory/inmerge-2026</loc>
@@ -81,14 +50,4 @@
     <loc>https://luhive.com/tools/ics-generator</loc>
     <lastmod>2026-08-02</lastmod>
   </url>
-  
-  <!-- 
-    Note: Dynamic routes should be generated server-side:
-    - /c/:slug (community pages)
-    - /c/:slug/events (event listing pages)
-    - /c/:slug/:eventSlug (individual event pages)
-    
-    These routes require database queries to generate URLs dynamically.
-    Consider implementing a server-side sitemap generation endpoint.
-  -->
 </urlset>

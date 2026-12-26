@@ -1,4 +1,3 @@
-import type { MetaDescriptor } from "react-router";
 import type { ClubLanguage } from "~/modules/club-site/model/club-content";
 import { toClubHomePath } from "~/modules/club-site/model/club-language";
 import { toClubPath } from "~/modules/club-site/model/club-site-paths";
@@ -82,8 +81,4 @@ export function findBrandInMatches(matches: (MetaMatch | undefined)[] | undefine
   const root = matches?.find((match) => match?.id === "root");
   const rootData = (root?.loaderData ?? root?.data) as { clubBrand?: ClubBrand | null } | undefined;
   return rootData?.clubBrand ?? null;
-}
-
-export function toStructuredDataTag(...nodes: object[]): MetaDescriptor {
-  return { "script:ld+json": { "@context": "https://schema.org", "@graph": nodes } };
 }

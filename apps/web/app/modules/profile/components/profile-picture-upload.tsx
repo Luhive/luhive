@@ -95,7 +95,7 @@ export function ProfilePictureUpload({
           const supabase = createClient();
           const { error: dbError } = await supabase
             .from("communities")
-            .update({ logo_url: result.url })
+            .update({ logo_url: result.url, updated_at: new Date().toISOString() })
             .eq("slug", communitySlug);
 
           if (dbError) {

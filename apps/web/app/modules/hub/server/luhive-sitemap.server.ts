@@ -6,8 +6,8 @@ import {
   listSitemapCommunities,
 } from "~/modules/hub/data/luhive-sitemap-repo.server";
 import { buildLuhiveSitemap } from "~/modules/hub/model/luhive-sitemap";
-import { listPublishedRecaps } from "~/modules/recaps/data/recap-repo.server";
-import { buildRecapSitemapElements } from "~/modules/recaps/model/recap-sitemap";
+import { listPublishedPosts } from "~/modules/blog/data/blog-repo.server";
+import { buildBlogSitemapElements } from "~/modules/blog/model/blog-sitemap";
 import { createServiceRoleClient } from "~/shared/lib/supabase/server";
 import type { Database } from "~/shared/models/database.types";
 
@@ -22,6 +22,6 @@ export async function createLuhiveSitemap(supabase: SupabaseClient<Database>) {
     communities,
     events,
     movedCommunityIds,
-    recapElements: buildRecapSitemapElements(listPublishedRecaps()),
+    blogElements: buildBlogSitemapElements(listPublishedPosts()),
   });
 }

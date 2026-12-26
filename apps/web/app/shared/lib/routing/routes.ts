@@ -14,11 +14,14 @@ const COMMUNITY_BASE = "/c";
 const DASHBOARD_BASE = "/dashboard";
 const AUTH_BASE = "/auth";
 const API_BASE = "/api";
-const RECAPS_BASE = "/recaps";
+const BLOG_BASE = "/blog";
 
-/** English has no prefix. Only recaps have addresses by language. */
-function recapsBase(language: "en" | "az") {
-  return language === "en" ? RECAPS_BASE : `/${language}${RECAPS_BASE}`;
+/** `?category=guide` shows one category of the blog. */
+export const BLOG_CATEGORY_PARAM = "category";
+
+/** English has no prefix. Only the blog has addresses by language. */
+function blogBase(language: "en" | "az") {
+  return language === "en" ? BLOG_BASE : `/${language}${BLOG_BASE}`;
 }
 
 export class Routes {
@@ -40,9 +43,10 @@ export class Routes {
   static createCommunitySuccess = "/create-community/success";
   static certificate = (code: string) => `/certificate/${code}`;
 
-  static recaps = {
-    list: (language: "en" | "az" = "en") => recapsBase(language),
-    detail: (slug: string, language: "en" | "az" = "en") => `${recapsBase(language)}/${slug}`,
+  static blog = {
+    list: (language: "en" | "az" = "en", category: string | null = null) =>
+      `${blogBase(language)}${category ? `?${BLOG_CATEGORY_PARAM}=${category}` : ""}`,
+    detail: (slug: string, language: "en" | "az" = "en") => `${blogBase(language)}/${slug}`,
   };
 
   static auth = {

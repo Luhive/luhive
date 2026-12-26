@@ -5,8 +5,8 @@ import {
   prepareVisitAnalytics,
   type VisitAnalytics,
 } from "~/modules/community/utils/visit-tracker";
-import type { RecapListItem } from "~/modules/recaps/model/recap.types";
-import { listCommunityRecapLinks } from "~/modules/recaps/server/recap-links.server";
+import type { BlogListItem } from "~/modules/blog/model/blog.types";
+import { listCommunityRecapLinks } from "~/modules/blog/server/blog-links.server";
 import type { LoaderFunctionArgs } from "react-router";
 
 export type CommunityAnnouncement = {
@@ -23,7 +23,7 @@ export type CommunityHomeLoaderData = {
   memberCount: number;
   eventCount: number;
   announcements: CommunityAnnouncement[];
-  recaps: RecapListItem[];
+  recaps: BlogListItem[];
 };
 
 export async function loader({

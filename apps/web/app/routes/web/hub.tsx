@@ -12,7 +12,7 @@ import { HubAccountActions } from "~/modules/hub/components/hub-account-actions"
 import { HubFooter } from "~/modules/hub/components/hub-footer";
 import { InmergeDirectoryBanner } from "~/modules/hub/components/inmerge-directory-banner";
 // import { HubBackdrop } from "~/modules/hub/components/hub-backdrop";
-import { HubRecapsSection } from "~/modules/hub/components/hub-recaps-section";
+import { HubBlogSection } from "~/modules/hub/components/hub-blog-section";
 import { HubSectionHeader } from "~/modules/hub/components/hub-section-header";
 import { ExploreCommunitiesSection } from "~/modules/hub/components/explore-communities-section";
 import { ExploreEventsSection } from "~/modules/hub/components/explore-events-section";
@@ -44,7 +44,7 @@ export function shouldRevalidate({
 }
 
 export default function HubPage() {
-  const { viewer, communities, upcomingEvents, pastEvents, recaps } = useLoaderData<HubLoaderData>();
+  const { viewer, communities, upcomingEvents, pastEvents, posts } = useLoaderData<HubLoaderData>();
   const [searchQuery, setSearchQuery] = useState("");
   const normalizedQuery = normalizeSearchQuery(useDeferredValue(searchQuery));
 
@@ -103,7 +103,7 @@ export default function HubPage() {
           </Await>
         </Suspense>
 
-        <HubRecapsSection recaps={recaps} />
+        <HubBlogSection posts={posts} />
       </main>
 
       <HubFooter />

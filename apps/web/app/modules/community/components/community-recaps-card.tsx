@@ -1,10 +1,10 @@
 import { BookOpen } from "lucide-react";
-import { RecapLinkStrip } from "~/modules/recaps/components/recap-link-strip";
-import type { RecapListItem } from "~/modules/recaps/model/recap.types";
+import { RecapLinkStrip } from "~/modules/blog/components/recap-link-strip";
+import type { BlogListItem } from "~/modules/blog/model/blog.types";
 import { Card, CardContent, CardHeader, CardTitle } from "~/shared/components/ui/card";
 
 /** Recaps of this community's events. Nothing while none are published. */
-export function CommunityRecapsCard({ recaps }: { recaps: RecapListItem[] }) {
+export function CommunityRecapsCard({ recaps }: { recaps: BlogListItem[] }) {
   if (recaps.length === 0) return null;
 
   return (

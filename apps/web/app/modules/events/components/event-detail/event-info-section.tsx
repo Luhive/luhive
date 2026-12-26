@@ -11,8 +11,8 @@ import type { UserData } from "~/modules/events/server/event-detail-loader.serve
 import type { ExternalPlatform } from "~/modules/events/model/event.types";
 import type { EventTrackingContext } from "~/modules/events/utils/event-session-tracker";
 import type { HackathonViewer } from "~/modules/events/model/hackathon-team";
-import { RecapLinkStrip } from "~/modules/recaps/components/recap-link-strip";
-import type { RecapListItem } from "~/modules/recaps/model/recap.types";
+import { RecapLinkStrip } from "~/modules/blog/components/recap-link-strip";
+import type { BlogListItem } from "~/modules/blog/model/blog.types";
 import { EventRegistrationCard } from "./event-registration-card";
 import { EventAttendeesAvatars } from "./event-attendees-avatars";
 import { EventLocationMapSection } from "~/modules/events/components/shared/event-location-map-section";
@@ -46,7 +46,7 @@ interface EventInfoSectionProps {
   highlightRegistrationCard?: boolean;
   isRegisterOpen?: boolean;
   hackathon?: HackathonViewer | null;
-  recap: RecapListItem | null;
+  recap: BlogListItem | null;
 }
 
 export function EventInfoSection({

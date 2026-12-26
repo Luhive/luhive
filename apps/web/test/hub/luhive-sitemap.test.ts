@@ -14,7 +14,7 @@ const sitemap = buildLuhiveSitemap({
     { slugOrId: "secret", communityId: "hidden", updatedAt: "2026-12-03T10:00:00+00:00" },
   ],
   movedCommunityIds: ["2"],
-  recapElements: [],
+  blogElements: [],
 });
 const addresses = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url);
 

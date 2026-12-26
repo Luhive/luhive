@@ -29,8 +29,8 @@ Ignore anything under `app/routes/api/` — that’s not visual.
 | Register for event | `app/routes/web/event-register.tsx` | `app/modules/events/components/event-register/` |
 | Announcement | `app/routes/web/announcement-detail.tsx` | `app/modules/announcements/components/` |
 | Write announcement | `app/routes/web/announcement-new.tsx` | `app/modules/announcements/components/` |
-| Event recaps list | `app/routes/web/recaps.tsx` | `app/modules/recaps/components/` |
-| One event recap | `app/routes/web/recap-detail.tsx` | `app/modules/recaps/components/` |
+| Blog list | `app/routes/web/blog.tsx` | `app/modules/blog/components/` |
+| One blog post | `app/routes/web/blog-post.tsx` | `app/modules/blog/components/` |
 | Login / signup | `app/routes/auth/login.tsx` · `register.tsx` | `app/modules/auth/components/` |
 
 ---

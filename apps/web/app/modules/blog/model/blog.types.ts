@@ -49,6 +49,7 @@ export type BlogListLoaderData = {
   /** Every language that has a list to show, the current one included. */
   languages: BlogLanguage[];
   posts: BlogListItem[];
+  isNewsletterOpen: boolean;
 };
 
 export type BlogNextEvent = { slug: string; title: string };
@@ -57,4 +58,5 @@ export type BlogDetailLoaderData = {
   post: BlogArticle;
   /** Streams in. Null when the community has nothing planned. */
   nextEvent: Promise<BlogNextEvent | null>;
+  isNewsletterOpen: boolean;
 };

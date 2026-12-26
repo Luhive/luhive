@@ -21,6 +21,13 @@ folder's root, so nothing under `archive/` can run.
 Every future migration is hand-written SQL at this folder's root, named so it
 sorts after the baseline (`0001_…`, `0002_…`).
 
+## Waiting to be applied
+
+`pending/` holds migrations that are written and tested on a local Postgres but not yet applied to any
+cloud database. The migration provider does not read it, so neither `migrate:validation` nor CI runs
+them. To apply one, move the file to this folder's root and follow `../README.md`. Give it the next free
+number first if another migration took its number.
+
 ## What the baseline deliberately omits
 
 - **Supabase dashboard webhook triggers.** Production has none today — the one

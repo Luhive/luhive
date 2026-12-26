@@ -87,6 +87,8 @@ page when nothing is planned.
   nothing links to it.
 - The home page of a club with its own address (`ase.luhive.com`) does not link to recaps. Its event pages do.
 
+Every blog page also has a newsletter signup: `docs/newsletter.md`.
+
 ## Code
 
 `apps/web/app/modules/blog/`: `content/` the posts, `model/blog-schema.ts` the fields and their checks,

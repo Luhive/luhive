@@ -5,10 +5,11 @@ import { blogLinkClassName } from "~/modules/blog/components/blog-link-class-nam
 import { BlogRow } from "~/modules/blog/components/blog-row";
 import { BLOG_LABELS } from "~/modules/blog/model/blog-labels";
 import type { BlogListLoaderData } from "~/modules/blog/model/blog.types";
+import { Newsletter } from "~/modules/newsletter/components/newsletter";
 import { Routes } from "~/shared/lib/routing/routes";
 
 /** A feed of posts. Inter, because Manrope has no capital Ə. */
-export function BlogList({ language, languages, posts }: BlogListLoaderData) {
+export function BlogList({ language, languages, posts, isNewsletterOpen }: BlogListLoaderData) {
   const labels = BLOG_LABELS[language];
 
   return (
@@ -40,6 +41,8 @@ export function BlogList({ language, languages, posts }: BlogListLoaderData) {
           </div>
         </BlogRow>
       )}
+
+      {isNewsletterOpen && <Newsletter language={language} />}
     </div>
   );
 }

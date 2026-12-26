@@ -8,6 +8,7 @@ import type {
   BlogLanguage,
   BlogListLoaderData,
 } from "~/modules/blog/model/blog.types";
+import { isNewsletterOpen } from "~/modules/newsletter/server/newsletter-switch.server";
 import { requestSupabaseContext } from "~/shared/lib/supabase/request-supabase-context.server";
 
 export function loadBlogList(language: BlogLanguage): BlogListLoaderData {
@@ -16,6 +17,7 @@ export function loadBlogList(language: BlogLanguage): BlogListLoaderData {
     language,
     languages: BLOG_LANGUAGES.filter((candidate) => posts.some(({ text }) => text[candidate])),
     posts: listBlogItems(posts, language),
+    isNewsletterOpen: isNewsletterOpen(),
   };
 }
 
@@ -29,5 +31,9 @@ export function loadBlogPost(
   if (!post) throw new Response("Post not found", { status: 404 });
 
   const { supabase } = context.get(requestSupabaseContext);
-  return { post, nextEvent: findNextCommunityEvent(supabase, post.community.slug) };
+  return {
+    post,
+    nextEvent: findNextCommunityEvent(supabase, post.community.slug),
+    isNewsletterOpen: isNewsletterOpen(),
+  };
 }

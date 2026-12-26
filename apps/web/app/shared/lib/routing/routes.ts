@@ -14,6 +14,10 @@ const COMMUNITY_BASE = "/c";
 const DASHBOARD_BASE = "/dashboard";
 const AUTH_BASE = "/auth";
 const API_BASE = "/api";
+/** English has no prefix. Only the blog and its newsletter have addresses by language. */
+function withLanguage(path: string, language: "en" | "az") {
+  return language === "en" ? path : `/${language}${path}`;
+}
 
 export class Routes {
   static home = "/";
@@ -33,6 +37,12 @@ export class Routes {
   static createCommunity = "/create-community";
   static createCommunitySuccess = "/create-community/success";
   static certificate = (code: string) => `/certificate/${code}`;
+
+  static blog = {
+    list: (language: "en" | "az" = "en") => withLanguage("/blog", language),
+    detail: (slug: string, language: "en" | "az" = "en") => withLanguage(`/blog/${slug}`, language),
+    unsubscribe: (language: "en" | "az" = "en") => withLanguage("/unsubscribe/newsletter", language),
+  };
 
   static auth = {
     emailSentVerify: `${AUTH_BASE}/email-sent/verify`,

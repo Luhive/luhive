@@ -5,6 +5,8 @@ import {
   prepareVisitAnalytics,
   type VisitAnalytics,
 } from "~/modules/community/utils/visit-tracker";
+import type { BlogListItem } from "~/modules/blog/model/blog.types";
+import { listCommunityRecapLinks } from "~/modules/blog/server/blog-links.server";
 import type { LoaderFunctionArgs } from "react-router";
 
 export type CommunityAnnouncement = {
@@ -21,6 +23,7 @@ export type CommunityHomeLoaderData = {
   memberCount: number;
   eventCount: number;
   announcements: CommunityAnnouncement[];
+  recaps: BlogListItem[];
 };
 
 export async function loader({
@@ -42,6 +45,7 @@ export async function loader({
       memberCount: 0,
       eventCount: 0,
       announcements: [],
+      recaps: [],
     };
   }
 
@@ -154,5 +158,6 @@ export async function loader({
     memberCount: memberCountResult.count || 0,
     eventCount: (eventCountResult.count || 0) + coHostCount,
     announcements,
+    recaps: listCommunityRecapLinks(slug),
   };
 }

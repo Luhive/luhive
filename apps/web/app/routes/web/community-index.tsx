@@ -50,6 +50,7 @@ import {
 } from "~/modules/community/utils/session-tracker";
 import { JoinCommunityForm } from "~/modules/community/components/join-community-form";
 import { JoinQuestionsPrompt } from "~/modules/join-questions/components/join-questions-prompt";
+import { CommunityRecapsCard } from "~/modules/community/components/community-recaps-card";
 import { CoverPictureUpload } from "~/modules/community/components/cover-picture-upload";
 import { EventListSkeleton } from "~/modules/events/components/event-list/event-list";
 import { EventPageSkeleton } from "~/modules/events/components/event-list/event-page-skeleton";
@@ -141,6 +142,7 @@ export default function CommunityIndexPage() {
     memberCount,
     eventCount,
     announcements: loaderAnnouncements,
+    recaps,
   } = loaderData;
 
   useEffect(() => {
@@ -940,6 +942,8 @@ export default function CommunityIndexPage() {
                 )}
               </CardContent>
             </Card>
+
+            <CommunityRecapsCard recaps={recaps} />
           </div>
         </main>
 

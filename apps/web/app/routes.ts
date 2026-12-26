@@ -66,6 +66,11 @@ export default [
     ]),
     // Directory: one page per event or topic (docs/inmerge-2026-directory.md)
     route("directory/inmerge-2026", "routes/web/directory-inmerge-2026.tsx"),
+    // The blog in English and Azerbaijani (docs/blog.md)
+    route("blog", "routes/web/blog.tsx"),
+    route("blog/:postSlug", "routes/web/blog-post.tsx"),
+    route("az/blog", "routes/web/blog-az.tsx"),
+    route("az/blog/:postSlug", "routes/web/blog-post-az.tsx"),
     route("create-community", "routes/web/create-community.tsx"),
     route(
       "create-community/success",
@@ -87,6 +92,9 @@ export default [
   route("privacy-policy", "routes/web/privacy-policy.tsx"),
   route("terms-of-service", "routes/web/terms-conditions.tsx"),
   route("unsubscribe", "routes/web/unsubscribe.tsx"),
+  // Newsletter of the blog (docs/newsletter.md)
+  route("unsubscribe/newsletter", "routes/web/newsletter-unsubscribe.tsx"),
+  route("az/unsubscribe/newsletter", "routes/web/newsletter-unsubscribe-az.tsx"),
 
   // Mobile app waitlist (docs/mobile-app-waitlist.md)
   route("app", "routes/web/mobile-app.tsx"),
@@ -143,6 +151,7 @@ export default [
   route("api/og/event/:slug/:eventSlug", "routes/api/og/event.tsx"),
   route("api/og/hub/:week", "routes/api/og/hub.tsx"),
   route("api/og/app", "routes/api/og/app.tsx"),
+  route("api/og/blog/:language/:postSlug?", "routes/api/og/blog.tsx"),
   route("api/og/certificate/:code", "routes/api/og/certificate.tsx"),
   route("api/certificates/share", "routes/api/certificates/share.tsx"),
 

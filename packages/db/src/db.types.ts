@@ -481,6 +481,27 @@ export interface MobileAppWaitlist {
   welcome_sent_at: Timestamp | null;
 }
 
+export interface NewsletterSubscribers {
+  /**
+   * When the person signed up. Set again when they come back after unsubscribing.
+   */
+  consented_at: Generated<Timestamp>;
+  email: string;
+  id: Generated<string>;
+  /**
+   * Language of the page the person signed up on, and of the emails they get.
+   */
+  language: string;
+  /**
+   * Path of the page the person signed up on.
+   */
+  page: string;
+  /**
+   * No newsletter goes to a row where this is set.
+   */
+  unsubscribed_at: Timestamp | null;
+}
+
 export interface PaymentCallbacks {
   id: Generated<string>;
   key_id: string | null;
@@ -615,6 +636,7 @@ export interface DB {
   hub_communities: HubCommunities;
   hub_events: HubEvents;
   mobile_app_waitlist: MobileAppWaitlist;
+  newsletter_subscribers: NewsletterSubscribers;
   payment_callbacks: PaymentCallbacks;
   people: People;
   person_events: PersonEvents;

@@ -70,6 +70,14 @@ export const links: Route.LinksFunction = () => [
 
 const DEFAULT_VIEWPORT = "width=device-width, initial-scale=1";
 
+/** Routes in another language than English say so with `handle = { language: "az" }`. */
+function usePageLanguage() {
+  const matches = useMatches();
+  return matches
+    .map((match) => (match.handle as { language?: string } | undefined)?.language)
+    .find(Boolean);
+}
+
 /** Routes opt into edge-to-edge layout with `handle = { viewportFit: "cover" }`. */
 function useViewportContent() {
   const matches = useMatches();
@@ -82,6 +90,7 @@ function useViewportContent() {
 export function Layout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const viewportContent = useViewportContent();
+  const pageLanguage = usePageLanguage();
   const rootData = useRouteLoaderData<typeof loader>("root");
   const umamiSite = getUmamiSite(rootData?.clubBrand?.hostname);
 
@@ -94,7 +103,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <html lang={rootData?.clubBrand?.language ?? "en"} {...{ [CLUB_SLUG_ATTRIBUTE]: rootData?.clubBrand?.communitySlug }}>
+    <html lang={pageLanguage ?? rootData?.clubBrand?.language ?? "en"} {...{ [CLUB_SLUG_ATTRIBUTE]: rootData?.clubBrand?.communitySlug }}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content={viewportContent} />

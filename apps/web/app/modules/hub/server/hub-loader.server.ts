@@ -11,6 +11,9 @@ import {
   listPastHubEvents,
   listUpcomingHubEvents,
 } from "~/modules/hub/data/hub-events-repo.server";
+import { listLatestPostLinks } from "~/modules/blog/server/blog-links.server";
+
+const POST_COUNT = 3;
 
 export async function loader({ context }: LoaderFunctionArgs): Promise<HubLoaderData> {
   const { supabase, findAuthUser } = context.get(requestSupabaseContext);
@@ -57,5 +60,11 @@ export async function loader({ context }: LoaderFunctionArgs): Promise<HubLoader
     return events;
   });
 
-  return { viewer, communities, upcomingEvents, pastEvents };
+  return {
+    viewer,
+    communities,
+    upcomingEvents,
+    pastEvents,
+    posts: listLatestPostLinks(POST_COUNT),
+  };
 }

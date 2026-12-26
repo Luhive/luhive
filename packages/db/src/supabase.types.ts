@@ -1603,6 +1603,34 @@ export type Database = {
         }
         Relationships: []
       }
+      newsletter_subscribers: {
+        Row: {
+          consented_at: string
+          email: string
+          id: string
+          language: string
+          page: string
+          unsubscribed_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          consented_at?: string
+          email: string
+          id?: string
+          language: string
+          page: string
+          unsubscribed_at?: string | null
+        }
+        Update: {
+          consented_at?: string
+          email?: string
+          id?: string
+          language?: string
+          page?: string
+          unsubscribed_at?: string | null
+        }
+        Relationships: []
+      }
       payment_callbacks: {
         Row: {
           id: string

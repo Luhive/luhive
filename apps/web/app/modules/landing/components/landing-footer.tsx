@@ -1,9 +1,11 @@
 import { Link } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowUpRight01Icon } from '@hugeicons/core-free-icons';
 
 import * as LandingAnalytics from '~/modules/landing/utils/landing-analytics';
 import { FooterLanguageMenu } from '~/shared/components/footer-language-menu';
+import { Routes } from '~/shared/lib/routing/routes';
 
 const LINK_ALI_ALIYEV = 'https://www.linkedin.com/in/alyaliyev/';
 const LINK_NILUFAR_SAFARLI = 'https://www.linkedin.com/in/nilufarsafarli/';
@@ -33,10 +35,13 @@ function FooterExternalArrowIcon() {
 const footerFounderLinkClassName =
   'inline-flex items-center gap-1.5 text-[0.9375rem] leading-5 font-normal text-foreground underline decoration-foreground underline-offset-[0.2em]';
 
+const footerColumnTitleClassName =
+  'mb-5 text-[0.9em] leading-4 font-semibold text-[#737373]';
+
 function FooterFoundersColumn() {
   return (
     <div className="min-w-0">
-      <p className="mb-5 text-[0.9em] leading-4 font-semibold text-[#737373]">Meet the Founders</p>
+      <p className={footerColumnTitleClassName}>Meet the Founders</p>
       <ul className="flex flex-col gap-4">
         <li>
           <a
@@ -66,7 +71,7 @@ function FooterFoundersColumn() {
 function FooterSocialsColumn() {
   return (
     <div className="shrink-0">
-      <p className="mb-5 text-[0.9em] leading-4 font-semibold text-[#737373]">Socials</p>
+      <p className={footerColumnTitleClassName}>Socials</p>
       <a
         href={LINK_LINKEDIN_SOCIAL}
         target="_blank"
@@ -81,27 +86,65 @@ function FooterSocialsColumn() {
   );
 }
 
-function FooterFreeToolsColumn() {
+function FooterResourcesColumn() {
+  const { t, i18n } = useTranslation('landing');
   return (
-    <div className="min-w-0 shrink-0">
-      <p className="mb-5 text-[0.9em] leading-4 font-semibold text-[#737373]">Free Tools</p>
+    <div className="min-w-0">
+      <p className={footerColumnTitleClassName}>Resources</p>
       <ul className="flex flex-col gap-4">
         <li>
-          {/* Plain anchor, not Link: /tools/* is a proxied Next.js app outside the router. */}
-          <a
-            href="/tools/ics-generator"
-            onClick={() => LandingAnalytics.trackToolClicked('ics_generator')}
+          <Link
+            to={Routes.blog.list(i18n.language === 'az' ? 'az' : 'en')}
             className={footerFounderLinkClassName}
           >
-            Free ICS File Generator
-          </a>
+            {t('footer.eventRecaps')}
+          </Link>
         </li>
         <li>
-          <Link to="/directory/inmerge-2026" className={footerFounderLinkClassName}>
-            INMerge 2026 directory
+          <Link to={`${Routes.landing}#faqs`} className={footerFounderLinkClassName}>
+            FAQ
           </Link>
         </li>
       </ul>
+    </div>
+  );
+}
+
+function FooterFreeToolsColumn() {
+  return (
+    <div className="min-w-0">
+      <p className={footerColumnTitleClassName}>Free Tools</p>
+      {/* Plain anchor, not Link: /tools/* is a proxied Next.js app outside the router. */}
+      <a
+        href="/tools/ics-generator"
+        onClick={() => LandingAnalytics.trackToolClicked('ics_generator')}
+        className={footerFounderLinkClassName}
+      >
+        Free ICS File Generator
+      </a>
+    </div>
+  );
+}
+
+function FooterDirectoriesColumn() {
+  return (
+    <div className="min-w-0">
+      <p className={footerColumnTitleClassName}>Directories</p>
+      <Link to="/directory/inmerge-2026" className={footerFounderLinkClassName}>
+        INMerge 2026 directory
+      </Link>
+    </div>
+  );
+}
+
+function FooterColumns({ className }: { className: string }) {
+  return (
+    <div className={className}>
+      <FooterFoundersColumn />
+      <FooterSocialsColumn />
+      <FooterResourcesColumn />
+      <FooterFreeToolsColumn />
+      <FooterDirectoriesColumn />
     </div>
   );
 }
@@ -157,11 +200,7 @@ export function LandingFooter() {
               </span>
             </h2>
 
-            <div className="flex w-full flex-wrap items-start justify-start gap-x-[100px] gap-y-10">
-              <FooterFoundersColumn />
-              <FooterSocialsColumn />
-              <FooterFreeToolsColumn />
-            </div>
+            <FooterColumns className="grid w-full grid-cols-2 items-start gap-x-8 gap-y-10" />
           </div>
 
           <div className="flex w-full flex-col gap-8">
@@ -189,11 +228,7 @@ export function LandingFooter() {
               </span>
             </h2>
 
-            <div className="flex shrink-0 flex-wrap gap-x-[100px] gap-y-10">
-              <FooterFoundersColumn />
-              <FooterSocialsColumn />
-              <FooterFreeToolsColumn />
-            </div>
+            <FooterColumns className="grid grid-cols-2 gap-x-12 gap-y-10 lg:shrink-0 lg:grid-cols-3 lg:gap-x-16 lg:gap-y-12" />
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-x-12 gap-y-3">

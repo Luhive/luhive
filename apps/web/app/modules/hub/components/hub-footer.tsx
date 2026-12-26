@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { Instagram, Linkedin, Mail } from "lucide-react";
 import { useCalBookingUrl } from "~/shared/hooks/use-cal-booking-url";
 import { Routes } from "~/shared/lib/routing/routes";
@@ -24,6 +24,8 @@ export function HubFooter({
   widthClassName = `max-w-[1040px] ${safeAreaGutterClassName}`,
 }: HubFooterProps) {
   const bookingUrl = useCalBookingUrl();
+  // Readers of the Azerbaijani blog stay in it.
+  const blogLanguage = useLocation().pathname.startsWith("/az/") ? "az" : "en";
 
   return (
     <footer className={`hub-touch-surface mx-auto w-full font-inter antialiased ${widthClassName}`}>
@@ -50,6 +52,9 @@ export function HubFooter({
           </a>
           <Link to={`${Routes.landing}#pricing`} className={linkClassName}>
             Pricing
+          </Link>
+          <Link to={Routes.blog.list(blogLanguage)} className={linkClassName}>
+            Event recaps
           </Link>
           <Link to={INMERGE_DIRECTORY_PATH} className={linkClassName}>
             INMerge 2026 directory

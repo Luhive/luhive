@@ -1394,8 +1394,8 @@ export async function sendMobileAppWelcomeEmail(to: string) {
 }
 
 const NEWSLETTER_WELCOME_SUBJECT = {
-  en: "You'll get the Luhive event recaps",
-  az: "Luhive tədbir qeydlərinə abunə oldun",
+  en: "You're registered for Luhive event recaps",
+  az: "Luhive tədbir qeydlərinə yazıldın",
 };
 
 /** Tells a new subscriber of the blog newsletter that they are on the list (docs/newsletter.md). */
@@ -1409,6 +1409,7 @@ export async function sendNewsletterWelcomeEmail({
   unsubscribeUrl: string;
 }) {
   const result = await sendEmail({
+    from: `Ali from Luhive <${FROM_EMAIL_ADDRESS}>`,
     to,
     subject: NEWSLETTER_WELCOME_SUBJECT[language],
     headers: buildUnsubscribeListHeaders(unsubscribeUrl),

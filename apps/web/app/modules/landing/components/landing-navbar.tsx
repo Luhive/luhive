@@ -2,8 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Menu, X } from "lucide-react";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { AppleIcon } from "@hugeicons/core-free-icons";
 import {
   Avatar,
   AvatarFallback,
@@ -37,7 +35,7 @@ const SOCIAL_LINKS = [
   },
 ];
 
-type NavSectionId = "features" | "pricing" | "faqs";
+type NavSectionId = "features" | "pricing";
 
 type LandingNavbarProps = {
   /** Prefix for the section links when the navbar sits on another page, e.g. "/?home". */
@@ -50,15 +48,14 @@ export function LandingNavbar({
   sectionBase = "",
   trackActiveSection = true,
 }: LandingNavbarProps = {}) {
-  const { t } = useTranslation('landing');
+  const { t, i18n } = useTranslation('landing');
+  const recapsPath = Routes.blog.list(i18n.language === "az" ? "az" : "en");
   const isOnMobileApp = useLocation().pathname === Routes.mobileApp;
   const [user, setUser] = useState<UserData | null>(null);
   const [, setIsLoadingUser] = useState(true);
   const [scrolled, setScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState<NavSectionId | null>(
-    trackActiveSection ? "features" : null,
-  );
+  const [activeSection, setActiveSection] = useState<NavSectionId | null>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -143,7 +140,6 @@ export function LandingNavbar({
   }> = [
     { id: "features", href: `${sectionBase}#features`, labelKey: "navV2.features" },
     { id: "pricing", href: `${sectionBase}#pricing`, labelKey: "navV2.pricing" },
-    { id: "faqs", href: `${sectionBase}#faqs`, labelKey: "navV2.faqs" },
   ];
 
   useEffect(() => {
@@ -158,7 +154,12 @@ export function LandingNavbar({
           sectionIds.includes(visibleEntry.target.id as NavSectionId)
         ) {
           setActiveSection(visibleEntry.target.id as NavSectionId);
+          return;
         }
+        // The section in view was scrolled away: no link is the current one.
+        setActiveSection((current) =>
+          entries.some((entry) => entry.target.id === current) ? null : current,
+        );
       },
       {
         threshold: 0.3,
@@ -188,7 +189,7 @@ export function LandingNavbar({
         onClick={closeMobileMenu}
       />
 
-      <nav className="fixed inset-x-0 top-2 z-50 px-4 md:top-6 md:left-1/2 md:right-auto md:w-[600px] md:-translate-x-1/2 md:px-0">
+      <nav className="fixed inset-x-0 top-2 z-50 px-4 md:top-6 md:left-1/2 md:right-auto md:w-max md:min-w-[620px] md:-translate-x-1/2 md:px-0">
         <div
           className={cn(
             "landing-mobile-nav md:hidden rounded-[28px] border",
@@ -285,14 +286,20 @@ export function LandingNavbar({
                     );
                   })}
                   <Link
+                    to={recapsPath}
+                    onClick={closeMobileMenu}
+                    className="text-[1.35rem] font-medium leading-none tracking-tight text-foreground/45 transition-colors hover:text-foreground/70"
+                  >
+                    {t("navV2.recaps")}
+                  </Link>
+                  <Link
                     to={isOnMobileApp ? Routes.mobileApp : `${Routes.mobileApp}?utm_source=landing&utm_content=nav`}
                     onClick={closeMobileMenu}
                     className={cn(
-                      "inline-flex items-center gap-2 text-[1.35rem] font-medium leading-none tracking-tight transition-colors",
+                      "text-[1.35rem] font-medium leading-none tracking-tight transition-colors",
                       isOnMobileApp ? "text-foreground" : "text-foreground/45 hover:text-foreground/70",
                     )}
                   >
-                    <HugeiconsIcon icon={AppleIcon} size={18} color="currentColor" strokeWidth={1.75} aria-hidden />
                     {t("navV2.app")}
                   </Link>
                 </div>
@@ -365,27 +372,29 @@ export function LandingNavbar({
               />
             </Link>
 
-            <div className="flex items-center gap-0.5 text-sm font-medium tracking-wide text-muted-foreground">
+            <div className="flex items-center gap-0.5 whitespace-nowrap text-sm font-medium text-muted-foreground max-lg:[&>a]:px-2.5">
               {navItems.map((item) => {
                 const isActive = activeSection === item.id;
                 return (
                   <a
                     key={item.id}
                     href={item.href}
-                    className={cn("px-3 transition-colors hover:text-foreground", isActive && "text-primary")}
+                    className={cn("px-3 transition-colors hover:text-foreground", isActive && "text-foreground")}
                   >
                     {t(item.labelKey)}
                   </a>
                 );
               })}
+              <Link to={recapsPath} className="px-3 transition-colors hover:text-foreground">
+                {t("navV2.recaps")}
+              </Link>
               <Link
                 to={isOnMobileApp ? Routes.mobileApp : `${Routes.mobileApp}?utm_source=landing&utm_content=nav`}
                 className={cn(
-                  "inline-flex items-center gap-1 px-3 transition-colors hover:text-foreground",
-                  isOnMobileApp && "text-primary",
+                  "px-3 transition-colors hover:text-foreground",
+                  isOnMobileApp && "text-foreground",
                 )}
               >
-                <HugeiconsIcon icon={AppleIcon} size={15} color="currentColor" strokeWidth={1.75} aria-hidden />
                 {t("navV2.app")}
               </Link>
             </div>
@@ -400,7 +409,7 @@ export function LandingNavbar({
                   rel="noopener noreferrer"
                   onClick={() => LandingAnalytics.trackBookDemoClicked("header")}
                   className={cn(
-                    "ml-1 inline-flex select-none items-center gap-1.5 whitespace-nowrap rounded-full border border-foreground/6 px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-foreground/5",
+                    "ml-1 inline-flex select-none items-center gap-1.5 whitespace-nowrap rounded-full border border-transparent px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-foreground/5",
                     scrolled &&
                       "border-primary bg-primary text-white shadow-sm transition-all duration-300 ease-out hover:border-primary/90 hover:bg-primary/90 hover:text-white",
                   )}

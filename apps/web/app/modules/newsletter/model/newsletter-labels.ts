@@ -14,7 +14,7 @@ type NewsletterLabels = {
 
 export const NEWSLETTER_LABELS: Record<BlogLanguage, NewsletterLabels> = {
   en: {
-    headline: "Couldn't make it? Get the recap by email",
+    headline: "Get our lovely updates from lovely communities",
     hint: "An email when a new recap is out. Unsubscribe any time",
     email: "Email",
     emailPlaceholder: "Your email address",
@@ -25,7 +25,7 @@ export const NEWSLETTER_LABELS: Record<BlogLanguage, NewsletterLabels> = {
     close: "Close",
   },
   az: {
-    headline: "Gələ bilmədin? Tədbirdən qeydləri e-poçtuna göndərək",
+    headline: "Sevimli icmalardan xoş yeniliklər al",
     hint: "Yeni qeyd çıxanda e-poçt alacaqsan. İstədiyin vaxt imtina edə bilərsən",
     email: "E-poçt",
     emailPlaceholder: "E-poçt ünvanın",

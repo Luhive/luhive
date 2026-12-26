@@ -35,7 +35,7 @@ export function LandingAccountLink({ fullName, avatarUrl, scrolled }: LandingAcc
       to={Routes.profile}
       prefetch="intent"
       className={cn(
-        "inline-flex items-center gap-1.5 font-medium py-2 px-3 md:ml-1 rounded-full border border-foreground/6 hover:bg-foreground/5 transition-colors text-sm whitespace-nowrap select-none text-foreground outline-none focus-visible:ring-2 focus-visible:ring-foreground/20",
+        "inline-flex items-center gap-1.5 font-medium py-2 px-3 md:ml-1 rounded-full border border-transparent hover:bg-foreground/5 transition-colors text-sm whitespace-nowrap select-none text-foreground outline-none focus-visible:ring-2 focus-visible:ring-foreground/20",
         scrolled &&
           "border-primary bg-primary text-white shadow-sm transition-all duration-300 ease-out hover:border-primary/90 hover:bg-primary/90 hover:text-white",
       )}

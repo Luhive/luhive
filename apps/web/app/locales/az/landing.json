@@ -11,8 +11,8 @@
     "about": "Haqqımızda",
     "features": "Xüsusiyyətlər",
     "pricing": "Qiymətləndirmə",
-    "faqs": "FAQ",
     "app": "Tətbiq",
+    "recaps": "Qeydlər",
     "contact": "Əlaqə",
     "tryForFree": "İcmanızı Başladın",
     "profile": "Profil",
@@ -209,6 +209,7 @@
     }
   },
   "footer": {
+    "eventRecaps": "Tədbir qeydləri",
     "tagline": "Birləşdir. Cəlb Et. İnkişaf Et.",
     "description": "İcma idarəetməsinin gələcəyini qururuq.",
     "product": "Məhsul",

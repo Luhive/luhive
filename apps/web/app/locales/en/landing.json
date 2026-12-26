@@ -11,8 +11,8 @@
     "about": "About",
     "features": "Features",
     "pricing": "Pricing",
-    "faqs": "FAQ's",
     "app": "App",
+    "recaps": "Recaps",
     "contact": "Contact",
     "tryForFree": "Start Your Community",
     "profile": "Profile",
@@ -209,6 +209,7 @@
     }
   },
   "footer": {
+    "eventRecaps": "Event recaps",
     "tagline": "Unite. Engage. Thrive.",
     "description": "Building the future of community management.",
     "product": "Product",

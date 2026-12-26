@@ -4,26 +4,35 @@ import { createServiceRoleClient } from "~/shared/lib/supabase/server";
 
 type Signup = { email: string; language: BlogLanguage; page: string };
 
+/** `joinedId` is the row of somebody who was not on the list before. Null when they already were. */
+type SaveResult = { isSaved: true; joinedId: string | null } | { isSaved: false };
+
 /** One row per email. A known email keeps its row and its first consent, unless it had unsubscribed. */
-export async function saveSubscriber({ email, language, page }: Signup): Promise<boolean> {
+export async function saveSubscriber({ email, language, page }: Signup): Promise<SaveResult> {
   const supabase = createServiceRoleClient();
   const consent = { language, page, consented_at: new Date().toISOString() };
 
-  const { error: insertError } = await supabase
+  const { data: created, error: createError } = await supabase
     .from("newsletter_subscribers")
-    .upsert({ email, ...consent }, { onConflict: "email", ignoreDuplicates: true });
+    .upsert({ email, ...consent }, { onConflict: "email", ignoreDuplicates: true })
+    .select("id");
+  if (createError) {
+    logError(createError);
+    return { isSaved: false };
+  }
 
-  const { error: returnError } = insertError
-    ? { error: null }
-    : await supabase
-        .from("newsletter_subscribers")
-        .update({ ...consent, unsubscribed_at: null })
-        .eq("email", email)
-        .not("unsubscribed_at", "is", null);
+  const { data: returned, error: returnError } = await supabase
+    .from("newsletter_subscribers")
+    .update({ ...consent, unsubscribed_at: null })
+    .eq("email", email)
+    .not("unsubscribed_at", "is", null)
+    .select("id");
+  if (returnError) {
+    logError(returnError);
+    return { isSaved: false };
+  }
 
-  const error = insertError ?? returnError;
-  if (error) logError(error);
-  return !error;
+  return { isSaved: true, joinedId: [...created, ...returned][0]?.id ?? null };
 }
 
 /** Keeps the first date when somebody unsubscribes twice. */

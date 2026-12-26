@@ -1,7 +1,7 @@
 # Newsletter signup
 
 A form on every blog page (`docs/blog.md`), in English and Azerbaijani: leave an email and get one when a new
-recap is out. It stores signups. Nothing sends the newsletter yet.
+recap is out. It stores the signup and sends a short welcome email. Nothing sends the newsletter itself yet.
 
 - **Card**: floats at the bottom after 400 px of scrolling. On phones it is one line that opens into the form.
   It goes away while the main button or the form at the end of the page is on the screen. Closing it (also with
@@ -29,6 +29,18 @@ The form is hidden, and the server takes no signups, until `NEWSLETTER_SIGNUP_OP
 - Bots: a hidden field, as on `/app`. A filled one gets the success answer and stores nothing. The app has no
   limit on requests per visitor.
 
+## Welcome email
+
+A new subscriber gets one email from the usual sender (`EMAIL_SENDER`): they are on the list, and we write
+when a new recap is out. It is `app/templates/newsletter-welcome-email.tsx`, in the language they signed up in,
+with the unsubscribe link.
+
+- Somebody already on the list gets no second one. Somebody who had unsubscribed and signs up again does.
+- The server answers without waiting for it, so the time of the answer does not tell who is new. When it fails,
+  the person is still on the list and the error is in the logs.
+- There is no step to confirm the address (decided 26 December 2026). Whoever was signed up by somebody else
+  can leave with the link in this email.
+
 ## Unsubscribing
 
 `buildNewsletterUnsubscribeUrl(getEmailOrigin(), { id, language })` in
@@ -49,10 +61,9 @@ The form is hidden, and the server takes no signups, until `NEWSLETTER_SIGNUP_OP
 ## Before the first email
 
 1. **A sender.** Bulk email goes from `news.luhive.com` through the mail service. It needs a template in both
-   languages with the unsubscribe link and headers, must skip rows with `unsubscribed_at`, and must not send the same recap to a person twice.
-2. **A decision on confirming addresses.** Anybody can type somebody else's email, also one that had
-   unsubscribed. A confirmation email before the first newsletter solves this and protects the sender's reputation.
-3. **The privacy policy** should name the newsletter, what is stored and how to be removed.
+   languages with the unsubscribe link and headers, must skip rows with `unsubscribed_at`, and must not send the
+   same recap to a person twice.
+2. **The privacy policy** should name the newsletter, what is stored and how to be removed.
 
 ## Code
 

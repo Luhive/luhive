@@ -11,6 +11,7 @@ import { EventPaymentRequestEmail } from "~/templates/event-payment-request-emai
 import { CommunityWaitlistNotification } from "~/templates/community-waitlist-notification";
 import { CommunityJoinNotification } from "~/templates/community-join-notification";
 import { MobileAppWelcomeEmail } from "~/templates/mobile-app-welcome-email";
+import { NewsletterWelcomeEmail } from "~/templates/newsletter-welcome-email";
 import { CommunityAnnouncementEmail } from "~/templates/community-announcement-email";
 import { CollaborationInviteEmail } from "~/templates/collaboration-invite-email";
 import { EventInviteEmail } from "~/templates/event-invite-email";
@@ -30,6 +31,7 @@ import {
   buildUnsubscribeUrl,
   getEmailOrigin,
 } from "~/shared/lib/email/unsubscribe-token.server";
+import { Routes } from "~/shared/lib/routing/routes";
 import QRCode from "qrcode";
 
 // Utility function to mask sensitive values for logging
@@ -1389,6 +1391,38 @@ export async function sendMobileAppWelcomeEmail(to: string) {
   }
 
   return { id: result.id };
+}
+
+const NEWSLETTER_WELCOME_SUBJECT = {
+  en: "You'll get the Luhive event recaps",
+  az: "Luhive tədbir qeydlərinə abunə oldun",
+};
+
+/** Tells a new subscriber of the blog newsletter that they are on the list (docs/newsletter.md). */
+export async function sendNewsletterWelcomeEmail({
+  to,
+  language,
+  unsubscribeUrl,
+}: {
+  to: string;
+  language: "en" | "az";
+  unsubscribeUrl: string;
+}) {
+  const result = await sendEmail({
+    to,
+    subject: NEWSLETTER_WELCOME_SUBJECT[language],
+    headers: buildUnsubscribeListHeaders(unsubscribeUrl),
+    react: NewsletterWelcomeEmail({
+      language,
+      blogUrl: `${getEmailOrigin()}${Routes.blog.list(language)}`,
+      unsubscribeUrl,
+    }),
+    metadata: { template: "NewsletterWelcomeEmail" },
+  });
+
+  if (!result.success) {
+    throw new Error(result.error?.message ?? "Unknown error");
+  }
 }
 
 export async function sendCommunityJoinNotification(

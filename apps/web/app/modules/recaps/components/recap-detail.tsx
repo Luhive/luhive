@@ -1,73 +1,111 @@
 import { Link } from "react-router";
 import { ArrowLeft } from "lucide-react";
 import { RecapBody } from "~/modules/recaps/components/recap-body";
-import { RecapFacts } from "~/modules/recaps/components/recap-facts";
-import { RecapImage } from "~/modules/recaps/components/recap-image";
+import { RecapDate } from "~/modules/recaps/components/recap-date";
+import { RecapGallery } from "~/modules/recaps/components/recap-gallery";
 import { RecapLanguageSwitch } from "~/modules/recaps/components/recap-language-switch";
+import { recapLinkClassName } from "~/modules/recaps/components/recap-link-class-name";
 import { RecapNextStep } from "~/modules/recaps/components/recap-next-step";
-import { RecapPhotos } from "~/modules/recaps/components/recap-photos";
+import { RecapRow, RecapSection } from "~/modules/recaps/components/recap-row";
+import { RecapSpeakers } from "~/modules/recaps/components/recap-speakers";
 import { RecapTakeaways } from "~/modules/recaps/components/recap-takeaways";
 import { RECAP_LABELS } from "~/modules/recaps/model/recap-labels";
 import type { RecapDetailLoaderData } from "~/modules/recaps/model/recap.types";
-import { Badge } from "~/shared/components/ui/badge";
 import { Routes } from "~/shared/lib/routing/routes";
+import { cn } from "~/shared/lib/utils/cn";
 
-/** Inter, because Manrope has no capital Ə. The layout loads it in weights 400 to 600. */
+/** A post of the feed, opened. Inter, because Manrope has no capital Ə. */
 export function RecapDetail({ recap, nextEvent }: RecapDetailLoaderData) {
   const labels = RECAP_LABELS[recap.language];
 
   return (
-    <article className="flex flex-col gap-8 pt-4 font-inter md:gap-10 md:pt-8">
-      <header className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link
-            to={Routes.recaps.list(recap.language)}
-            className="-ml-1 flex h-9 items-center gap-1.5 rounded-md px-1 text-sm font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
-          >
-            <ArrowLeft className="size-4" aria-hidden />
-            {labels.allRecaps}
-          </Link>
-          <RecapLanguageSwitch
-            language={recap.language}
-            languages={recap.languages}
-            slug={recap.slug}
-          />
-        </div>
-        {recap.isDraft && <Badge variant="outline">{labels.draft}</Badge>}
-        <h1 className="max-w-3xl text-balance text-3xl font-semibold leading-tight tracking-tight md:text-5xl md:leading-[1.1]">
-          {recap.title}
-        </h1>
-      </header>
-
-      <RecapImage
-        photo={recap.cover}
-        isFirst
-        className="aspect-[3/2] w-full rounded-2xl object-cover md:aspect-[2/1]"
-      />
-
-      <div className="grid gap-10 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16">
-        <aside className="border-b pb-8 lg:border-b-0 lg:pb-0">
-          <div className="lg:sticky lg:top-24">
-            <RecapFacts recap={recap} />
-          </div>
-        </aside>
-
-        <div className="min-w-0 max-w-[680px] space-y-12">
-          <p className="text-pretty text-xl font-medium leading-relaxed md:text-2xl md:leading-relaxed">
-            {recap.summary}
-          </p>
-          <RecapTakeaways title={labels.takeaways} takeaways={recap.takeaways} />
-          <RecapBody body={recap.body} />
-          {recap.fromTheRoom && (
-            <aside className="space-y-2 rounded-2xl bg-muted p-6 sm:p-8">
-              <h2 className="text-sm font-semibold text-muted-foreground">{labels.fromTheRoom}</h2>
-              <p className="text-pretty text-lg leading-relaxed">{recap.fromTheRoom}</p>
-            </aside>
-          )}
-          <RecapPhotos title={labels.photos} photos={recap.photos} />
-          <RecapNextStep recap={recap} nextEvent={nextEvent} />
-        </div>
+    <article className="space-y-10 pt-4 font-inter md:space-y-14 md:pt-8">
+      <div className="flex items-start justify-between gap-6">
+        <Link
+          to={Routes.recaps.list(recap.language)}
+          viewTransition
+          className="-ml-1 flex h-9 items-center gap-1.5 rounded-md px-1 text-sm text-muted-foreground outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          <ArrowLeft className="size-4" aria-hidden />
+          {labels.allRecaps}
+        </Link>
+        <RecapLanguageSwitch
+          language={recap.language}
+          languages={recap.languages}
+          slug={recap.slug}
+        />
       </div>
+
+      <RecapRow
+        margin={
+          <div className="flex items-baseline gap-2 md:flex-col">
+            <RecapDate date={recap.eventDate} language={recap.language} />
+            {recap.isDraft && <p className="text-sm text-primary">{labels.draft}</p>}
+          </div>
+        }
+      >
+        <header className="max-w-[640px] text-3xl leading-tight tracking-tight md:text-[40px] md:leading-[1.15]">
+          <h1 className="text-balance font-semibold">{recap.title}</h1>
+          <p className="mt-3 text-base leading-snug tracking-normal text-muted-foreground">
+            <Link
+              to={Routes.community.detail(recap.communitySlug)}
+              className={recapLinkClassName}
+            >
+              {recap.communityName}
+            </Link>
+            {" · "}
+            {recap.place}
+          </p>
+        </header>
+      </RecapRow>
+
+      <RecapRow>
+        <RecapGallery photos={[recap.cover, ...recap.photos]} language={recap.language} />
+      </RecapRow>
+
+      <RecapRow>
+        <p className="max-w-[600px] text-pretty text-xl font-medium leading-relaxed">
+          {recap.summary}
+        </p>
+      </RecapRow>
+
+      {recap.speakers.length > 0 && (
+        <RecapSection title={labels.speakers(recap.speakers.length)}>
+          <RecapSpeakers speakers={recap.speakers} />
+        </RecapSection>
+      )}
+      {recap.takeaways.length > 0 && (
+        <RecapSection title={labels.takeaways}>
+          <RecapTakeaways takeaways={recap.takeaways} />
+        </RecapSection>
+      )}
+      {recap.body && (
+        <RecapRow>
+          <RecapBody body={recap.body} />
+        </RecapRow>
+      )}
+      {recap.fromTheRoom && (
+        <RecapSection title={labels.fromTheRoom}>
+          <p className="text-pretty text-2xl font-medium leading-snug tracking-tight md:-mt-1">
+            {recap.fromTheRoom}
+          </p>
+        </RecapSection>
+      )}
+      <RecapSection title={labels.author}>
+        <p className="text-[17px] leading-7">{recap.author}</p>
+        {recap.eventSlug && (
+          <Link
+            to={Routes.community.event(recap.communitySlug, recap.eventSlug)}
+            className={cn(recapLinkClassName, "text-[17px] leading-7")}
+          >
+            {labels.eventPage}
+          </Link>
+        )}
+      </RecapSection>
+
+      <RecapRow>
+        <RecapNextStep recap={recap} nextEvent={nextEvent} />
+      </RecapRow>
     </article>
   );
 }

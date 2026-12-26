@@ -29,7 +29,7 @@ export function HubRecapsSection({ recaps }: { recaps: RecapListItem[] }) {
       </div>
       <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         {recaps.map((recap) => (
-          <RecapCard key={recap.slug} recap={recap} headingLevel="h3" />
+          <RecapCard key={recap.slug} recap={recap} />
         ))}
       </div>
     </section>

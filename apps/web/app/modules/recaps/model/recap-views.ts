@@ -37,6 +37,7 @@ export function toRecapListItem(recap: Recap, language: RecapLanguage): RecapLis
     eventDate: recap.eventDate,
     communityName: recap.community.name,
     cover: toPhoto(recap.slug, recap.cover, language),
+    photos: recap.photos.map((photo) => toPhoto(recap.slug, photo, language)),
   };
 }
 
@@ -59,7 +60,6 @@ export function toRecapArticle(recap: Recap, language: RecapLanguage): RecapArti
     takeaways: text.takeaways,
     body: text.body ?? null,
     fromTheRoom: text.fromTheRoom ?? null,
-    photos: recap.photos.map((photo) => toPhoto(recap.slug, photo, language)),
   };
 }
 

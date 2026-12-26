@@ -15,16 +15,14 @@ type RecapLabels = {
   allRecaps: string;
   language: string;
   draft: string;
-  date: string;
-  place: string;
   speakers: (count: number) => string;
-  community: string;
   author: string;
-  event: string;
   eventPage: string;
   takeaways: string;
   fromTheRoom: string;
   photos: string;
+  previousPhoto: string;
+  nextPhoto: string;
   nextTimeTitle: string;
   joinText: (communityName: string) => string;
   join: string;
@@ -43,16 +41,14 @@ export const RECAP_LABELS: Record<RecapLanguage, RecapLabels> = {
     allRecaps: "All recaps",
     language: "Language",
     draft: "Draft",
-    date: "Date",
-    place: "Place",
     speakers: (count) => (count === 1 ? "Speaker" : "Speakers"),
-    community: "Community",
     author: "Written by",
-    event: "Event",
     eventPage: "Event page",
     takeaways: "What to take away",
     fromTheRoom: "From the room",
     photos: "Photos",
+    previousPhoto: "Previous photo",
+    nextPhoto: "Next photo",
     nextTimeTitle: "Be in the room next time",
     joinText: (communityName) => `Join ${communityName} and hear about its next event.`,
     join: "Join the community",
@@ -69,16 +65,14 @@ export const RECAP_LABELS: Record<RecapLanguage, RecapLabels> = {
     allRecaps: "Bütün qeydlər",
     language: "Dil",
     draft: "Qaralama",
-    date: "Tarix",
-    place: "Məkan",
     speakers: (count) => (count === 1 ? "Spiker" : "Spikerlər"),
-    community: "İcma",
     author: "Müəllif",
-    event: "Tədbir",
     eventPage: "Tədbirin səhifəsi",
     takeaways: "Əsas fikirlər",
     fromTheRoom: "Zaldan bir detal",
     photos: "Fotolar",
+    previousPhoto: "Əvvəlki foto",
+    nextPhoto: "Növbəti foto",
     nextTimeTitle: "Növbəti dəfə sən də gəl",
     joinText: (communityName) =>
       `${communityName} icmasına qoşul, növbəti tədbirdən xəbərin olsun.`,
@@ -99,9 +93,20 @@ const MONTHS: Record<RecapLanguage, string[]> = {
   ],
 };
 
-/** Takes `2026-12-25`. Not every browser knows Azerbaijani month names, so they are here. */
-export function formatRecapDate(isoDate: string, language: RecapLanguage) {
+/** Not every browser knows Azerbaijani month names, so they are here. */
+function readRecapDate(isoDate: string, language: RecapLanguage) {
   const [year, month, day] = isoDate.split("-").map(Number);
-  const monthName = MONTHS[language][month - 1];
+  return { year, monthName: MONTHS[language][month - 1], day };
+}
+
+/** `2026-12-25` as "December 25, 2026" or "25 dekabr 2026". */
+export function formatRecapDate(isoDate: string, language: RecapLanguage) {
+  const { year, monthName, day } = readRecapDate(isoDate, language);
   return language === "az" ? `${day} ${monthName} ${year}` : `${monthName} ${day}, ${year}`;
+}
+
+/** The two parts of the date in the margin of the feed: "25" and "December 2026". */
+export function splitRecapDate(isoDate: string, language: RecapLanguage) {
+  const { year, monthName, day } = readRecapDate(isoDate, language);
+  return { day: String(day), monthAndYear: `${monthName} ${year}` };
 }

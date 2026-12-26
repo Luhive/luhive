@@ -4,6 +4,26 @@ import type { RecapLanguage } from "~/modules/recaps/model/recap.types";
 import { Routes } from "~/shared/lib/routing/routes";
 import { cn } from "~/shared/lib/utils/cn";
 
+/** The smile of the Luhive mark. It slides to the language that was chosen. */
+function CurrentLanguageSmile() {
+  return (
+    <svg
+      viewBox="0 0 18 7"
+      aria-hidden
+      style={{ viewTransitionName: "recap-language-smile" }}
+      className="absolute inset-x-0 bottom-1 mx-auto h-[7px] w-[18px] text-primary"
+    >
+      <path
+        d="M1.5 1.5C5 6.5 13 6.5 16.5 1.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 type RecapLanguageSwitchProps = {
   language: RecapLanguage;
   /** The languages this page exists in. */
@@ -17,28 +37,29 @@ export function RecapLanguageSwitch({ language, languages, slug }: RecapLanguage
   if (!languages.some((other) => other !== language)) return null;
 
   return (
-    <nav
-      aria-label={RECAP_LABELS[language].language}
-      className="flex shrink-0 rounded-full bg-muted p-1"
-    >
+    <nav aria-label={RECAP_LABELS[language].language} className="-my-1.5 -mr-2.5 flex shrink-0">
       {languages.map((option) => {
         const isCurrent = option === language;
         return (
           <Link
             key={option}
             to={slug ? Routes.recaps.detail(slug, option) : Routes.recaps.list(option)}
-            lang={option}
             hrefLang={option}
+            title={RECAP_LANGUAGE_NAMES[option]}
             aria-current={isCurrent ? "page" : undefined}
+            prefetch="intent"
             preventScrollReset
+            viewTransition
             className={cn(
-              "flex h-9 items-center rounded-full px-3.5 text-sm font-medium outline-none transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-ring/50",
-              isCurrent
-                ? "bg-background text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground",
+              "relative flex h-11 min-w-11 items-center justify-center rounded-md text-[15px] font-medium outline-none transition-[color,transform] duration-150 ease-out-strong active:scale-[0.96] focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              isCurrent ? "text-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >
-            {RECAP_LANGUAGE_NAMES[option]}
+            <span aria-hidden>{option.toUpperCase()}</span>
+            <span lang={option} className="sr-only">
+              {RECAP_LANGUAGE_NAMES[option]}
+            </span>
+            {isCurrent && <CurrentLanguageSmile />}
           </Link>
         );
       })}

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { RecapPhoto } from "~/modules/recaps/model/recap.types";
 import { cn } from "~/shared/lib/utils/cn";
 
@@ -8,9 +9,10 @@ type RecapImageProps = {
   /** Next to a title that already says it, screen readers skip the photo. */
   isDecorative?: boolean;
   className?: string;
+  style?: CSSProperties;
 };
 
-export function RecapImage({ photo, isFirst, isDecorative, className }: RecapImageProps) {
+export function RecapImage({ photo, isFirst, isDecorative, className, style }: RecapImageProps) {
   return (
     <img
       src={photo.src}
@@ -19,6 +21,7 @@ export function RecapImage({ photo, isFirst, isDecorative, className }: RecapIma
       alt={isDecorative ? "" : photo.alt}
       loading={isFirst ? "eager" : "lazy"}
       fetchPriority={isFirst ? "high" : undefined}
+      style={style}
       className={cn("block bg-muted", className)}
     />
   );

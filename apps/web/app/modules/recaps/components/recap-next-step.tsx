@@ -19,14 +19,18 @@ export function RecapNextStep({ recap, nextEvent }: RecapNextStepProps) {
   const labels = RECAP_LABELS[recap.language];
 
   const renderStep = (event: RecapNextEvent | null) => (
-    <section className="flex flex-col items-start gap-5 rounded-2xl bg-primary-soft p-6 sm:p-8">
-      <div className="space-y-2">
-        <h2 className="text-2xl font-semibold leading-tight">{labels.nextTimeTitle}</h2>
-        <p className="text-pretty text-base leading-relaxed">
+    <section className="max-w-[600px] space-y-5 border-t pt-10">
+      <div className="text-xl font-medium leading-snug tracking-tight md:text-2xl md:leading-snug">
+        <h2>{labels.nextTimeTitle}</h2>
+        <p className="text-pretty text-muted-foreground">
           {event ? labels.nextEventText(event.title) : labels.joinText(recap.communityName)}
         </p>
       </div>
-      <Button asChild size="lg" className="bg-foreground text-background hover:bg-foreground/90">
+      <Button
+        asChild
+        size="lg"
+        className="rounded-full bg-foreground text-background hover:bg-foreground/85 active:scale-[0.97]"
+      >
         <Link
           to={
             event

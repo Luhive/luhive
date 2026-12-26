@@ -1212,3 +1212,17 @@ select:-webkit-autofill:active {
   from { background-size: 0% 3px; }
   to { background-size: 100% 3px; }
 }
+
+/* Recaps: the cover moves between the feed and the recap, the smile between the languages. */
+::view-transition-group(recap-cover),
+::view-transition-group(recap-language-smile) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(recap-cover),
+  ::view-transition-group(recap-language-smile) {
+    animation: none;
+  }
+}

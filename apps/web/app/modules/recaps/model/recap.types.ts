@@ -24,6 +24,8 @@ export type RecapListItem = {
   eventDate: string;
   communityName: string;
   cover: RecapPhoto;
+  /** The photos after the cover. */
+  photos: RecapPhoto[];
 };
 
 /** A whole recap in one language. */
@@ -41,7 +43,6 @@ export type RecapArticle = RecapListItem & {
   takeaways: string[];
   body: string | null;
   fromTheRoom: string | null;
-  photos: RecapPhoto[];
 };
 
 export type RecapListLoaderData = {

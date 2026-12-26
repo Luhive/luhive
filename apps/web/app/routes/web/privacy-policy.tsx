@@ -42,7 +42,7 @@ export default function PrivacyPolicyPage() {
         </h1>
         <p className="text-muted-foreground text-sm md:text-base">
           Effective date: <strong>February 1, 2025</strong> · Last updated:{" "}
-          <strong>October 21, 2026</strong>
+          <strong>December 27, 2026</strong>
         </p>
       </div>
 
@@ -101,6 +101,7 @@ export default function PrivacyPolicyPage() {
                 "Event and announcement content you publish",
                 "Messages and communications within the platform",
                 "Payment receipts you upload for an event, stored privately for that community's organisers and deleted if you cancel before paying",
+                "Newsletter signup: your email address, language, the page you signed up on and the date. Every newsletter email has an unsubscribe link, and you can ask us to delete your address",
               ].map((item) => (
                 <li key={item} className="pl-6 relative text-foreground/90">
                   <span className="absolute left-0 text-primary text-sm">→</span>
@@ -205,6 +206,7 @@ export default function PrivacyPolicyPage() {
                 "Create and manage your Luhive account and profile",
                 "Enable community creation, membership, and event management",
                 "Send you relevant notifications about communities and events you follow",
+                "Send you the newsletter about new event recaps, if you signed up for it",
                 "Personalize your feed and recommendations using AI",
                 "Power gamification features (points, badges, leaderboards)",
                 "Provide organizers with anonymized analytics about their communities",

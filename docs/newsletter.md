@@ -18,9 +18,8 @@ A card floats at the bottom after 400 px of scrolling.
 
 The form is hidden, and the server takes no signups, until `NEWSLETTER_SIGNUP_OPEN` is `true`.
 
-1. Move `packages/db/migrations/pending/0029_newsletter_subscribers.sql` one folder up and apply it to
-   validation and production as `packages/db/README.md` describes. Opening a pull request with the moved file
-   applies it to validation, because CI runs `migrate:validation`.
+1. Apply `packages/db/migrations/0029_newsletter_subscribers.sql` to production as `packages/db/README.md`
+   describes. CI applies it to validation.
 2. Run `codegen`. The `newsletter_subscribers` types were written before the table existed in the cloud, so
    check that they come out the same.
 3. Set `NEWSLETTER_SIGNUP_OPEN=true` for the website and release.
@@ -66,10 +65,9 @@ with the unsubscribe link.
 
 ## Before the first email
 
-1. **A sender.** Bulk email goes from `news.luhive.com` through the mail service. It needs a template in both
-   languages with the unsubscribe link and headers, must skip rows with `unsubscribed_at`, and must not send the
-   same recap to a person twice.
-2. **The privacy policy** should name the newsletter, what is stored and how to be removed.
+Build a sender. Bulk email goes from `news.luhive.com` through the mail service. It needs a template in both
+languages with the unsubscribe link and headers, must skip rows with `unsubscribed_at`, and must not send the
+same recap to a person twice.
 
 ## Code
 

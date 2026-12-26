@@ -25,6 +25,7 @@ type BlogLabels = {
   date: string;
   place: string;
   organizer: string;
+  source: string;
   photos: string;
   previousPhoto: string;
   nextPhoto: string;
@@ -56,6 +57,7 @@ export const BLOG_LABELS: Record<BlogLanguage, BlogLabels> = {
     date: "Date",
     place: "Place",
     organizer: "Organizer",
+    source: "Source",
     photos: "Photos",
     previousPhoto: "Previous photo",
     nextPhoto: "Next photo",
@@ -85,6 +87,7 @@ export const BLOG_LABELS: Record<BlogLanguage, BlogLabels> = {
     date: "Tarix",
     place: "Məkan",
     organizer: "Təşkilatçı",
+    source: "Mənbə",
     photos: "Fotolar",
     previousPhoto: "Əvvəlki foto",
     nextPhoto: "Növbəti foto",

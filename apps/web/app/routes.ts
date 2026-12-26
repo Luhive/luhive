@@ -261,6 +261,12 @@ export default [
   // Not static files, because every club address has its own.
   route("robots.txt", "routes/robots.tsx"),
   route("sitemap.xml", "routes/sitemap.tsx"),
+  // The blog for AI agents and feed readers (docs/blog.md)
+  route("llms.txt", "routes/llms.tsx"),
+  route("blog/rss.xml", "routes/web/blog-feed.tsx"),
+  route("az/blog/rss.xml", "routes/web/blog-feed-az.tsx"),
+  route("blog/:postSlug.md", "routes/web/blog-post-markdown.tsx"),
+  route("az/blog/:postSlug.md", "routes/web/blog-post-markdown-az.tsx"),
   route("api/send", "routes/api/send.tsx"),
   route("tools", "routes/tools.tsx"),
   route("tools/*", "routes/tools-proxy.tsx"),

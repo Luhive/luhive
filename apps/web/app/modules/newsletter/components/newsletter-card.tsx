@@ -5,7 +5,6 @@ import { NewsletterEnvelope } from "~/modules/newsletter/components/newsletter-e
 import { NewsletterForm } from "~/modules/newsletter/components/newsletter-form";
 import { useHasScrolled } from "~/modules/newsletter/hooks/use-has-scrolled";
 import {
-  isCardHiddenOnDevice,
   isCardMinimizedOnDevice,
   minimizeCardOnDevice,
 } from "~/modules/newsletter/model/newsletter-card-storage";
@@ -14,13 +13,11 @@ import { Button } from "~/shared/components/ui/button";
 import { cn } from "~/shared/lib/utils/cn";
 
 const SCROLL_BEFORE_CARD = 400;
-const SUCCESS_MS = 6000;
 const WIDE_SCREEN = "(min-width: 48rem)";
 
 type CardView = "hidden" | "minimized" | "open";
 
 const readFirstView = (): CardView => {
-  if (isCardHiddenOnDevice()) return "hidden";
   const startsOpen = window.matchMedia(WIDE_SCREEN).matches && !isCardMinimizedOnDevice();
   return startsOpen ? "open" : "minimized";
 };
@@ -31,17 +28,19 @@ type NewsletterCardProps = {
   hasReachedEnd: boolean;
   isSignedUp: boolean;
   onSignUp: () => void;
+  onSuccessClose: () => void;
 };
 
 /**
  * Floats over the page. Minimized it is one line, which is also how it starts on phones. It cannot
- * be closed before a signup. `app.css` keeps room for the line below the footer.
+ * be closed. `app.css` keeps room for the line below the footer.
  */
 export function NewsletterCard({
   language,
   hasReachedEnd,
   isSignedUp,
   onSignUp,
+  onSuccessClose,
 }: NewsletterCardProps) {
   const labels = NEWSLETTER_LABELS[language];
   const hasScrolled = useHasScrolled(SCROLL_BEFORE_CARD);
@@ -78,12 +77,6 @@ export function NewsletterCard({
     return () => document.removeEventListener("keydown", minimizeOnEscape);
   }, [isVisible, isOpen, isSignedUp]);
 
-  useEffect(() => {
-    if (!isSignedUp) return;
-    const timer = setTimeout(() => setView("hidden"), SUCCESS_MS);
-    return () => clearTimeout(timer);
-  }, [isSignedUp]);
-
   return (
     <aside
       ref={cardRef}
@@ -105,7 +98,7 @@ export function NewsletterCard({
             variant="ghost"
             size="icon-lg"
             aria-label={labels.close}
-            onClick={() => setView("hidden")}
+            onClick={onSuccessClose}
             className="-mr-1 rounded-full text-muted-foreground"
           >
             <X aria-hidden />

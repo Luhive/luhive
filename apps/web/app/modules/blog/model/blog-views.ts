@@ -1,7 +1,6 @@
-import { BLOG_CATEGORIES, BLOG_LANGUAGES } from "~/modules/blog/model/blog-schema";
+import { BLOG_LANGUAGES } from "~/modules/blog/model/blog-schema";
 import type {
   BlogArticle,
-  BlogCategory,
   BlogLanguage,
   BlogListItem,
   BlogPhoto,
@@ -11,11 +10,7 @@ import type {
 // Not `/blog/`: the server answers a request for a public folder itself, before the page.
 const PHOTOS_BASE = "/blog-photos";
 
-function toPhoto(
-  slug: string,
-  photo: BlogPost["photos"][number],
-  language: BlogLanguage,
-): BlogPhoto {
+function toPhoto(slug: string, photo: BlogPost["cover"], language: BlogLanguage): BlogPhoto {
   return {
     src: `${PHOTOS_BASE}/${slug}/${photo.file}`,
     width: photo.width,
@@ -23,10 +18,6 @@ function toPhoto(
     alt: photo.alt[language] ?? "",
     caption: photo.caption?.[language] ?? null,
   };
-}
-
-function getPostDate(post: BlogPost) {
-  return post.category === "recap" ? post.eventDate : post.publishedOn;
 }
 
 export function listPostLanguages(post: Pick<BlogPost, "text">): BlogLanguage[] {
@@ -40,13 +31,12 @@ export function toBlogListItem(post: BlogPost, language: BlogLanguage): BlogList
   return {
     slug: post.slug,
     language,
-    category: post.category,
     isDraft: post.status === "draft",
     title: text.title,
     shortSummary: text.shortSummary,
-    date: getPostDate(post),
-    community: post.community ?? null,
-    cover: post.cover ? toPhoto(post.slug, post.cover, language) : null,
+    eventDate: post.eventDate,
+    community: post.community,
+    cover: toPhoto(post.slug, post.cover, language),
     photos: post.photos.map((photo) => toPhoto(post.slug, photo, language)),
   };
 }
@@ -56,28 +46,27 @@ export function toBlogArticle(post: BlogPost, language: BlogLanguage): BlogArtic
   const text = post.text[language];
   const item = toBlogListItem(post, language);
   if (!text || !item) return null;
-  const recapText = post.category === "recap" ? post.text[language] : undefined;
   return {
     ...item,
     languages: listPostLanguages(post),
     publishedOn: post.publishedOn ?? null,
     lastModifiedOn: post.updatedOn ?? post.publishedOn ?? null,
     author: post.author,
-    summary: text.summary ?? text.shortSummary,
+    eventSlug: post.eventSlug ?? null,
+    summary: text.summary,
+    place: text.place,
+    speakers: text.speakers,
     takeaways: text.takeaways,
     body: text.body ?? null,
-    eventSlug: (post.category === "recap" && post.eventSlug) || null,
-    place: recapText?.place ?? null,
-    speakers: recapText?.speakers ?? [],
-    fromTheRoom: recapText?.fromTheRoom ?? null,
+    fromTheRoom: text.fromTheRoom ?? null,
   };
 }
 
-/** By the date a reader sees, the newest first. */
+/** The newest event first. */
 export function sortPosts(posts: BlogPost[]) {
   return [...posts].sort(
     (a, b) =>
-      getPostDate(b).localeCompare(getPostDate(a)) ||
+      b.eventDate.localeCompare(a.eventDate) ||
       (b.publishedOn ?? "").localeCompare(a.publishedOn ?? "") ||
       a.slug.localeCompare(b.slug),
   );
@@ -85,11 +74,6 @@ export function sortPosts(posts: BlogPost[]) {
 
 export function listBlogItems(posts: BlogPost[], language: BlogLanguage): BlogListItem[] {
   return posts.flatMap((post) => toBlogListItem(post, language) ?? []);
-}
-
-/** The categories that have a post, in the order of the filter. */
-export function listUsedCategories(items: Pick<BlogListItem, "category">[]): BlogCategory[] {
-  return BLOG_CATEGORIES.filter((category) => items.some((item) => item.category === category));
 }
 
 /** One link per post for pages in English: the English text, or else the one there is. */

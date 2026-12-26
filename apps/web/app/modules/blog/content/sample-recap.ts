@@ -5,7 +5,6 @@ import { definePost } from "~/modules/blog/model/blog-schema";
  * (docs/blog.md), and keep this one a draft.
  */
 export default definePost({
-  category: "recap",
   status: "draft",
   eventDate: "2026-01-15",
   author: "Sample Author",

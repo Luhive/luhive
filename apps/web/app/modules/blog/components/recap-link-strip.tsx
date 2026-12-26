@@ -14,13 +14,11 @@ export function RecapLinkStrip({ recap }: { recap: BlogListItem }) {
       prefetch="intent"
       className="group flex w-full items-center gap-4 rounded-xl border p-3 outline-none transition-colors hover:border-foreground/20 hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
-      {recap.cover && (
-        <BlogImage
-          photo={recap.cover}
-          isDecorative
-          className="size-14 shrink-0 rounded-lg object-cover"
-        />
-      )}
+      <BlogImage
+        photo={recap.cover}
+        isDecorative
+        className="size-14 shrink-0 rounded-lg object-cover"
+      />
       <span className="min-w-0 flex-1">
         <span className="block text-sm text-muted-foreground">
           Event recap{recap.language !== "en" && ` · ${BLOG_LANGUAGE_NAMES[recap.language]}`}

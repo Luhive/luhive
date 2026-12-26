@@ -1,4 +1,4 @@
-import type { BlogCategory, BlogLanguage } from "~/modules/blog/model/blog.types";
+import type { BlogLanguage } from "~/modules/blog/model/blog.types";
 
 /** Each in its own words, so everybody finds theirs. */
 export const BLOG_LANGUAGE_NAMES: Record<BlogLanguage, string> = {
@@ -8,9 +8,6 @@ export const BLOG_LANGUAGE_NAMES: Record<BlogLanguage, string> = {
 
 type BlogLabels = {
   blog: string;
-  categories: Record<BlogCategory, string>;
-  category: string;
-  allCategories: string;
   emptyTitle: string;
   emptyText: string;
   seeEvents: string;
@@ -36,9 +33,6 @@ type BlogLabels = {
 export const BLOG_LABELS: Record<BlogLanguage, BlogLabels> = {
   en: {
     blog: "Blog",
-    categories: { recap: "Recaps", story: "Stories", guide: "Guides" },
-    category: "Category",
-    allCategories: "All",
     emptyTitle: "No posts yet",
     emptyText: "Until the first one is here, see which events are coming up.",
     seeEvents: "See events",
@@ -62,9 +56,6 @@ export const BLOG_LABELS: Record<BlogLanguage, BlogLabels> = {
   },
   az: {
     blog: "Bloq",
-    categories: { recap: "Tədbirdən qalanlar", story: "Hekayələr", guide: "Bələdçilər" },
-    category: "Kateqoriya",
-    allCategories: "Hamısı",
     emptyTitle: "Hələ yazı yoxdur",
     emptyText: "İlk yazı dərc olunana qədər qarşıdan gələn tədbirlərə bax.",
     seeEvents: "Tədbirlərə bax",

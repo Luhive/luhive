@@ -16,9 +16,6 @@ const AUTH_BASE = "/auth";
 const API_BASE = "/api";
 const BLOG_BASE = "/blog";
 
-/** `?category=guide` shows one category of the blog. */
-export const BLOG_CATEGORY_PARAM = "category";
-
 /** English has no prefix. Only the blog has addresses by language. */
 function blogBase(language: "en" | "az") {
   return language === "en" ? BLOG_BASE : `/${language}${BLOG_BASE}`;
@@ -44,8 +41,7 @@ export class Routes {
   static certificate = (code: string) => `/certificate/${code}`;
 
   static blog = {
-    list: (language: "en" | "az" = "en", category: string | null = null) =>
-      `${blogBase(language)}${category ? `?${BLOG_CATEGORY_PARAM}=${category}` : ""}`,
+    list: (language: "en" | "az" = "en") => blogBase(language),
     detail: (slug: string, language: "en" | "az" = "en") => `${blogBase(language)}/${slug}`,
   };
 

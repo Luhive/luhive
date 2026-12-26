@@ -10,8 +10,7 @@ export const enText = {
 };
 export const azText = { ...enText, title: "Söhbət", place: "Bakı" };
 
-export const recapContent = {
-  category: "recap" as const,
+export const validContent = {
   status: "published" as const,
   eventDate: "2026-12-25",
   publishedOn: "2026-12-28",
@@ -21,19 +20,6 @@ export const recapContent = {
   text: { en: enText, az: azText },
 };
 
-/** Only what a guide cannot go without. */
-export const guideContent = {
-  category: "guide" as const,
-  status: "published" as const,
-  publishedOn: "2026-12-26",
-  author: "Writer",
-  text: { en: { title: "How to", shortSummary: "One line.", body: "First." } },
-};
-
-export function buildRecap(slug: string, changes: object = {}): BlogPost {
-  return { slug, ...blogPostSchema.parse({ ...recapContent, ...changes }) };
-}
-
-export function buildGuide(slug: string, changes: object = {}): BlogPost {
-  return { slug, ...blogPostSchema.parse({ ...guideContent, ...changes }) };
+export function buildPost(slug: string, changes: object = {}): BlogPost {
+  return { slug, ...blogPostSchema.parse({ ...validContent, ...changes }) };
 }

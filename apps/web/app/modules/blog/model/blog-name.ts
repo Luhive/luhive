@@ -4,8 +4,8 @@ import type { BlogLanguage } from "~/modules/blog/model/blog.types";
 export const BLOG_NAME = "The Afterparty";
 
 export const BLOG_TAGLINE: Record<BlogLanguage, string> = {
-  en: "What stays after the event ends: recaps, people and practical guides from local communities.",
-  az: "Tədbir bitəndən sonra qalanlar: icmalardan xəbərlər, insanlar və faydalı bələdçilər.",
+  en: "What stays after the event ends: recaps from local communities.",
+  az: "Tədbir bitəndən sonra qalanlar: icmaların tədbirlərindən qeydlər.",
 };
 
 /** For browser tabs, search results and share previews. */

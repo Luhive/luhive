@@ -11,7 +11,6 @@ import { Routes } from "~/shared/lib/routing/routes";
 
 function getStep({ language, community }: BlogArticle, event: BlogNextEvent | null) {
   const labels = BLOG_LABELS[language];
-  if (!community) return { text: null, button: labels.seeEvents, path: Routes.hub };
   if (!event) {
     return {
       text: labels.joinText(community.name),
@@ -31,10 +30,7 @@ type BlogNextStepProps = {
   nextEvent: BlogDetailLoaderData["nextEvent"];
 };
 
-/**
- * One button: the community's next event, or the community when nothing is planned. A post without
- * a community leads to all events.
- */
+/** One button: the community's next event, or the community itself when nothing is planned. */
 export function BlogNextStep({ post, nextEvent }: BlogNextStepProps) {
   const renderStep = (event: BlogNextEvent | null) => {
     const { text, button, path } = getStep(post, event);
@@ -42,7 +38,7 @@ export function BlogNextStep({ post, nextEvent }: BlogNextStepProps) {
       <section className="max-w-[600px] space-y-5 border-t pt-10">
         <div className="text-xl font-medium leading-snug tracking-tight md:text-2xl md:leading-snug">
           <h2>{BLOG_LABELS[post.language].nextTimeTitle}</h2>
-          {text && <p className="text-pretty text-muted-foreground">{text}</p>}
+          <p className="text-pretty text-muted-foreground">{text}</p>
         </div>
         <Button
           asChild

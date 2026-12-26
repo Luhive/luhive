@@ -16,7 +16,6 @@ import { Routes } from "~/shared/lib/routing/routes";
 /** A post of the feed, opened. Inter, because Manrope has no capital Ə. */
 export function BlogPostPage({ post, nextEvent }: BlogDetailLoaderData) {
   const labels = BLOG_LABELS[post.language];
-  const isRecap = post.category === "recap";
 
   return (
     <article className="space-y-10 pt-4 font-inter md:space-y-14 md:pt-8">
@@ -35,8 +34,8 @@ export function BlogPostPage({ post, nextEvent }: BlogDetailLoaderData) {
       <BlogRow
         margin={
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-muted-foreground md:flex-col">
-            <BlogDate date={post.date} language={post.language} />
-            <p>{isRecap ? labels.eventDate : labels.published}</p>
+            <BlogDate date={post.eventDate} language={post.language} />
+            <p>{labels.eventDate}</p>
             {post.isDraft && <p className="text-primary">{labels.draft}</p>}
           </div>
         }
@@ -45,32 +44,20 @@ export function BlogPostPage({ post, nextEvent }: BlogDetailLoaderData) {
           <h1 className="text-balance font-semibold">{post.title}</h1>
           <p className="mt-3 text-base leading-snug tracking-normal text-muted-foreground">
             <Link
-              to={Routes.blog.list(post.language, post.category)}
+              to={Routes.community.detail(post.community.slug)}
               className={blogLinkClassName}
             >
-              {labels.categories[post.category]}
+              {post.community.name}
             </Link>
-            {post.community && (
-              <>
-                {" · "}
-                <Link
-                  to={Routes.community.detail(post.community.slug)}
-                  className={blogLinkClassName}
-                >
-                  {post.community.name}
-                </Link>
-              </>
-            )}
-            {post.place && ` · ${post.place}`}
+            {" · "}
+            {post.place}
           </p>
         </header>
       </BlogRow>
 
-      {post.cover && (
-        <BlogRow>
-          <BlogGallery photos={[post.cover, ...post.photos]} language={post.language} />
-        </BlogRow>
-      )}
+      <BlogRow>
+        <BlogGallery photos={[post.cover, ...post.photos]} language={post.language} />
+      </BlogRow>
 
       <BlogRow>
         <p className="max-w-[600px] text-pretty text-xl font-medium leading-relaxed">
@@ -103,8 +90,7 @@ export function BlogPostPage({ post, nextEvent }: BlogDetailLoaderData) {
       <BlogSection title={labels.author}>
         <div className="text-[17px] leading-7">
           <p>{post.author}</p>
-          {/* The large date of the others already is this one. */}
-          {isRecap && post.publishedOn && (
+          {post.publishedOn && (
             <p className="text-muted-foreground">
               {labels.published}:{" "}
               <time dateTime={post.publishedOn}>
@@ -112,7 +98,7 @@ export function BlogPostPage({ post, nextEvent }: BlogDetailLoaderData) {
               </time>
             </p>
           )}
-          {post.community && post.eventSlug && (
+          {post.eventSlug && (
             <Link
               to={Routes.community.event(post.community.slug, post.eventSlug)}
               className={blogLinkClassName}

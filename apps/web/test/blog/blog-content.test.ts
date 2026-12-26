@@ -32,10 +32,10 @@ function readJpeg(file: Buffer) {
 const posts = listVisiblePosts();
 
 function listPhotos({ cover, photos }: (typeof posts)[number]) {
-  return cover ? [cover, ...photos] : photos;
+  return [cover, ...photos];
 }
 
-describe.each(posts.filter((post) => listPhotos(post).length > 0))("post $slug", (post) => {
+describe.each(posts)("post $slug", (post) => {
   const directory = new URL(`${post.slug}/`, PHOTOS_DIR);
 
   it.each(listPhotos(post))("has a web-ready photo $file", (photo) => {
@@ -49,8 +49,8 @@ describe.each(posts.filter((post) => listPhotos(post).length > 0))("post $slug",
   });
 
   it("has a wide cover, for share previews", () => {
-    expect(post.cover?.width).toBeGreaterThanOrEqual(MIN_COVER_WIDTH);
-    expect(post.cover?.width).toBeGreaterThan(post.cover?.height ?? 0);
+    expect(post.cover.width).toBeGreaterThanOrEqual(MIN_COVER_WIDTH);
+    expect(post.cover.width).toBeGreaterThan(post.cover.height);
   });
 });
 
@@ -62,6 +62,6 @@ it("publishes no photo that no post uses", () => {
   expect(files.sort()).toEqual([...new Set(used)].sort());
 });
 
-it.each(["sample-recap", "sample-guide"])("keeps %s a draft", (sampleSlug) => {
-  expect(posts.find(({ slug }) => slug === sampleSlug)?.status).toBe("draft");
+it("keeps the sample a draft", () => {
+  expect(posts.find(({ slug }) => slug === "sample-recap")?.status).toBe("draft");
 });

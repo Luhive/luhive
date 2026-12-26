@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { BLOG_LABELS, BLOG_LANGUAGE_NAMES } from "~/modules/blog/model/blog-labels";
-import type { BlogCategory, BlogLanguage } from "~/modules/blog/model/blog.types";
+import type { BlogLanguage } from "~/modules/blog/model/blog.types";
 import { Routes } from "~/shared/lib/routing/routes";
 import { cn } from "~/shared/lib/utils/cn";
 
@@ -30,12 +30,10 @@ type BlogLanguageSwitchProps = {
   languages: BlogLanguage[];
   /** The post to stay on. Without it the links lead to the list. */
   slug?: string;
-  /** The category to stay on, on the list. */
-  category?: BlogCategory | null;
 };
 
 /** Nothing when there is no other language to read. */
-export function BlogLanguageSwitch({ language, languages, slug, category }: BlogLanguageSwitchProps) {
+export function BlogLanguageSwitch({ language, languages, slug }: BlogLanguageSwitchProps) {
   if (!languages.some((other) => other !== language)) return null;
 
   return (
@@ -45,7 +43,7 @@ export function BlogLanguageSwitch({ language, languages, slug, category }: Blog
         return (
           <Link
             key={option}
-            to={slug ? Routes.blog.detail(slug, option) : Routes.blog.list(option, category)}
+            to={slug ? Routes.blog.detail(slug, option) : Routes.blog.list(option)}
             hrefLang={option}
             title={BLOG_LANGUAGE_NAMES[option]}
             aria-current={isCurrent ? "page" : undefined}

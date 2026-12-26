@@ -3,9 +3,9 @@ import { ArrowLeft } from "lucide-react";
 import { BlogBody } from "~/modules/blog/components/blog-body";
 import { BlogCommunityLink } from "~/modules/blog/components/blog-community-link";
 import { BlogDate } from "~/modules/blog/components/blog-date";
+import { BlogEventFacts } from "~/modules/blog/components/blog-event-facts";
 import { BlogGallery } from "~/modules/blog/components/blog-gallery";
 import { BlogLanguageSwitch } from "~/modules/blog/components/blog-language-switch";
-import { blogLinkClassName } from "~/modules/blog/components/blog-link-class-name";
 import { BlogNextStep } from "~/modules/blog/components/blog-next-step";
 import { BlogRow, BlogSection } from "~/modules/blog/components/blog-row";
 import { BlogSpeakers } from "~/modules/blog/components/blog-speakers";
@@ -86,6 +86,9 @@ export function BlogPostPage({ post, communityLogos, nextEvent }: BlogDetailLoad
           </p>
         </BlogSection>
       )}
+      <BlogSection title={labels.aboutEvent}>
+        <BlogEventFacts post={post} />
+      </BlogSection>
       <BlogSection title={labels.author}>
         <div className="text-[17px] leading-7">
           <p>{post.author}</p>
@@ -96,14 +99,6 @@ export function BlogPostPage({ post, communityLogos, nextEvent }: BlogDetailLoad
                 {formatBlogDate(post.publishedOn, post.language)}
               </time>
             </p>
-          )}
-          {post.eventSlug && (
-            <Link
-              to={Routes.community.event(post.community.slug, post.eventSlug)}
-              className={blogLinkClassName}
-            >
-              {labels.eventPage}
-            </Link>
           )}
         </div>
       </BlogSection>

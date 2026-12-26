@@ -21,6 +21,11 @@ type BlogLabels = {
   eventPage: string;
   takeaways: string;
   fromTheRoom: string;
+  aboutEvent: string;
+  event: string;
+  date: string;
+  place: string;
+  organizer: string;
   photos: string;
   previousPhoto: string;
   nextPhoto: string;
@@ -48,6 +53,11 @@ export const BLOG_LABELS: Record<BlogLanguage, BlogLabels> = {
     eventPage: "Event page",
     takeaways: "What to take away",
     fromTheRoom: "From the room",
+    aboutEvent: "About the event",
+    event: "Event",
+    date: "Date",
+    place: "Place",
+    organizer: "Organizer",
     photos: "Photos",
     previousPhoto: "Previous photo",
     nextPhoto: "Next photo",
@@ -73,6 +83,11 @@ export const BLOG_LABELS: Record<BlogLanguage, BlogLabels> = {
     eventPage: "Tədbirin səhifəsi",
     takeaways: "Əsas fikirlər",
     fromTheRoom: "Zaldan bir detal",
+    aboutEvent: "Tədbir haqqında",
+    event: "Tədbir",
+    date: "Tarix",
+    place: "Məkan",
+    organizer: "Təşkilatçı",
     photos: "Fotolar",
     previousPhoto: "Əvvəlki foto",
     nextPhoto: "Növbəti foto",

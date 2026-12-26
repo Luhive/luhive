@@ -36,12 +36,14 @@ export type BlogArticle = BlogListItem & {
   lastModifiedOn: string | null;
   author: string;
   eventSlug: string | null;
+  eventName: string | null;
   summary: string;
   place: string;
   speakers: { name: string; role?: string; linkedin?: string }[];
   takeaways: string[];
   body: string | null;
   fromTheRoom: string | null;
+  aboutEvent: string | null;
 };
 
 /** Logo addresses by community slug. A community without a logo is not in it. */

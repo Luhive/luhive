@@ -53,12 +53,14 @@ export function toBlogArticle(post: BlogPost, language: BlogLanguage): BlogArtic
     lastModifiedOn: post.updatedOn ?? post.publishedOn ?? null,
     author: post.author,
     eventSlug: post.eventSlug ?? null,
+    eventName: post.eventName ?? null,
     summary: text.summary,
     place: text.place,
     speakers: text.speakers,
     takeaways: text.takeaways,
     body: text.body ?? null,
     fromTheRoom: text.fromTheRoom ?? null,
+    aboutEvent: text.aboutEvent ?? null,
   };
 }
 

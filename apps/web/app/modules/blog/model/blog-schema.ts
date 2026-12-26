@@ -32,6 +32,8 @@ const textSchema = z.strictObject({
   body: words.optional(),
   /** One small true detail that only somebody who was there would know. */
   fromTheRoom: words.optional(),
+  /** What the event was, when, where and who ran it. Paragraphs separated by an empty line. */
+  aboutEvent: words.optional(),
 });
 
 const translatedWords = z.strictObject({ en: words.optional(), az: words.optional() });
@@ -60,6 +62,8 @@ export const blogPostSchema = z
     community: z.strictObject({ slug: words, name: words }),
     /** The event's address below the community. Leave out when it was not run on Luhive. */
     eventSlug: words.optional(),
+    /** The event's name, as on its own page. */
+    eventName: words.optional(),
     cover: photoSchema,
     photos: z.array(photoSchema).default([]),
     text: z.strictObject({ en: textSchema.optional(), az: textSchema.optional() }),

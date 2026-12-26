@@ -10,6 +10,7 @@ export default definePost({
   author: "Sample Author",
   community: { slug: "sample-community", name: "Sample Community" },
   eventSlug: "sample-event",
+  eventName: "Sample Event",
   cover: {
     file: "cover.jpg",
     width: 1600,
@@ -69,6 +70,8 @@ export default definePost({
       `,
       fromTheRoom:
         "This box holds one small true detail that only somebody who was there would know",
+      aboutEvent:
+        "Say what the event was, when and where it took place and who ran it, for a reader who has never heard of it. Then say in one sentence what the community does",
     },
     az: {
       title: "Nümunə qeyd: bu tədbir keçirilməyib",
@@ -100,6 +103,8 @@ export default definePost({
         Son abzas bu icmanı bundan sonra nə gözlədiyini deyir, əgər plan varsa
       `,
       fromTheRoom: "Bu qutuda yalnız orada olan adamın biləcəyi kiçik və doğru bir detal olur",
+      aboutEvent:
+        "Tədbir haqqında heç nə eşitməmiş oxucu üçün onun nə olduğunu, nə vaxt və harada keçdiyini, kimin təşkil etdiyini de. Sonra icmanın nə etdiyini bir cümlə ilə de",
     },
   },
 });

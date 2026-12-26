@@ -56,6 +56,7 @@ Facts, once per post:
 | `author` | yes | Name of the person who wrote it |
 | `community` | yes | `{ slug, name }`. `slug` is the part after `/c/` |
 | `eventSlug` | no | The part after `/c/<community>/`. Leave out when the event was not run on Luhive |
+| `eventName` | no | The event's name, as on its own page |
 | `cover` | yes | A photo: `{ file, width, height, alt: { en, az }, caption?: { en, az } }` |
 | `photos` | no | More photos, with the same fields |
 
@@ -71,8 +72,11 @@ Words, in `text.en` and `text.az` (at least one of them):
 | `takeaways` | no | 3 to 5 sentences |
 | `body` | no | Paragraphs with an empty line between them. A line that starts with `## ` is a heading. No links, lists or bold |
 | `fromTheRoom` | no | One small true detail only somebody who was there would know |
+| `aboutEvent` | no | What the event was, when, where and who ran it, for a reader who comes from a search. Paragraphs with an empty line between them |
 
 No dot at the end of a paragraph, takeaway, summary or caption. Between two sentences a dot stays.
+
+"About the event" always shows the date, place and organizer, and the event with a link when it has a page.
 
 A section without content does not show. A photo needs `alt` in every language the post has. A misspelled
 or missing field fails `pnpm typecheck` or `pnpm test`.

@@ -1,9 +1,11 @@
 import type { MetaDescriptor } from "react-router";
 import { BLOG_LABELS } from "~/modules/blog/model/blog-labels";
 import {
+  buildBlogBreadcrumbNode,
   buildBlogNode,
   buildBlogPostNode,
   listBlogAlternates,
+  toBlogFeedUrl,
   toBlogShareImageUrl,
   toBlogUrl,
 } from "~/modules/blog/model/blog-seo";
@@ -47,6 +49,13 @@ function buildPageTags({
       rel: "alternate",
       ...alternate,
     })),
+    {
+      tagName: "link",
+      rel: "alternate",
+      type: "application/rss+xml",
+      title: `${BLOG_LABELS[language].listTitle} - Luhive`,
+      href: toBlogFeedUrl(language),
+    },
     { property: "og:type", content: type },
     { property: "og:site_name", content: "Luhive" },
     { property: "og:url", content: url },
@@ -86,7 +95,7 @@ export function blogListMeta({ data }: { data?: BlogListLoaderData }): MetaDescr
     }),
     // An empty list has nothing to find.
     ...(published.length === 0 ? [NO_INDEX] : []),
-    toStructuredDataTag(buildBlogNode(language)),
+    toStructuredDataTag(buildBlogNode(language, published)),
   ];
 }
 
@@ -103,6 +112,12 @@ export function blogPostMeta({ data }: { data?: { post: BlogArticle } }): MetaDe
       type: "article",
       imageUrl: toBlogShareImageUrl(post.language, post.lastModifiedOn, post.slug),
     }),
+    {
+      tagName: "link",
+      rel: "alternate",
+      type: "text/markdown",
+      href: `${toBlogUrl(post.language, post.slug)}.md`,
+    },
     ...(post.publishedOn
       ? [{ property: "article:published_time", content: post.publishedOn }]
       : []),
@@ -110,6 +125,6 @@ export function blogPostMeta({ data }: { data?: { post: BlogArticle } }): MetaDe
       ? [{ property: "article:modified_time", content: post.lastModifiedOn }]
       : []),
     ...(post.isDraft ? [NO_INDEX] : []),
-    toStructuredDataTag(buildBlogPostNode(post)),
+    toStructuredDataTag(buildBlogPostNode(post), buildBlogBreadcrumbNode(post)),
   ];
 }

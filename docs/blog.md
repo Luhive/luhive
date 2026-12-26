@@ -97,6 +97,10 @@ page when nothing is planned.
   close to a square around the middle. The list has one in the same design,
   with three small photos of the newest recaps. Set `updatedOn` after a
   change, so the image gets a new address and is drawn again.
+- AI agents get the same text without the page around it: `/blog/<slug>.md` for each post, and `/llms.txt`,
+  which says what Luhive is and lists every recap. Feed readers get `/blog/rss.xml`. All of them also exist under `/az`,
+  except `/llms.txt`. They are built from the post, so there is nothing to write.
+- After a release with a new post, run `pnpm indexnow luhive.com --submit` from `apps/web`. It tells Bing and Yandex.
 - While nothing is published, `/blog` shows an empty state, is `noindex`, is not in the sitemap, and
   nothing links to it.
 - The home page of a club with its own address (`ase.luhive.com`) does not link to recaps. Its event pages do.
@@ -106,7 +110,8 @@ The list also has a newsletter signup: `docs/newsletter.md`.
 ## Code
 
 `apps/web/app/modules/blog/`: `content/` the posts, `model/blog-schema.ts` the fields and their checks,
-`model/blog-labels.ts` the words of the page in both languages, `model/blog-meta.ts` and
+`model/blog-labels.ts` the words of the page in both languages, `model/blog-authors.ts` the public profile of each author,
+`model/blog-markdown.ts` and `model/blog-feed.ts` the text versions, `model/blog-meta.ts` and
 `model/blog-seo.ts` the tags and the `BlogPosting` data, `data/blog-repo.server.ts` which posts are visible,
 `server/blog-og-template.tsx` the share image, served by `app/routes/api/og/blog.tsx`.
 The pages are `app/routes/web/blog.tsx` and `blog-post.tsx`, each with an `-az` file.

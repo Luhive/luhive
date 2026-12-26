@@ -10,6 +10,8 @@ import { BlogNextStep } from "~/modules/blog/components/blog-next-step";
 import { BlogRow, BlogSection } from "~/modules/blog/components/blog-row";
 import { BlogSpeakers } from "~/modules/blog/components/blog-speakers";
 import { BlogTakeaways } from "~/modules/blog/components/blog-takeaways";
+import { blogLinkClassName } from "~/modules/blog/components/blog-link-class-name";
+import { findAuthorProfile } from "~/modules/blog/model/blog-authors";
 import { BLOG_LABELS, formatBlogDate } from "~/modules/blog/model/blog-labels";
 import type { BlogDetailLoaderData } from "~/modules/blog/model/blog.types";
 import { Routes } from "~/shared/lib/routing/routes";
@@ -17,6 +19,7 @@ import { Routes } from "~/shared/lib/routing/routes";
 /** A post of the feed, opened. Inter, because Manrope has no capital Ə. */
 export function BlogPostPage({ post, communityLogos, nextEvent }: BlogDetailLoaderData) {
   const labels = BLOG_LABELS[post.language];
+  const authorProfile = findAuthorProfile(post.author);
 
   return (
     <article className="space-y-10 pt-4 font-inter md:space-y-14 md:pt-8">
@@ -84,7 +87,15 @@ export function BlogPostPage({ post, communityLogos, nextEvent }: BlogDetailLoad
       </BlogSection>
       <BlogSection title={labels.author}>
         <div className="text-[17px] leading-7">
-          <p>{post.author}</p>
+          <p>
+            {authorProfile ? (
+              <a href={authorProfile} target="_blank" rel="noopener" className={blogLinkClassName}>
+                {post.author}
+              </a>
+            ) : (
+              post.author
+            )}
+          </p>
           {post.publishedOn && (
             <p className="text-muted-foreground">
               {labels.published}:{" "}

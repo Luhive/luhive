@@ -35,6 +35,7 @@ export const LUHIVE_SEGMENTS = new Set([
   "directory",
   "hub",
   "hub-legacy",
+  "llms.txt",
   "login",
   "logout",
   "press",

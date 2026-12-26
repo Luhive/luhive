@@ -1,6 +1,6 @@
 export type SitemapAlternate = { hrefLang: string; href: string };
 
-function escapeXml(text: string) {
+export function escapeXml(text: string) {
   return text
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")

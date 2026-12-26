@@ -1,5 +1,6 @@
+import { findAuthorProfile } from "~/modules/blog/model/blog-authors";
 import { BLOG_LABELS } from "~/modules/blog/model/blog-labels";
-import type { BlogArticle, BlogLanguage } from "~/modules/blog/model/blog.types";
+import type { BlogArticle, BlogLanguage, BlogListItem } from "~/modules/blog/model/blog.types";
 import {
   toCommunityOrganizationId,
   toCommunityUrl,
@@ -10,6 +11,7 @@ import type { SitemapAlternate } from "~/shared/lib/seo/sitemap-xml";
 
 const PUBLISHER = {
   "@type": "Organization",
+  "@id": `${LUHIVE_ORIGIN}/#organization`,
   name: "Luhive",
   url: `${LUHIVE_ORIGIN}/`,
   logo: `${LUHIVE_ORIGIN}/brand/luhive-logo.png`,
@@ -19,6 +21,18 @@ const PUBLISHER = {
 export function toBlogUrl(language: BlogLanguage, slug?: string) {
   const path = slug ? Routes.blog.detail(slug, language) : Routes.blog.list(language);
   return `${LUHIVE_ORIGIN}${path}`;
+}
+
+/** The RSS feed of one language. */
+export function toBlogFeedUrl(language: BlogLanguage) {
+  return `${toBlogUrl(language)}/rss.xml`;
+}
+
+/** The event's own page. Null when the event was not run on Luhive. */
+export function toBlogEventUrl({ community, eventSlug }: Pick<BlogArticle, "community" | "eventSlug">) {
+  return eventSlug
+    ? `${LUHIVE_ORIGIN}${Routes.community.event(community.slug, eventSlug)}`
+    : null;
 }
 
 /** The share image of one post, or of the list without a slug. A change gives it a new address. */
@@ -41,7 +55,8 @@ export function listBlogAlternates(languages: BlogLanguage[], slug?: string): Si
   ];
 }
 
-export function buildBlogNode(language: BlogLanguage) {
+/** The list, with the address of every post in it. */
+export function buildBlogNode(language: BlogLanguage, posts: BlogListItem[]) {
   const url = toBlogUrl(language);
   const { listTitle, listDescription } = BLOG_LABELS[language];
   return {
@@ -52,6 +67,30 @@ export function buildBlogNode(language: BlogLanguage) {
     description: listDescription,
     inLanguage: language,
     publisher: PUBLISHER,
+    blogPost: posts.map((post) => ({
+      "@type": "BlogPosting",
+      "@id": `${toBlogUrl(language, post.slug)}#article`,
+      url: toBlogUrl(language, post.slug),
+      headline: post.title,
+      description: post.shortSummary,
+      image: `${LUHIVE_ORIGIN}${post.cover.src}`,
+      ...(post.lastModifiedOn && { dateModified: post.lastModifiedOn }),
+    })),
+  };
+}
+
+export function buildBlogBreadcrumbNode(post: BlogArticle) {
+  const steps = [
+    { name: BLOG_LABELS[post.language].listTitle, item: toBlogUrl(post.language) },
+    { name: post.title, item: toBlogUrl(post.language, post.slug) },
+  ];
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: steps.map((step, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      ...step,
+    })),
   };
 }
 
@@ -59,9 +98,9 @@ export function buildBlogNode(language: BlogLanguage) {
 export function buildBlogPostNode(post: BlogArticle) {
   const { community } = post;
   const url = toBlogUrl(post.language, post.slug);
-  const eventUrl =
-    post.eventSlug &&
-    `${LUHIVE_ORIGIN}${Routes.community.event(community.slug, post.eventSlug)}`;
+  const eventUrl = toBlogEventUrl(post);
+  const authorProfile = findAuthorProfile(post.author);
+  const organizerId = toCommunityOrganizationId(community.slug);
   return {
     "@type": "BlogPosting",
     "@id": `${url}#article`,
@@ -78,18 +117,34 @@ export function buildBlogPostNode(post: BlogArticle) {
     image: [post.cover, ...post.photos].map(({ src }) => `${LUHIVE_ORIGIN}${src}`),
     ...(post.publishedOn && { datePublished: post.publishedOn }),
     ...(post.lastModifiedOn && { dateModified: post.lastModifiedOn }),
-    author: { "@type": "Person", name: post.author },
+    author: {
+      "@type": "Person",
+      name: post.author,
+      ...(authorProfile && { url: authorProfile, sameAs: authorProfile }),
+    },
     publisher: PUBLISHER,
     contentLocation: { "@type": "Place", name: post.place },
     about: [
       {
         "@type": "Organization",
-        "@id": toCommunityOrganizationId(community.slug),
+        "@id": organizerId,
         name: community.name,
         url: toCommunityUrl(community.slug),
       },
-      // The event's own page describes it, under this same id.
-      ...(eventUrl ? [{ "@id": `${eventUrl}#event` }] : []),
+      // The event's own page says more about it, under this same id.
+      ...(eventUrl
+        ? [
+            {
+              "@type": "Event",
+              "@id": `${eventUrl}#event`,
+              name: post.eventName ?? post.title,
+              url: eventUrl,
+              startDate: post.eventDate,
+              location: { "@type": "Place", name: post.place, address: post.place },
+              organizer: { "@id": organizerId },
+            },
+          ]
+        : []),
     ],
     ...(post.speakers.length > 0 && {
       mentions: post.speakers.map(({ name, role, linkedin }) => ({

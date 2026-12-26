@@ -21,8 +21,10 @@ const speakerSchema = z.strictObject({
 /** Everything a reader sees in one language. */
 const textSchema = z.strictObject({
   title: words.max(90),
-  /** One line, for the list, search results and share previews. */
+  /** One line, for the list. */
   shortSummary: words.max(160),
+  /** For search results and share previews: names the event, the place and the speaker. */
+  searchDescription: words.max(160).optional(),
   /** Two sentences at the top of the post. */
   summary: words.max(500),
   place: words,

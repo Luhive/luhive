@@ -8,7 +8,8 @@ A card floats at the bottom after 400 px of scrolling.
 - It opens and minimizes in place: minimized it is one line. It starts open on wide screens and as the line on
   phones. Escape minimizes it too, and once minimized by hand it starts as the line on that device.
 - It minimizes itself at the end of the page. There is no other form.
-- It cannot be closed. After a signup it shows a thank-you for 6 seconds, then the empty form again, for another
+- The X closes it until the page is loaded again, also while moving between the list and the recaps.
+- After a signup it shows a thank-you for 6 seconds, then the empty form again, for another
   address. From the next visit it starts as the line on that device.
 - Safari may forget how it starts after a week without a visit.
 - It needs JavaScript.

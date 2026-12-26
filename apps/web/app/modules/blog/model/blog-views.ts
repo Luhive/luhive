@@ -35,6 +35,7 @@ export function toBlogListItem(post: BlogPost, language: BlogLanguage): BlogList
     title: text.title,
     shortSummary: text.shortSummary,
     eventDate: post.eventDate,
+    lastModifiedOn: post.updatedOn ?? post.publishedOn ?? null,
     community: post.community,
     cover: toPhoto(post.slug, post.cover, language),
     photos: post.photos.map((photo) => toPhoto(post.slug, photo, language)),
@@ -50,10 +51,10 @@ export function toBlogArticle(post: BlogPost, language: BlogLanguage): BlogArtic
     ...item,
     languages: listPostLanguages(post),
     publishedOn: post.publishedOn ?? null,
-    lastModifiedOn: post.updatedOn ?? post.publishedOn ?? null,
     author: post.author,
     eventSlug: post.eventSlug ?? null,
     eventName: post.eventName ?? null,
+    searchDescription: text.searchDescription ?? text.shortSummary,
     summary: text.summary,
     place: text.place,
     speakers: text.speakers,
@@ -76,6 +77,11 @@ export function sortPosts(posts: BlogPost[]) {
 
 export function listBlogItems(posts: BlogPost[], language: BlogLanguage): BlogListItem[] {
   return posts.flatMap((post) => toBlogListItem(post, language) ?? []);
+}
+
+/** The covers of the newest posts, then their other photos while there are too few covers. */
+export function pickLatestPhotos(posts: BlogListItem[], count: number): BlogPhoto[] {
+  return [...posts.map(({ cover }) => cover), ...posts.flatMap(({ photos }) => photos)].slice(0, count);
 }
 
 /** One link per post for pages in English: the English text, or else the one there is. */

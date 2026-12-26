@@ -4,6 +4,7 @@ import { formatBlogDate } from "~/modules/blog/model/blog-labels";
 import {
   listBlogItems,
   listPostLinks,
+  pickLatestPhotos,
   sortPosts,
   toBlogArticle,
 } from "~/modules/blog/model/blog-views";
@@ -25,6 +26,15 @@ it("lists only what is written in the language", () => {
   const posts = [both, onlyAz, onlyEn];
   expect(listBlogItems(posts, "en").map(({ slug }) => slug)).toEqual(["both", "only-en"]);
   expect(listBlogItems(posts, "az").map(({ slug }) => slug)).toEqual(["both", "only-az"]);
+});
+
+it("picks the newest covers first, then other photos to fill up", () => {
+  const photo = { file: "photo-1.jpg", width: 1600, height: 1200, alt: { en: "Room", az: "Otaq" } };
+  const items = listBlogItems([buildPost("new", { photos: [photo] }), buildPost("old")], "en");
+  const pick = (count: number) => pickLatestPhotos(items, count).map(({ src }) => src);
+  expect(pick(2)).toEqual(["/blog-photos/new/cover.jpg", "/blog-photos/old/cover.jpg"]);
+  expect(pick(4)).toHaveLength(3);
+  expect(pick(4)[2]).toBe("/blog-photos/new/photo-1.jpg");
 });
 
 it("links to the English text, or else to the one there is", () => {

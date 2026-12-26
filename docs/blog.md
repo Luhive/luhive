@@ -65,7 +65,8 @@ Words, in `text.en` and `text.az` (at least one of them):
 | Field | Needed | What it is |
 | --- | --- | --- |
 | `title` | yes | At most 90 characters |
-| `shortSummary` | yes | One line, at most 160 characters, for the list, search results and share previews |
+| `shortSummary` | yes | One line, at most 160 characters, for the list |
+| `searchDescription` | no | At most 160 characters, for search results and share previews. Name the event, the place and the speaker. Without it they use `shortSummary` |
 | `summary` | yes | Two sentences at the top of the post, at most 500 characters |
 | `place` | yes | Venue and city |
 | `speakers` | no | `[{ name, role?, linkedin? }]`. The name links to `linkedin`, written as `https://www.linkedin.com/in/<name>` |
@@ -92,6 +93,10 @@ page when nothing is planned.
 - `/hub` shows the three newest posts, and the community page and the event page link to theirs. The
   event page matches on `community.slug` and `eventSlug`, so `community` must be the event's host.
 - The sitemap lists the post and the list in each language, with their last change.
+- Link previews show a share image drawn from the post: title, date, community and cover photo, cropped
+  close to a square around the middle. The list has one in the same design,
+  with three small photos of the newest recaps. Set `updatedOn` after a
+  change, so the image gets a new address and is drawn again.
 - While nothing is published, `/blog` shows an empty state, is `noindex`, is not in the sitemap, and
   nothing links to it.
 - The home page of a club with its own address (`ase.luhive.com`) does not link to recaps. Its event pages do.
@@ -102,5 +107,6 @@ The list also has a newsletter signup: `docs/newsletter.md`.
 
 `apps/web/app/modules/blog/`: `content/` the posts, `model/blog-schema.ts` the fields and their checks,
 `model/blog-labels.ts` the words of the page in both languages, `model/blog-meta.ts` and
-`model/blog-seo.ts` the tags and the `BlogPosting` data, `data/blog-repo.server.ts` which posts are visible.
+`model/blog-seo.ts` the tags and the `BlogPosting` data, `data/blog-repo.server.ts` which posts are visible,
+`server/blog-og-template.tsx` the share image, served by `app/routes/api/og/blog.tsx`.
 The pages are `app/routes/web/blog.tsx` and `blog-post.tsx`, each with an `-az` file.

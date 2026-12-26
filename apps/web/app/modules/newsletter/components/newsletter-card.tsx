@@ -17,7 +17,11 @@ const WIDE_SCREEN = "(min-width: 48rem)";
 
 type CardView = "hidden" | "minimized" | "open";
 
+/** Lasts until the page is loaded again, also while the reader opens a recap and comes back. */
+let isClosedUntilReload = false;
+
 const readFirstView = (): CardView => {
+  if (isClosedUntilReload) return "hidden";
   const startsOpen = window.matchMedia(WIDE_SCREEN).matches && !isCardMinimizedOnDevice();
   return startsOpen ? "open" : "minimized";
 };
@@ -28,19 +32,17 @@ type NewsletterCardProps = {
   hasReachedEnd: boolean;
   isSignedUp: boolean;
   onSignUp: () => void;
-  onSuccessClose: () => void;
 };
 
 /**
- * Floats over the page. Minimized it is one line, which is also how it starts on phones. It cannot
- * be closed. `app.css` keeps room for the line below the footer.
+ * Floats over the page. Minimized it is one line, which is also how it starts on phones. Closed
+ * it stays away until the page is loaded again. `app.css` keeps room for the line below the footer.
  */
 export function NewsletterCard({
   language,
   hasReachedEnd,
   isSignedUp,
   onSignUp,
-  onSuccessClose,
 }: NewsletterCardProps) {
   const labels = NEWSLETTER_LABELS[language];
   const hasScrolled = useHasScrolled(SCROLL_BEFORE_CARD);
@@ -57,6 +59,11 @@ export function NewsletterCard({
     if (cardRef.current?.contains(document.activeElement)) toggleRef.current?.focus();
     minimizeCardOnDevice();
     setView("minimized");
+  };
+
+  const close = () => {
+    isClosedUntilReload = true;
+    setView("hidden");
   };
 
   useEffect(() => setView(readFirstView()), []);
@@ -89,55 +96,57 @@ export function NewsletterCard({
         !isVisible && "translate-y-6 opacity-0 duration-150",
       )}
     >
-      {isSignedUp ? (
-        <div className="flex items-center gap-3">
-          <NewsletterEnvelope className="w-9" />
-          <p className="min-w-0 flex-1">{labels.success}</p>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-lg"
-            aria-label={labels.close}
-            onClick={onSuccessClose}
-            className="-mr-1 rounded-full text-muted-foreground"
-          >
-            <X aria-hidden />
-          </Button>
-        </div>
-      ) : (
-        <>
+      <div className="flex items-center gap-1">
+        {isSignedUp ? (
+          <div className="flex min-h-10 min-w-0 flex-1 items-center gap-3">
+            <NewsletterEnvelope className="w-9" />
+            <p className="min-w-0 flex-1">{labels.success}</p>
+          </div>
+        ) : (
           <button
             ref={toggleRef}
             type="button"
             aria-expanded={isOpen}
             onClick={isOpen ? minimize : () => setView("open")}
-            className="flex min-h-10 w-full items-center gap-3 rounded-xl text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="flex min-h-10 min-w-0 flex-1 items-center gap-3 rounded-xl text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             <NewsletterEnvelope className="w-9" />
             <span className="min-w-0 flex-1 text-balance">{labels.headline}</span>
             <ChevronDown
               aria-hidden
               className={cn(
-                "mr-1 size-5 shrink-0 text-muted-foreground transition-transform duration-200 ease-out-strong motion-reduce:transition-none",
+                "size-5 shrink-0 text-muted-foreground transition-transform duration-200 ease-out-strong motion-reduce:transition-none",
                 !isOpen && "rotate-180",
               )}
             />
           </button>
-          <div
-            inert={!isOpen}
-            className={cn(
-              "grid transition-[grid-template-rows,opacity] duration-200 ease-out-strong motion-reduce:transition-none",
-              isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0",
-            )}
-          >
-            {/* The margins leave room for the focus rings, which this box would cut off. */}
-            <div className="-mx-1 min-h-0 overflow-hidden px-1 font-normal">
-              <div className="pb-1 pt-3">
-                <NewsletterForm language={language} onSignUp={onSignUp} />
-              </div>
+        )}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-lg"
+          aria-label={labels.close}
+          onClick={close}
+          className="-mr-1 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground active:scale-[0.96]"
+        >
+          <X aria-hidden className="size-[18px]" strokeWidth={1.75} />
+        </Button>
+      </div>
+      {!isSignedUp && (
+        <div
+          inert={!isOpen}
+          className={cn(
+            "grid transition-[grid-template-rows,opacity] duration-200 ease-out-strong motion-reduce:transition-none",
+            isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0",
+          )}
+        >
+          {/* The margins leave room for the focus rings, which this box would cut off. */}
+          <div className="-mx-1 min-h-0 overflow-hidden px-1 font-normal">
+            <div className="pb-1 pt-3">
+              <NewsletterForm language={language} onSignUp={onSignUp} />
             </div>
           </div>
-        </>
+        </div>
       )}
     </aside>
   );

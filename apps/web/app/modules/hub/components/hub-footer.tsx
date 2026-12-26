@@ -27,23 +27,24 @@ export function HubFooter({
 
   return (
     <footer className={`hub-touch-surface mx-auto w-full font-inter antialiased ${widthClassName}`}>
-      <div className="flex flex-col-reverse items-center gap-x-6 gap-y-3 border-t border-[#ededed] pb-8 pt-5 sm:flex-row sm:flex-wrap sm:justify-between">
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[14px] leading-none">
-          <Link
-            to={Routes.landing}
-            aria-label="Luhive home"
-            className="rounded-md opacity-80 transition-opacity duration-150 ease-standard hover:opacity-100 outline-none focus-visible:ring-2 focus-visible:ring-[#111]/15"
-          >
-            <span className="relative block size-4">
-              <img
-                src={luhiveMark}
-                alt=""
-                width={20.1412}
-                height={20.1412}
-                className="absolute left-0 top-0 block max-w-none origin-top-left scale-[0.8]"
-              />
-            </span>
-          </Link>
+      {/* On phones the logo and the social links share the first row, with the pages in two columns below. */}
+      <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 border-t border-[#ededed] pb-8 pt-5 sm:flex sm:flex-wrap">
+        <Link
+          to={Routes.landing}
+          aria-label="Luhive home"
+          className="justify-self-start rounded-md opacity-80 transition-opacity duration-150 ease-standard hover:opacity-100 outline-none focus-visible:ring-2 focus-visible:ring-[#111]/15"
+        >
+          <span className="relative block size-4">
+            <img
+              src={luhiveMark}
+              alt=""
+              width={20.1412}
+              height={20.1412}
+              className="absolute left-0 top-0 block max-w-none origin-top-left scale-[0.8]"
+            />
+          </span>
+        </Link>
+        <div className="order-last col-span-2 grid grid-cols-[auto_auto] justify-start gap-x-8 text-[14px] leading-none max-sm:[&>a]:py-2.5 sm:order-none sm:mr-auto sm:flex sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-2">
           <a href={bookingUrl} target="_blank" rel="noopener noreferrer" className={linkClassName}>
             Meet with founder
           </a>
@@ -58,7 +59,7 @@ export function HubFooter({
           </a>
         </div>
 
-        <div className="flex items-center sm:-mr-2">
+        <div className="-mr-2 flex items-center">
           {SOCIAL_LINKS.map(({ href, label, Icon }) => (
             <a
               key={href}

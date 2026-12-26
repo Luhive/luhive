@@ -16,7 +16,6 @@ type BlogLabels = {
   language: string;
   speakers: (count: number) => string;
   author: string;
-  eventDate: string;
   published: string;
   eventPage: string;
   takeaways: string;
@@ -48,7 +47,6 @@ export const BLOG_LABELS: Record<BlogLanguage, BlogLabels> = {
     language: "Language",
     speakers: (count) => (count === 1 ? "Speaker" : "Speakers"),
     author: "Written by",
-    eventDate: "Event date",
     published: "Published",
     eventPage: "Event page",
     takeaways: "What to take away",
@@ -78,7 +76,6 @@ export const BLOG_LABELS: Record<BlogLanguage, BlogLabels> = {
     language: "Dil",
     speakers: (count) => (count === 1 ? "Spiker" : "Spikerlər"),
     author: "Müəllif",
-    eventDate: "Tədbirin tarixi",
     published: "Dərc olunub",
     eventPage: "Tədbirin səhifəsi",
     takeaways: "Əsas fikirlər",
@@ -123,8 +120,13 @@ export function formatBlogDate(isoDate: string, language: BlogLanguage) {
   return language === "az" ? `${day} ${monthName} ${year}` : `${monthName} ${day}, ${year}`;
 }
 
-/** The two parts of the large date in the margin: "25" and "December 2026". */
+/**
+ * The two parts of the large date in the margin: "25" and "December 2026". The month starts a line
+ * there, so it has a capital in Azerbaijani too.
+ */
 export function splitBlogDate(isoDate: string, language: BlogLanguage) {
   const { year, monthName, day } = readBlogDate(isoDate, language);
-  return { day: String(day), monthAndYear: `${monthName} ${year}` };
+  // By the language's own rules: "iyun" becomes "İyun".
+  const month = monthName.charAt(0).toLocaleUpperCase(language) + monthName.slice(1);
+  return { day: String(day), monthAndYear: `${month} ${year}` };
 }

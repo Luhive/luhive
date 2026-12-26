@@ -32,14 +32,7 @@ export function BlogPostPage({ post, communityLogos, nextEvent }: BlogDetailLoad
         <BlogLanguageSwitch language={post.language} languages={post.languages} slug={post.slug} />
       </div>
 
-      <BlogRow
-        margin={
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-muted-foreground md:flex-col">
-            <BlogDate date={post.eventDate} language={post.language} />
-            <p>{labels.eventDate}</p>
-          </div>
-        }
-      >
+      <BlogRow margin={<BlogDate date={post.eventDate} language={post.language} />}>
         <header className="max-w-[640px] text-3xl leading-tight tracking-tight md:text-[40px] md:leading-[1.15]">
           <h1 className="text-balance font-semibold">{post.title}</h1>
           <p className="mt-3 text-base leading-snug tracking-normal text-muted-foreground">

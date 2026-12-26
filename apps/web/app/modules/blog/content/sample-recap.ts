@@ -42,6 +42,7 @@ export default definePost({
     en: {
       title: "Sample recap: this event did not happen",
       shortSummary: "A sample that shows how a recap looks. The event, people and place are not real",
+      searchDescription: "Recap of the event at the venue in the city: who spoke and what about",
       summary:
         "This is a sample recap, and the event in it did not happen. In a real one, two sentences here say what the event was about and why it mattered",
       place: "Sample Venue, Baku",
@@ -76,6 +77,7 @@ export default definePost({
     az: {
       title: "Nümunə qeyd: bu tədbir keçirilməyib",
       shortSummary: "Qeydin necə göründüyünü göstərən nümunə. Tədbir, insanlar və məkan real deyil",
+      searchDescription: "Şəhərdəki məkanda keçirilən tədbirdən qeydlər: kim danışdı və nə haqqında",
       summary:
         "Bu, nümunə qeyddir və burada təsvir olunan tədbir keçirilməyib. Real qeyddə bu iki cümlə tədbirin nə haqqında olduğunu və niyə vacib olduğunu deyir",
       place: "Nümunə məkan, Bakı",

@@ -21,6 +21,17 @@ export function toBlogUrl(language: BlogLanguage, slug?: string) {
   return `${LUHIVE_ORIGIN}${path}`;
 }
 
+/** The share image of one post, or of the list without a slug. A change gives it a new address. */
+export function toBlogShareImageUrl(
+  language: BlogLanguage,
+  lastModifiedOn: string | null,
+  slug?: string,
+) {
+  const path = slug ? `${language}/${slug}` : language;
+  const version = lastModifiedOn ? `?v=${lastModifiedOn}` : "";
+  return `${LUHIVE_ORIGIN}/api/og/blog/${path}${version}`;
+}
+
 /** The same page in each language, for `hreflang`. Empty with only one language. */
 export function listBlogAlternates(languages: BlogLanguage[], slug?: string): SitemapAlternate[] {
   if (languages.length < 2) return [];
@@ -62,7 +73,7 @@ export function buildBlogPostNode(post: BlogArticle) {
       name: BLOG_LABELS[post.language].listTitle,
     },
     headline: post.title,
-    description: post.shortSummary,
+    description: post.searchDescription,
     inLanguage: post.language,
     image: [post.cover, ...post.photos].map(({ src }) => `${LUHIVE_ORIGIN}${src}`),
     ...(post.publishedOn && { datePublished: post.publishedOn }),

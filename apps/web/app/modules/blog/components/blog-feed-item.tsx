@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Link, useViewTransitionState } from "react-router";
 import { BlogCommunityLink } from "~/modules/blog/components/blog-community-link";
 import { BlogDate } from "~/modules/blog/components/blog-date";
@@ -9,6 +10,7 @@ import {
   stripPhotoClassName,
 } from "~/modules/blog/components/blog-strip-class-names";
 import { BlogRow } from "~/modules/blog/components/blog-row";
+import { useDragScroll } from "~/modules/blog/hooks/use-drag-scroll";
 import type { BlogListItem, BlogListLoaderData } from "~/modules/blog/model/blog.types";
 import { Routes } from "~/shared/lib/routing/routes";
 import { cn } from "~/shared/lib/utils/cn";
@@ -25,6 +27,8 @@ export function BlogFeedItem({ post, communityLogos, isFirst }: BlogFeedItemProp
   const isOpeningOrClosing = useViewTransitionState(path);
   const photos = [post.cover, ...post.photos];
   const isStrip = photos.length > 1;
+  const stripRef = useRef<HTMLDivElement>(null);
+  useDragScroll(stripRef);
 
   return (
     <article>
@@ -38,7 +42,7 @@ export function BlogFeedItem({ post, communityLogos, isFirst }: BlogFeedItemProp
           </div>
         }
       >
-        <div className={cn("mb-5", isStrip && stripClassName)}>
+        <div ref={stripRef} className={cn("mb-5", isStrip && stripClassName)}>
           {/* The title below is the same link, so keyboards and screen readers get it once. */}
           <Link
             to={path}

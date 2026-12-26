@@ -18,14 +18,13 @@ export function Newsletter({ language }: { language: BlogLanguage }) {
     minimizeCardOnDevice();
     setIsSignedUp(true);
   }, []);
-  const showForm = useCallback(() => setIsSignedUp(false), []);
 
   // The form comes back empty, for another address.
   useEffect(() => {
     if (!isSignedUp) return;
-    const timer = setTimeout(showForm, SUCCESS_MS);
+    const timer = setTimeout(() => setIsSignedUp(false), SUCCESS_MS);
     return () => clearTimeout(timer);
-  }, [isSignedUp, showForm]);
+  }, [isSignedUp]);
 
   return (
     <div>
@@ -34,7 +33,6 @@ export function Newsletter({ language }: { language: BlogLanguage }) {
         hasReachedEnd={hasReachedEnd}
         isSignedUp={isSignedUp}
         onSignUp={showSuccess}
-        onSuccessClose={showForm}
       />
       <div ref={endRef} />
       <p role="status" className="sr-only">

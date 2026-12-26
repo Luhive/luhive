@@ -20,9 +20,12 @@ vi.mock("~/shared/lib/supabase/server", () => ({
 const fetchMock = vi.fn<typeof fetch>();
 const published = { id: "id", slug: "talk", status: "published", community_id: "1" };
 
+/** Every call is another event, so none is in another test's quiet period. */
+let eventCount = 0;
+
 async function announce(tables: Record<string, object | null>) {
   rows.current = tables;
-  await announceEventToSearch("id");
+  await announceEventToSearch(`event-${eventCount++}`);
   return fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init?.body)));
 }
 
@@ -64,6 +67,21 @@ describe("announceEventToSearch", () => {
   it("sends nothing outside the real site", async () => {
     vi.stubEnv("APP_URL", "http://localhost:5173");
     expect(await announce({ events: published, communities: community })).toEqual([]);
+  });
+
+  it("sends an event that is saved often once at first and once at the end", async () => {
+    vi.useFakeTimers();
+    rows.current = { events: published, communities: community };
+    await announceEventToSearch("busy");
+    await announceEventToSearch("busy");
+    await announceEventToSearch("busy");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    await vi.advanceTimersByTimeAsync(10 * 60_000);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(60 * 60_000);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
   });
 
   it("does not throw when IndexNow fails", async () => {

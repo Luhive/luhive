@@ -36,12 +36,31 @@ async function findListedEventUrl(eventId: string) {
   });
 }
 
+/** IndexNow asks not to send the same page again and again. */
+const QUIET_PERIOD_MS = 10 * 60_000;
+/** Events in their quiet period, and whether they were saved again during it. */
+const recentlyAnnounced = new Map<string, { isChanged: boolean }>();
+
 /**
- * Tells search engines that a published event is new or changed. Only on the real site, so
- * test events never reach them. Never throws: saving an event must not depend on this.
+ * Tells search engines that a published event is new or changed. Saves shortly after that are
+ * sent once, at the end of the quiet period. Only on the real site, so test events never reach
+ * them. Never throws: saving an event must not depend on this.
  */
 export async function announceEventToSearch(eventId: string) {
   if (process.env.APP_URL?.trim().replace(/\/$/, "") !== LUHIVE_ORIGIN) return;
+
+  const recent = recentlyAnnounced.get(eventId);
+  if (recent) {
+    recent.isChanged = true;
+    return;
+  }
+  const announced = { isChanged: false };
+  recentlyAnnounced.set(eventId, announced);
+  setTimeout(() => {
+    recentlyAnnounced.delete(eventId);
+    if (announced.isChanged) void announceEventToSearch(eventId);
+  }, QUIET_PERIOD_MS).unref();
+
   try {
     const url = await findListedEventUrl(eventId);
     if (url) await submitToIndexNow(new URL(url).hostname, [url]);

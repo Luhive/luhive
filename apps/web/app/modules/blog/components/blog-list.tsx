@@ -24,11 +24,11 @@ export function BlogList({
       <BlogRow>
         <header className="text-2xl font-medium leading-snug tracking-tight md:text-3xl md:leading-snug">
           <div className="flex items-start justify-between gap-6">
-            <h1 className="relative">
+            <div className="relative">
               {/* In the margin on wide screens, so that the title stays in line with the text below. */}
               <EventCalendar className="-my-2 mr-2 inline-block h-9 align-middle md:absolute md:right-full md:top-0 md:-my-0.5 md:mr-3 md:h-11" />
-              {labels.listTitle}
-            </h1>
+              <h1 className="inline">{labels.listTitle}</h1>
+            </div>
             <BlogLanguageSwitch language={language} languages={languages} />
           </div>
           <p className="max-w-[600px] text-pretty text-muted-foreground">

@@ -43,6 +43,7 @@ export function loadBlogPost(
   const { supabase } = context.get(requestSupabaseContext);
   return {
     post,
+    communityLogos: findCommunityLogos(supabase, [post.community.slug]),
     nextEvent: findNextCommunityEvent(supabase, post.community.slug),
   };
 }

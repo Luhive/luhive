@@ -38,7 +38,7 @@ export type BlogArticle = BlogListItem & {
   eventSlug: string | null;
   summary: string;
   place: string;
-  speakers: { name: string; role?: string }[];
+  speakers: { name: string; role?: string; linkedin?: string }[];
   takeaways: string[];
   body: string | null;
   fromTheRoom: string | null;
@@ -61,6 +61,8 @@ export type BlogNextEvent = { slug: string; title: string };
 
 export type BlogDetailLoaderData = {
   post: BlogArticle;
+  /** Streams in. Empty when the logo cannot be read. */
+  communityLogos: Promise<BlogCommunityLogos>;
   /** Streams in. Null when the community has nothing planned. */
   nextEvent: Promise<BlogNextEvent | null>;
 };

@@ -67,16 +67,18 @@ Words, in `text.en` and `text.az` (at least one of them):
 | `shortSummary` | yes | One line, at most 160 characters, for the list, search results and share previews |
 | `summary` | yes | Two sentences at the top of the post, at most 500 characters |
 | `place` | yes | Venue and city |
-| `speakers` | no | `[{ name, role? }]` |
+| `speakers` | no | `[{ name, role?, linkedin? }]`. The name links to `linkedin`, written as `https://www.linkedin.com/in/<name>` |
 | `takeaways` | no | 3 to 5 sentences |
 | `body` | no | Paragraphs with an empty line between them. A line that starts with `## ` is a heading. No links, lists or bold |
 | `fromTheRoom` | no | One small true detail only somebody who was there would know |
 
+No dot at the end of a paragraph, takeaway, summary or caption. Between two sentences a dot stays.
+
 A section without content does not show. A photo needs `alt` in every language the post has. A misspelled
 or missing field fails `pnpm typecheck` or `pnpm test`.
 
-The list shows the community's name with its logo from Luhive, and both open the community page. Without a logo
-there it shows the first letter.
+The list and the post show the community's name with its logo from Luhive, and both open the community page.
+Without a logo there it shows the first letter.
 
 The button at the end is not a field: it opens the next event the hub shows for this community, or the community
 page when nothing is planned.

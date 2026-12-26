@@ -11,6 +11,11 @@ const speakerSchema = z.strictObject({
   name: words,
   /** What they do, such as "Founder of Example". */
   role: words.optional(),
+  /** Their own profile, which the name links to. */
+  linkedin: z
+    .string()
+    .regex(/^https:\/\/www\.linkedin\.com\/in\/[^/?#\s]+$/, "Use https://www.linkedin.com/in/<name>")
+    .optional(),
 });
 
 /** Everything a reader sees in one language. */

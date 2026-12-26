@@ -81,10 +81,11 @@ export function buildBlogPostNode(post: BlogArticle) {
       ...(eventUrl ? [{ "@id": `${eventUrl}#event` }] : []),
     ],
     ...(post.speakers.length > 0 && {
-      mentions: post.speakers.map(({ name, role }) => ({
+      mentions: post.speakers.map(({ name, role, linkedin }) => ({
         "@type": "Person",
         name,
         ...(role && { description: role }),
+        ...(linkedin && { sameAs: linkedin }),
       })),
     }),
   };

@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { ArrowLeft } from "lucide-react";
 import { BlogBody } from "~/modules/blog/components/blog-body";
+import { BlogCommunityLink } from "~/modules/blog/components/blog-community-link";
 import { BlogDate } from "~/modules/blog/components/blog-date";
 import { BlogGallery } from "~/modules/blog/components/blog-gallery";
 import { BlogLanguageSwitch } from "~/modules/blog/components/blog-language-switch";
@@ -14,7 +15,7 @@ import type { BlogDetailLoaderData } from "~/modules/blog/model/blog.types";
 import { Routes } from "~/shared/lib/routing/routes";
 
 /** A post of the feed, opened. Inter, because Manrope has no capital Ə. */
-export function BlogPostPage({ post, nextEvent }: BlogDetailLoaderData) {
+export function BlogPostPage({ post, communityLogos, nextEvent }: BlogDetailLoaderData) {
   const labels = BLOG_LABELS[post.language];
 
   return (
@@ -42,12 +43,11 @@ export function BlogPostPage({ post, nextEvent }: BlogDetailLoaderData) {
         <header className="max-w-[640px] text-3xl leading-tight tracking-tight md:text-[40px] md:leading-[1.15]">
           <h1 className="text-balance font-semibold">{post.title}</h1>
           <p className="mt-3 text-base leading-snug tracking-normal text-muted-foreground">
-            <Link
-              to={Routes.community.detail(post.community.slug)}
-              className={blogLinkClassName}
-            >
-              {post.community.name}
-            </Link>
+            <BlogCommunityLink
+              community={post.community}
+              logos={communityLogos}
+              className="align-middle text-foreground"
+            />
             {" · "}
             {post.place}
           </p>

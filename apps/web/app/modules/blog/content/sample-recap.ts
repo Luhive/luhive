@@ -26,8 +26,8 @@ export default definePost({
       height: 1067,
       alt: { en: "Placeholder for a wide photo", az: "Enli foto üçün yer" },
       caption: {
-        en: "Sample caption: say who is in the photo and what they are doing.",
-        az: "Nümunə izah: fotoda kim var və nə edir.",
+        en: "Sample caption: say who is in the photo and what they are doing",
+        az: "Nümunə izah: fotoda kim var və nə edir",
       },
     },
     {
@@ -40,66 +40,66 @@ export default definePost({
   text: {
     en: {
       title: "Sample recap: this event did not happen",
-      shortSummary: "A sample that shows how a recap looks. The event, people and place are not real.",
+      shortSummary: "A sample that shows how a recap looks. The event, people and place are not real",
       summary:
-        "This is a sample recap, and the event in it did not happen. In a real one, two sentences here say what the event was about and why it mattered.",
+        "This is a sample recap, and the event in it did not happen. In a real one, two sentences here say what the event was about and why it mattered",
       place: "Sample Venue, Baku",
       speakers: [
         { name: "Sample Speaker One", role: "What they do, in a few words" },
         { name: "Sample Speaker Two" },
       ],
       takeaways: [
-        "The first takeaway is one idea a reader can use without having been there.",
-        "The second names something concrete: a tool, a number or a mistake.",
-        "The third can be a question the room did not agree on.",
+        "The first takeaway is one idea a reader can use without having been there",
+        "The second names something concrete: a tool, a number or a mistake",
+        "The third can be a question the room did not agree on",
       ],
       body: `
         The first paragraph sets the scene. Who came, what brought them together, and what
-        happened first. Keep it short and write it the way you would tell a friend.
+        happened first. Keep it short and write it the way you would tell a friend
 
         The next paragraph follows one person or one idea. Names and small facts make a recap
-        worth reading, so choose the ones you can stand behind.
+        worth reading, so choose the ones you can stand behind
 
         ## A heading for a longer recap
 
         A line that starts with two number signs is a heading. Use one or two of them when the
-        text is long, and leave them out when it is not.
+        text is long, and leave them out when it is not
 
-        The last paragraph says what comes next for this community, if anything is planned.
+        The last paragraph says what comes next for this community, if anything is planned
       `,
       fromTheRoom:
-        "This box holds one small true detail that only somebody who was there would know.",
+        "This box holds one small true detail that only somebody who was there would know",
     },
     az: {
       title: "Nümunə qeyd: bu tədbir keçirilməyib",
-      shortSummary: "Qeydin necə göründüyünü göstərən nümunə. Tədbir, insanlar və məkan real deyil.",
+      shortSummary: "Qeydin necə göründüyünü göstərən nümunə. Tədbir, insanlar və məkan real deyil",
       summary:
-        "Bu, nümunə qeyddir və burada təsvir olunan tədbir keçirilməyib. Real qeyddə bu iki cümlə tədbirin nə haqqında olduğunu və niyə vacib olduğunu deyir.",
+        "Bu, nümunə qeyddir və burada təsvir olunan tədbir keçirilməyib. Real qeyddə bu iki cümlə tədbirin nə haqqında olduğunu və niyə vacib olduğunu deyir",
       place: "Nümunə məkan, Bakı",
       speakers: [
         { name: "Birinci Nümunə Spiker", role: "Nə işlə məşğul olduğu, bir neçə sözlə" },
         { name: "İkinci Nümunə Spiker" },
       ],
       takeaways: [
-        "Birinci fikir oxucunun tədbirdə olmadan da istifadə edə biləcəyi bir ideyadır.",
-        "İkinci fikir konkret bir şeydən danışır: alət, rəqəm və ya səhv.",
-        "Üçüncü fikir zalın razılaşmadığı bir sual ola bilər.",
+        "Birinci fikir oxucunun tədbirdə olmadan da istifadə edə biləcəyi bir ideyadır",
+        "İkinci fikir konkret bir şeydən danışır: alət, rəqəm və ya səhv",
+        "Üçüncü fikir zalın razılaşmadığı bir sual ola bilər",
       ],
       body: `
         Birinci abzas səhnəni qurur. Kim gəldi, onları nə bir araya gətirdi və əvvəlcə nə baş
-        verdi. Qısa yaz, dostuna danışdığın kimi.
+        verdi. Qısa yaz, dostuna danışdığın kimi
 
         Növbəti abzas bir insanın və ya bir ideyanın ardınca gedir. Qeydi oxumağa dəyər edən
-        adlar və kiçik faktlardır, ona görə əmin olduqlarını seç.
+        adlar və kiçik faktlardır, ona görə əmin olduqlarını seç
 
         ## Uzun qeyd üçün başlıq
 
         İki diyez işarəsi ilə başlayan sətir başlıqdır. Mətn uzundursa, bir və ya iki başlıq
-        işlət, qısadırsa, heç işlətmə.
+        işlət, qısadırsa, heç işlətmə
 
-        Son abzas bu icmanı bundan sonra nə gözlədiyini deyir, əgər plan varsa.
+        Son abzas bu icmanı bundan sonra nə gözlədiyini deyir, əgər plan varsa
       `,
-      fromTheRoom: "Bu qutuda yalnız orada olan adamın biləcəyi kiçik və doğru bir detal olur.",
+      fromTheRoom: "Bu qutuda yalnız orada olan adamın biləcəyi kiçik və doğru bir detal olur",
     },
   },
 });

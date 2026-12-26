@@ -1,10 +1,11 @@
 import { Link } from "react-router";
 import { ArrowLeft } from "lucide-react";
 import { BlogBody } from "~/modules/blog/components/blog-body";
+import { BlogCommunityLink } from "~/modules/blog/components/blog-community-link";
 import { BlogDate } from "~/modules/blog/components/blog-date";
+import { BlogEventFacts } from "~/modules/blog/components/blog-event-facts";
 import { BlogGallery } from "~/modules/blog/components/blog-gallery";
 import { BlogLanguageSwitch } from "~/modules/blog/components/blog-language-switch";
-import { blogLinkClassName } from "~/modules/blog/components/blog-link-class-name";
 import { BlogNextStep } from "~/modules/blog/components/blog-next-step";
 import { BlogRow, BlogSection } from "~/modules/blog/components/blog-row";
 import { BlogSpeakers } from "~/modules/blog/components/blog-speakers";
@@ -14,7 +15,7 @@ import type { BlogDetailLoaderData } from "~/modules/blog/model/blog.types";
 import { Routes } from "~/shared/lib/routing/routes";
 
 /** A post of the feed, opened. Inter, because Manrope has no capital Ə. */
-export function BlogPostPage({ post, nextEvent }: BlogDetailLoaderData) {
+export function BlogPostPage({ post, communityLogos, nextEvent }: BlogDetailLoaderData) {
   const labels = BLOG_LABELS[post.language];
 
   return (
@@ -31,24 +32,15 @@ export function BlogPostPage({ post, nextEvent }: BlogDetailLoaderData) {
         <BlogLanguageSwitch language={post.language} languages={post.languages} slug={post.slug} />
       </div>
 
-      <BlogRow
-        margin={
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-muted-foreground md:flex-col">
-            <BlogDate date={post.eventDate} language={post.language} />
-            <p>{labels.eventDate}</p>
-            {post.isDraft && <p className="text-primary">{labels.draft}</p>}
-          </div>
-        }
-      >
+      <BlogRow margin={<BlogDate date={post.eventDate} language={post.language} />}>
         <header className="max-w-[640px] text-3xl leading-tight tracking-tight md:text-[40px] md:leading-[1.15]">
           <h1 className="text-balance font-semibold">{post.title}</h1>
           <p className="mt-3 text-base leading-snug tracking-normal text-muted-foreground">
-            <Link
-              to={Routes.community.detail(post.community.slug)}
-              className={blogLinkClassName}
-            >
-              {post.community.name}
-            </Link>
+            <BlogCommunityLink
+              community={post.community}
+              logos={communityLogos}
+              className="align-middle text-foreground"
+            />
             {" · "}
             {post.place}
           </p>
@@ -87,6 +79,9 @@ export function BlogPostPage({ post, nextEvent }: BlogDetailLoaderData) {
           </p>
         </BlogSection>
       )}
+      <BlogSection title={labels.aboutEvent}>
+        <BlogEventFacts post={post} />
+      </BlogSection>
       <BlogSection title={labels.author}>
         <div className="text-[17px] leading-7">
           <p>{post.author}</p>
@@ -97,14 +92,6 @@ export function BlogPostPage({ post, nextEvent }: BlogDetailLoaderData) {
                 {formatBlogDate(post.publishedOn, post.language)}
               </time>
             </p>
-          )}
-          {post.eventSlug && (
-            <Link
-              to={Routes.community.event(post.community.slug, post.eventSlug)}
-              className={blogLinkClassName}
-            >
-              {labels.eventPage}
-            </Link>
           )}
         </div>
       </BlogSection>

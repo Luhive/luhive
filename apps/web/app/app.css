@@ -1226,3 +1226,8 @@ select:-webkit-autofill:active {
     animation: none;
   }
 }
+
+/* Room below the footer for the newsletter card, which floats there as one line. */
+body:has([data-newsletter-card]:not([inert])) {
+  padding-bottom: 6rem;
+}

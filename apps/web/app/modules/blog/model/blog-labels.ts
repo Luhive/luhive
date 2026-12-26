@@ -14,14 +14,17 @@ type BlogLabels = {
   emptyText: string;
   seeEvents: string;
   language: string;
-  draft: string;
   speakers: (count: number) => string;
   author: string;
-  eventDate: string;
   published: string;
   eventPage: string;
   takeaways: string;
   fromTheRoom: string;
+  aboutEvent: string;
+  event: string;
+  date: string;
+  place: string;
+  organizer: string;
   photos: string;
   previousPhoto: string;
   nextPhoto: string;
@@ -37,24 +40,27 @@ export const BLOG_LABELS: Record<BlogLanguage, BlogLabels> = {
     blog: "Blog",
     listTitle: "Event recaps",
     listDescription:
-      "What people shared, built and talked about at community events in Azerbaijan.",
+      "What people shared, built and talked about at community events in Azerbaijan",
     emptyTitle: "No posts yet",
-    emptyText: "Until the first one is here, see which events are coming up.",
+    emptyText: "Until the first one is here, see which events are coming up",
     seeEvents: "See events",
     language: "Language",
-    draft: "Draft",
     speakers: (count) => (count === 1 ? "Speaker" : "Speakers"),
     author: "Written by",
-    eventDate: "Event date",
     published: "Published",
     eventPage: "Event page",
     takeaways: "What to take away",
     fromTheRoom: "From the room",
+    aboutEvent: "About the event",
+    event: "Event",
+    date: "Date",
+    place: "Place",
+    organizer: "Organizer",
     photos: "Photos",
     previousPhoto: "Previous photo",
     nextPhoto: "Next photo",
     nextTimeTitle: "Be in the room next time",
-    joinText: (communityName) => `Join ${communityName} and hear about its next event.`,
+    joinText: (communityName) => `Join ${communityName} and hear about its next event`,
     join: "Join the community",
     nextEventText: (eventTitle) => `Coming up: ${eventTitle}`,
     nextEvent: "See the next event",
@@ -63,25 +69,28 @@ export const BLOG_LABELS: Record<BlogLanguage, BlogLabels> = {
     blog: "Bloq",
     listTitle: "Tədbirlərdən qeydlər",
     listDescription:
-      "Azərbaycandakı icma tədbirlərində insanlar nə paylaşdı, nə qurdu və nədən danışdı.",
+      "Azərbaycandakı icma tədbirlərində insanlar nə paylaşdı, nə qurdu və nədən danışdı",
     emptyTitle: "Hələ yazı yoxdur",
-    emptyText: "İlk yazı dərc olunana qədər qarşıdan gələn tədbirlərə bax.",
+    emptyText: "İlk yazı dərc olunana qədər qarşıdan gələn tədbirlərə bax",
     seeEvents: "Tədbirlərə bax",
     language: "Dil",
-    draft: "Qaralama",
     speakers: (count) => (count === 1 ? "Spiker" : "Spikerlər"),
     author: "Müəllif",
-    eventDate: "Tədbirin tarixi",
     published: "Dərc olunub",
     eventPage: "Tədbirin səhifəsi",
     takeaways: "Əsas fikirlər",
     fromTheRoom: "Zaldan bir detal",
+    aboutEvent: "Tədbir haqqında",
+    event: "Tədbir",
+    date: "Tarix",
+    place: "Məkan",
+    organizer: "Təşkilatçı",
     photos: "Fotolar",
     previousPhoto: "Əvvəlki foto",
     nextPhoto: "Növbəti foto",
     nextTimeTitle: "Növbəti dəfə sən də gəl",
     joinText: (communityName) =>
-      `${communityName} icmasına qoşul, növbəti tədbirdən xəbərin olsun.`,
+      `${communityName} icmasına qoşul, növbəti tədbirdən xəbərin olsun`,
     join: "İcmaya qoşul",
     nextEventText: (eventTitle) => `Növbəti tədbir: ${eventTitle}`,
     nextEvent: "Növbəti tədbirə bax",
@@ -111,8 +120,13 @@ export function formatBlogDate(isoDate: string, language: BlogLanguage) {
   return language === "az" ? `${day} ${monthName} ${year}` : `${monthName} ${day}, ${year}`;
 }
 
-/** The two parts of the large date in the margin: "25" and "December 2026". */
+/**
+ * The two parts of the large date in the margin: "25" and "December 2026". The month starts a line
+ * there, so it has a capital in Azerbaijani too.
+ */
 export function splitBlogDate(isoDate: string, language: BlogLanguage) {
   const { year, monthName, day } = readBlogDate(isoDate, language);
-  return { day: String(day), monthAndYear: `${monthName} ${year}` };
+  // By the language's own rules: "iyun" becomes "İyun".
+  const month = monthName.charAt(0).toLocaleUpperCase(language) + monthName.slice(1);
+  return { day: String(day), monthAndYear: `${month} ${year}` };
 }

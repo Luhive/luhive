@@ -7,6 +7,7 @@ import {
   stripClassName,
   stripPhotoClassName,
 } from "~/modules/blog/components/blog-strip-class-names";
+import { useDragScroll } from "~/modules/blog/hooks/use-drag-scroll";
 import { BLOG_LABELS } from "~/modules/blog/model/blog-labels";
 import type { BlogLanguage, BlogPhoto } from "~/modules/blog/model/blog.types";
 import { Button } from "~/shared/components/ui/button";
@@ -17,11 +18,12 @@ const arrowClassName =
 
 type BlogGalleryProps = { photos: BlogPhoto[]; language: BlogLanguage };
 
-/** All photos of a post, the cover first. Swipe, or use the arrows with a mouse. */
+/** All photos of a post, the cover first. Swipe, or drag them or use the arrows with a mouse. */
 export function BlogGallery({ photos, language }: BlogGalleryProps) {
   const labels = BLOG_LABELS[language];
   const stripRef = useRef<HTMLDivElement>(null);
   const isStrip = photos.length > 1;
+  useDragScroll(stripRef);
 
   const scroll = (direction: 1 | -1) => {
     const strip = stripRef.current;

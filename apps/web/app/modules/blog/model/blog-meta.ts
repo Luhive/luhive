@@ -4,15 +4,15 @@ import {
   buildBlogNode,
   buildBlogPostNode,
   listBlogAlternates,
+  toBlogShareImageUrl,
   toBlogUrl,
 } from "~/modules/blog/model/blog-seo";
 import type {
   BlogArticle,
   BlogLanguage,
   BlogListLoaderData,
-  BlogPhoto,
 } from "~/modules/blog/model/blog.types";
-import { LUHIVE_ORIGIN, toStructuredDataTag } from "~/shared/lib/seo/seo-tags";
+import { toStructuredDataTag } from "~/shared/lib/seo/seo-tags";
 
 const OG_LOCALES: Record<BlogLanguage, string> = { en: "en_US", az: "az_AZ" };
 
@@ -25,7 +25,7 @@ type PageTagsInput = {
   title: string;
   description: string;
   type: "website" | "article";
-  image?: BlogPhoto;
+  imageUrl: string;
 };
 
 function buildPageTags({
@@ -35,10 +35,9 @@ function buildPageTags({
   title,
   description,
   type,
-  image,
+  imageUrl,
 }: PageTagsInput): MetaDescriptor[] {
   const url = toBlogUrl(language, slug);
-  const imageUrl = image && `${LUHIVE_ORIGIN}${image.src}`;
   return [
     { title: `${title} - Luhive` },
     { name: "description", content: description },
@@ -57,17 +56,13 @@ function buildPageTags({
     ...languages
       .filter((other) => other !== language)
       .map((other) => ({ property: "og:locale:alternate", content: OG_LOCALES[other] })),
-    ...(image && imageUrl
-      ? [
-          { property: "og:image", content: imageUrl },
-          { property: "og:image:type", content: "image/jpeg" },
-          { property: "og:image:width", content: String(image.width) },
-          { property: "og:image:height", content: String(image.height) },
-          { property: "og:image:alt", content: image.alt },
-          { name: "twitter:image", content: imageUrl },
-        ]
-      : []),
-    { name: "twitter:card", content: image ? "summary_large_image" : "summary" },
+    { property: "og:image", content: imageUrl },
+    { property: "og:image:type", content: "image/png" },
+    { property: "og:image:width", content: "1200" },
+    { property: "og:image:height", content: "630" },
+    { property: "og:image:alt", content: title },
+    { name: "twitter:image", content: imageUrl },
+    { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
   ];
@@ -78,6 +73,8 @@ export function blogListMeta({ data }: { data?: BlogListLoaderData }): MetaDescr
   const { language, languages, posts } = data;
   const labels = BLOG_LABELS[language];
   const published = posts.filter(({ isDraft }) => !isDraft);
+  const lastModifiedOn =
+    published.flatMap((post) => post.lastModifiedOn ?? []).sort().at(-1) ?? null;
   return [
     ...buildPageTags({
       language,
@@ -85,7 +82,7 @@ export function blogListMeta({ data }: { data?: BlogListLoaderData }): MetaDescr
       title: labels.listTitle,
       description: labels.listDescription,
       type: "website",
-      image: published[0]?.cover,
+      imageUrl: toBlogShareImageUrl(language, lastModifiedOn),
     }),
     // An empty list has nothing to find.
     ...(published.length === 0 ? [NO_INDEX] : []),
@@ -102,9 +99,9 @@ export function blogPostMeta({ data }: { data?: { post: BlogArticle } }): MetaDe
       languages: post.languages,
       slug: post.slug,
       title: post.title,
-      description: post.shortSummary,
+      description: post.searchDescription,
       type: "article",
-      image: post.cover,
+      imageUrl: toBlogShareImageUrl(post.language, post.lastModifiedOn, post.slug),
     }),
     ...(post.publishedOn
       ? [{ property: "article:published_time", content: post.publishedOn }]

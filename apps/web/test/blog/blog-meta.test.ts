@@ -58,6 +58,23 @@ describe("blogPostMeta", () => {
     });
   });
 
+  it("shares an image of its own, with a new address after a change", () => {
+    expect(tags).toContainEqual({
+      property: "og:image",
+      content: "https://luhive.com/api/og/blog/az/both?v=2026-12-30",
+    });
+  });
+
+  it("uses the search description, or the short summary without one", () => {
+    const described = buildPost("described", {
+      text: { az: { ...azText, searchDescription: "Bakıda söhbət" } },
+    });
+    const readDescription = (post: BlogPost) =>
+      readPostTags(post, "az").find((tag) => "name" in tag && tag.name === "description");
+    expect(readDescription(described)).toMatchObject({ content: "Bakıda söhbət" });
+    expect(readDescription(both)).toMatchObject({ content: azText.shortSummary });
+  });
+
   it("hides a draft from search engines", () => {
     expect(readPostTags(draft, "en")).toContainEqual(NO_INDEX);
     expect(tags).not.toContainEqual(NO_INDEX);
@@ -67,8 +84,21 @@ describe("blogPostMeta", () => {
 describe("blogListMeta", () => {
   const readTags = (posts: BlogPost[]) =>
     blogListMeta({
-      data: { language: "en", languages: ["en"], posts: listBlogItems(posts, "en") },
+      data: {
+        language: "en",
+        languages: ["en"],
+        posts: listBlogItems(posts, "en"),
+        communityLogos: Promise.resolve({}),
+        isNewsletterOpen: false,
+      },
     });
+
+  it("shares an image of the list, with a new address after a change", () => {
+    expect(readTags([both, buildPost("older")])).toContainEqual({
+      property: "og:image",
+      content: "https://luhive.com/api/og/blog/en?v=2026-12-30",
+    });
+  });
 
   it("is hidden from search engines until something is published", () => {
     expect(readTags([])).toContainEqual(NO_INDEX);

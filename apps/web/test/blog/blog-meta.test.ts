@@ -67,7 +67,13 @@ describe("blogPostMeta", () => {
 describe("blogListMeta", () => {
   const readTags = (posts: BlogPost[]) =>
     blogListMeta({
-      data: { language: "en", languages: ["en"], posts: listBlogItems(posts, "en"), isNewsletterOpen: false },
+      data: {
+        language: "en",
+        languages: ["en"],
+        posts: listBlogItems(posts, "en"),
+        communityLogos: Promise.resolve({}),
+        isNewsletterOpen: false,
+      },
     });
 
   it("is hidden from search engines until something is published", () => {

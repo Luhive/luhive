@@ -1,4 +1,5 @@
 import { Link, useViewTransitionState } from "react-router";
+import { BlogCommunityLink } from "~/modules/blog/components/blog-community-link";
 import { BlogDate } from "~/modules/blog/components/blog-date";
 import { BlogImage } from "~/modules/blog/components/blog-image";
 import {
@@ -8,18 +9,18 @@ import {
   stripPhotoClassName,
 } from "~/modules/blog/components/blog-strip-class-names";
 import { BlogRow } from "~/modules/blog/components/blog-row";
-import { BLOG_LABELS } from "~/modules/blog/model/blog-labels";
-import type { BlogListItem } from "~/modules/blog/model/blog.types";
+import type { BlogListItem, BlogListLoaderData } from "~/modules/blog/model/blog.types";
 import { Routes } from "~/shared/lib/routing/routes";
 import { cn } from "~/shared/lib/utils/cn";
 
 type BlogFeedItemProps = {
   post: BlogListItem;
+  communityLogos: BlogListLoaderData["communityLogos"];
   /** The one at the top of the page. Its cover should not wait. */
   isFirst: boolean;
 };
 
-export function BlogFeedItem({ post, isFirst }: BlogFeedItemProps) {
+export function BlogFeedItem({ post, communityLogos, isFirst }: BlogFeedItemProps) {
   const path = Routes.blog.detail(post.slug, post.language);
   const isOpeningOrClosing = useViewTransitionState(path);
   const photos = [post.cover, ...post.photos];
@@ -31,8 +32,9 @@ export function BlogFeedItem({ post, isFirst }: BlogFeedItemProps) {
         margin={
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-muted-foreground md:sticky md:top-28 md:flex-col md:flex-nowrap">
             <BlogDate date={post.eventDate} language={post.language} />
-            {post.isDraft && <p className="text-primary">{BLOG_LABELS[post.language].draft}</p>}
-            <p className="w-full">{post.community.name}</p>
+            <div className="w-full">
+              <BlogCommunityLink community={post.community} logos={communityLogos} />
+            </div>
           </div>
         }
       >

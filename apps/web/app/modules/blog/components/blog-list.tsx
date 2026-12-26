@@ -9,7 +9,13 @@ import { Newsletter } from "~/modules/newsletter/components/newsletter";
 import { Routes } from "~/shared/lib/routing/routes";
 
 /** A feed of posts. Inter, because Manrope has no capital Ə. */
-export function BlogList({ language, languages, posts, isNewsletterOpen }: BlogListLoaderData) {
+export function BlogList({
+  language,
+  languages,
+  posts,
+  communityLogos,
+  isNewsletterOpen,
+}: BlogListLoaderData) {
   const labels = BLOG_LABELS[language];
 
   return (
@@ -27,7 +33,12 @@ export function BlogList({ language, languages, posts, isNewsletterOpen }: BlogL
       </BlogRow>
 
       {posts.map((post, index) => (
-        <BlogFeedItem key={post.slug} post={post} isFirst={index === 0} />
+        <BlogFeedItem
+          key={post.slug}
+          post={post}
+          communityLogos={communityLogos}
+          isFirst={index === 0}
+        />
       ))}
 
       {posts.length === 0 && (

@@ -44,11 +44,16 @@ export type BlogArticle = BlogListItem & {
   fromTheRoom: string | null;
 };
 
+/** Logo addresses by community slug. A community without a logo is not in it. */
+export type BlogCommunityLogos = Record<string, string>;
+
 export type BlogListLoaderData = {
   language: BlogLanguage;
   /** Every language that has a list to show, the current one included. */
   languages: BlogLanguage[];
   posts: BlogListItem[];
+  /** Streams in. Empty when the logos cannot be read. */
+  communityLogos: Promise<BlogCommunityLogos>;
   isNewsletterOpen: boolean;
 };
 

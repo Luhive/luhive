@@ -23,7 +23,7 @@ photos open on luhive.com for anyone who knows their address.
 2. **Copy** `apps/web/app/modules/blog/content/sample-recap.ts` to
    `apps/web/app/modules/blog/content/<slug>.ts` and fill in the fields below.
 3. **Put the photos** in `apps/web/public/blog-photos/<slug>/`.
-4. **Look at it** with `pnpm dev` at `http://localhost:5173/blog/<slug>`. Drafts show there with a "Draft" label.
+4. **Look at it** with `pnpm dev` at `http://localhost:5173/blog/<slug>`. A draft shows there with a "Draft" label, and in the list without one.
 5. **Publish**: set `status: "published"` and `publishedOn`, run `pnpm typecheck` and `pnpm test`, and
    open a pull request. The post goes live with the next release, not on the day in `publishedOn`.
 
@@ -74,6 +74,9 @@ Words, in `text.en` and `text.az` (at least one of them):
 
 A section without content does not show. A photo needs `alt` in every language the post has. A misspelled
 or missing field fails `pnpm typecheck` or `pnpm test`.
+
+The list shows the community's name with its logo from Luhive, and both open the community page. Without a logo
+there it shows the first letter.
 
 The button at the end is not a field: it opens the next event the hub shows for this community, or the community
 page when nothing is planned.

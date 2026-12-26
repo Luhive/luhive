@@ -127,6 +127,8 @@ export class Routes {
       attendersList: `${API_BASE}/events/attenders-list`,
       invite: `${API_BASE}/events/invite`,
       updateRegistrationStatus: `${API_BASE}/events/update-registration-status`,
+      /** POST eventId: tells search engines about an event saved in the browser. */
+      searchNotice: `${API_BASE}/events/search-notice`,
       scheduleUpdate: `${API_BASE}/events/schedule-update`,
       sendReminders: `${API_BASE}/events/send-reminders`,
       newEventNotification: `${API_BASE}/events/new-event-notification`,

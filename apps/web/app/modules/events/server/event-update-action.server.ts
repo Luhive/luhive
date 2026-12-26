@@ -1,6 +1,7 @@
 import type { ActionFunctionArgs } from "react-router";
 import { createClient } from "~/shared/lib/supabase/server";
 import * as HackathonTeams from "~/modules/events/server/hackathon-team.server";
+import { announceEventToSearch } from "~/modules/events/server/event-search-notice.server";
 import { saveEventReminders } from "~/modules/events/server/event-reminders.server";
 import type { Database, Json } from "~/shared/models/database.types";
 import { resolveEventPrice } from "~/modules/events/server/resolve-event-price.server";
@@ -213,5 +214,7 @@ export async function eventUpdateAction({
     }
   }
 
+  // Not awaited: a slow search engine must not hold up the save.
+  void announceEventToSearch(eventId);
   return { success: true, eventId, communitySlug, status };
 }

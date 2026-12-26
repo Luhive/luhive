@@ -1,3 +1,4 @@
+import { announceEventToSearchClient } from '~/modules/events/data/event-search-notice.client';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { Card, CardContent, CardHeader, CardTitle } from '~/shared/components/ui/card';
@@ -200,6 +201,7 @@ export function ExternalEventForm({
           console.error('Error creating host collaboration:', collabError);
         }
 
+        announceEventToSearchClient(newEvent.id);
         toast.success(`Link event ${isDraft ? 'saved as draft' : 'published'} successfully!`);
         navigate(`/dashboard/${communitySlug}/events`);
       } else if (mode === 'edit' && eventId) {
@@ -225,6 +227,7 @@ export function ExternalEventForm({
           return;
         }
 
+        announceEventToSearchClient(eventId);
         toast.success('Event updated successfully!');
         navigate(`/dashboard/${communitySlug}/events`);
       }

@@ -3,7 +3,7 @@
  *   pnpm indexnow ase.luhive.com            shows the addresses
  *   pnpm indexnow ase.luhive.com --submit   sends them
  */
-const KEY = "0c539ab59305bc223d7dfc6658682055";
+import { submitToIndexNow } from "../app/shared/lib/seo/indexnow";
 
 const [hostname, flag] = process.argv.slice(2);
 if (!hostname || !/^([a-z0-9-]+\.)*luhive\.com$/.test(hostname) || (flag && flag !== "--submit"))
@@ -24,13 +24,6 @@ if (urlList.length === 0) throw new Error(`The sitemap has no pages of ${hostnam
 console.log(urlList.join("\n"));
 
 if (flag === "--submit") {
-  const response = await fetch("https://api.indexnow.org/indexnow", {
-    method: "POST",
-    headers: { "Content-Type": "application/json; charset=utf-8" },
-    body: JSON.stringify({ host: hostname, key: KEY, keyLocation: `${origin}/${KEY}.txt`, urlList }),
-  });
-  if (!response.ok) throw new Error(`IndexNow answered ${response.status}: ${await response.text()}`);
-  console.log(`Sent ${urlList.length} pages. IndexNow answered ${response.status}.`);
+  const status = await submitToIndexNow(hostname, urlList);
+  console.log(`Sent ${urlList.length} pages. IndexNow answered ${status}.`);
 }
-
-export {};

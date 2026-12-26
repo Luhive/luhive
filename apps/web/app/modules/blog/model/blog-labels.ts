@@ -14,7 +14,6 @@ type BlogLabels = {
   emptyText: string;
   seeEvents: string;
   language: string;
-  draft: string;
   speakers: (count: number) => string;
   author: string;
   eventDate: string;
@@ -42,7 +41,6 @@ export const BLOG_LABELS: Record<BlogLanguage, BlogLabels> = {
     emptyText: "Until the first one is here, see which events are coming up.",
     seeEvents: "See events",
     language: "Language",
-    draft: "Draft",
     speakers: (count) => (count === 1 ? "Speaker" : "Speakers"),
     author: "Written by",
     eventDate: "Event date",
@@ -68,7 +66,6 @@ export const BLOG_LABELS: Record<BlogLanguage, BlogLabels> = {
     emptyText: "İlk yazı dərc olunana qədər qarşıdan gələn tədbirlərə bax.",
     seeEvents: "Tədbirlərə bax",
     language: "Dil",
-    draft: "Qaralama",
     speakers: (count) => (count === 1 ? "Spiker" : "Spikerlər"),
     author: "Müəllif",
     eventDate: "Tədbirin tarixi",

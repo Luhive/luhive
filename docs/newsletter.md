@@ -3,11 +3,14 @@
 A form on every blog page (`docs/blog.md`), in English and Azerbaijani: leave an email and get one when a new
 recap is out. It stores the signup and sends a short welcome email. Nothing sends the newsletter itself yet.
 
-- **Card**: floats at the bottom after 400 px of scrolling. On phones it is one line that opens into the form.
-  It goes away while the main button or the form at the end of the page is on the screen. It cannot
-  be closed: the minus (or Escape) turns it into a round button in the corner, and it starts that way on this
-  device from then on. Signing up hides it there for a year. Safari may forget both after a week without a visit.
-- **End of the page**: the same form, always there. It works without JavaScript.
+A card floats at the bottom after 400 px of scrolling.
+
+- It opens and minimizes in place: minimized it is one line. It starts open on wide screens and as the line on
+  phones. Escape minimizes it too, and once minimized by hand it starts as the line on that device.
+- It minimizes itself at the main button or the end of the page. There is no other form there.
+- It cannot be closed. Signing up hides it on that device for a year. Safari may forget both after a week
+  without a visit.
+- It needs JavaScript.
 
 ## Go live
 

@@ -42,7 +42,6 @@ export function BlogPostPage({ post, nextEvent, isNewsletterOpen }: BlogDetailLo
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-muted-foreground md:flex-col">
             <BlogDate date={post.eventDate} language={post.language} />
             <p>{labels.eventDate}</p>
-            {post.isDraft && <p className="text-primary">{labels.draft}</p>}
           </div>
         }
       >

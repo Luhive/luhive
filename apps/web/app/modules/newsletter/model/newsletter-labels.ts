@@ -9,7 +9,6 @@ type NewsletterLabels = {
   success: string;
   invalidEmail: string;
   serverError: string;
-  minimize: string;
   close: string;
 };
 
@@ -23,7 +22,6 @@ export const NEWSLETTER_LABELS: Record<BlogLanguage, NewsletterLabels> = {
     success: "You're in. See you after the next event",
     invalidEmail: "Check your email address",
     serverError: "That didn't work. Try again in a moment",
-    minimize: "Minimize",
     close: "Close",
   },
   az: {
@@ -35,7 +33,6 @@ export const NEWSLETTER_LABELS: Record<BlogLanguage, NewsletterLabels> = {
     success: "Hazırdı. Növbəti tədbirdən sonra görüşərik",
     invalidEmail: "E-poçt ünvanını yoxla",
     serverError: "Alınmadı. Bir azdan yenidən yoxla",
-    minimize: "Kiçilt",
     close: "Bağla",
   },
 };

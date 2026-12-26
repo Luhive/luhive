@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { useActionData, useFetcher } from "react-router";
+import { useFetcher } from "react-router";
 import type { BlogLanguage } from "~/modules/blog/model/blog.types";
 import { isValidWaitlistEmail } from "~/modules/mobile-app/model/mobile-app-waitlist";
 import { NEWSLETTER_LABELS } from "~/modules/newsletter/model/newsletter-labels";
@@ -17,9 +17,7 @@ type NewsletterFormProps = {
 export function NewsletterForm({ language, onSignUp }: NewsletterFormProps) {
   const labels = NEWSLETTER_LABELS[language];
   const fetcher = useFetcher<NewsletterResult>();
-  // Without JavaScript the browser posts the form and the page comes back with the result.
-  const pageResult = useActionData<NewsletterResult>();
-  const result = fetcher.data ?? pageResult;
+  const result = fetcher.data;
   const isPending = fetcher.state !== "idle";
 
   const inputRef = useRef<HTMLInputElement>(null);

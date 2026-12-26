@@ -23,7 +23,7 @@ photos open on luhive.com for anyone who knows their address.
 2. **Copy** `apps/web/app/modules/blog/content/sample-recap.ts` to
    `apps/web/app/modules/blog/content/<slug>.ts` and fill in the fields below.
 3. **Put the photos** in `apps/web/public/blog-photos/<slug>/`.
-4. **Look at it** with `pnpm dev` at `http://localhost:5173/blog/<slug>`. A draft shows there with a "Draft" label, and in the list without one.
+4. **Look at it** with `pnpm dev` at `http://localhost:5173/blog/<slug>`. Drafts show there, without a label.
 5. **Publish**: set `status: "published"` and `publishedOn`, run `pnpm typecheck` and `pnpm test`, and
    open a pull request. The post goes live with the next release, not on the day in `publishedOn`.
 

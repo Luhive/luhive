@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronUp, Minus, X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import type { BlogLanguage } from "~/modules/blog/model/blog.types";
 import { NewsletterEnvelope } from "~/modules/newsletter/components/newsletter-envelope";
 import { NewsletterForm } from "~/modules/newsletter/components/newsletter-form";
@@ -15,71 +15,68 @@ import { cn } from "~/shared/lib/utils/cn";
 
 const SCROLL_BEFORE_CARD = 400;
 const SUCCESS_MS = 6000;
-
-type NewsletterCardProps = {
-  language: BlogLanguage;
-  /** Away while something it must not cover is on the screen. */
-  isAway: boolean;
-  isSignedUp: boolean;
-  onSignUp: () => void;
-};
+const WIDE_SCREEN = "(min-width: 48rem)";
 
 type CardView = "hidden" | "minimized" | "open";
 
 const readFirstView = (): CardView => {
   if (isCardHiddenOnDevice()) return "hidden";
-  return isCardMinimizedOnDevice() ? "minimized" : "open";
+  const startsOpen = window.matchMedia(WIDE_SCREEN).matches && !isCardMinimizedOnDevice();
+  return startsOpen ? "open" : "minimized";
+};
+
+type NewsletterCardProps = {
+  language: BlogLanguage;
+  /** Minimizes itself there, to leave the main button and the footer free. */
+  hasReachedEnd: boolean;
+  isSignedUp: boolean;
+  onSignUp: () => void;
 };
 
 /**
- * Floats over the page. On phones it is one line that opens into the form. It cannot be sent away,
- * only made small: a round button in the corner. It goes after a signup.
+ * Floats over the page. Minimized it is one line, which is also how it starts on phones. It cannot
+ * be closed before a signup. `app.css` keeps room for the line below the footer.
  */
-export function NewsletterCard({ language, isAway, isSignedUp, onSignUp }: NewsletterCardProps) {
+export function NewsletterCard({
+  language,
+  hasReachedEnd,
+  isSignedUp,
+  onSignUp,
+}: NewsletterCardProps) {
   const labels = NEWSLETTER_LABELS[language];
   const hasScrolled = useHasScrolled(SCROLL_BEFORE_CARD);
   // Hidden until the browser says otherwise: the server cannot know.
   const [view, setView] = useState<CardView>("hidden");
-  const [isOpenOnPhone, setIsOpenOnPhone] = useState(false);
-  const canShow = hasScrolled && !isAway;
-  const isVisible = canShow && view === "open";
-  const isButtonVisible = canShow && view === "minimized" && !isSignedUp;
+  const isVisible = hasScrolled && view !== "hidden";
+  const isOpen = view === "open";
 
   const cardRef = useRef<HTMLElement>(null);
-  const minimizeRef = useRef<HTMLButtonElement>(null);
-  const openRef = useRef<HTMLButtonElement>(null);
-  const shouldMoveFocus = useRef(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   const minimize = () => {
-    shouldMoveFocus.current = cardRef.current?.contains(document.activeElement) ?? false;
+    // The form is about to go, so the focus cannot stay in it.
+    if (cardRef.current?.contains(document.activeElement)) toggleRef.current?.focus();
     minimizeCardOnDevice();
     setView("minimized");
   };
 
-  const open = () => {
-    shouldMoveFocus.current = true;
-    setIsOpenOnPhone(true);
-    setView("open");
-  };
-
   useEffect(() => setView(readFirstView()), []);
 
-  // The button that was pressed is gone now, so its counterpart takes the focus.
+  // Not while somebody is typing in it, and they can open it again there.
   useEffect(() => {
-    if (!shouldMoveFocus.current) return;
-    shouldMoveFocus.current = false;
-    (view === "open" ? minimizeRef : openRef).current?.focus({ preventScroll: true });
-  }, [view]);
+    if (!hasReachedEnd || cardRef.current?.contains(document.activeElement)) return;
+    setView((current) => (current === "open" ? "minimized" : current));
+  }, [hasReachedEnd]);
 
-  // From anywhere on the page: tabbing to the minimize button can take many steps.
+  // From anywhere on the page: tabbing to the card can take many steps.
   useEffect(() => {
-    if (!isVisible || isSignedUp) return;
+    if (!isVisible || !isOpen || isSignedUp) return;
     const minimizeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !event.defaultPrevented) minimize();
     };
     document.addEventListener("keydown", minimizeOnEscape);
     return () => document.removeEventListener("keydown", minimizeOnEscape);
-  }, [isVisible, isSignedUp]);
+  }, [isVisible, isOpen, isSignedUp]);
 
   useEffect(() => {
     if (!isSignedUp) return;
@@ -88,71 +85,67 @@ export function NewsletterCard({ language, isAway, isSignedUp, onSignUp }: Newsl
   }, [isSignedUp]);
 
   return (
-    <>
-      <button
-        ref={openRef}
-        type="button"
-        aria-label={labels.headline}
-        title={labels.headline}
-        inert={!isButtonVisible}
-        onClick={open}
-        className={cn(
-          "fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-3 z-40 flex size-14 items-center justify-center rounded-full border bg-background shadow-[0_12px_32px_rgba(0,0,0,0.12),0_2px_6px_rgba(0,0,0,0.05)] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 active:scale-[0.97] md:bottom-6 md:right-6",
-          "transition-[opacity,transform,scale] duration-200 ease-out-strong motion-reduce:transition-none",
-          !isButtonVisible && "scale-90 opacity-0 duration-150",
-        )}
-      >
-        <NewsletterEnvelope className="w-7" />
-      </button>
-      <aside
-        ref={cardRef}
-        aria-label={labels.headline}
-        inert={!isVisible}
-        className={cn(
-          "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-[440px] rounded-[22px] border bg-background p-3 shadow-[0_12px_32px_rgba(0,0,0,0.12),0_2px_6px_rgba(0,0,0,0.05)] md:bottom-6 md:p-4",
-          "transition-[opacity,transform] duration-300 ease-out-strong motion-reduce:transition-none",
-          !isVisible && "translate-y-6 opacity-0 duration-150",
-        )}
-      >
-        <div className="flex items-center gap-3 text-[15px] font-semibold leading-snug">
-          <NewsletterEnvelope className="w-9 md:w-10" />
-          {isSignedUp ? (
-            <p className="min-w-0 flex-1">{labels.success}</p>
-          ) : (
-            <>
-              <p className="min-w-0 flex-1 text-balance max-md:hidden">{labels.headline}</p>
-              <button
-                type="button"
-                aria-expanded={isOpenOnPhone}
-                onClick={() => setIsOpenOnPhone(!isOpenOnPhone)}
-                className="flex min-w-0 flex-1 items-center gap-2 rounded-md text-left text-sm font-semibold leading-snug outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 md:hidden"
-              >
-                <span className="flex-1">{labels.headline}</span>
-                <ChevronUp
-                  aria-hidden
-                  className={cn("size-4 shrink-0 text-muted-foreground", isOpenOnPhone && "hidden")}
-                />
-              </button>
-            </>
-          )}
+    <aside
+      ref={cardRef}
+      data-newsletter-card
+      aria-label={labels.headline}
+      inert={!isVisible}
+      className={cn(
+        "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-[440px] rounded-[22px] border bg-background p-3 text-sm font-semibold leading-snug shadow-[0_12px_32px_rgba(0,0,0,0.12),0_2px_6px_rgba(0,0,0,0.05)] md:bottom-6 md:text-[15px]",
+        "transition-[opacity,transform] duration-300 ease-out-strong motion-reduce:transition-none",
+        !isVisible && "translate-y-6 opacity-0 duration-150",
+      )}
+    >
+      {isSignedUp ? (
+        <div className="flex items-center gap-3">
+          <NewsletterEnvelope className="w-9" />
+          <p className="min-w-0 flex-1">{labels.success}</p>
           <Button
-            ref={minimizeRef}
             type="button"
             variant="ghost"
             size="icon-lg"
-            aria-label={isSignedUp ? labels.close : labels.minimize}
-            onClick={isSignedUp ? () => setView("hidden") : minimize}
+            aria-label={labels.close}
+            onClick={() => setView("hidden")}
             className="-mr-1 rounded-full text-muted-foreground"
           >
-            {isSignedUp ? <X aria-hidden /> : <Minus aria-hidden />}
+            <X aria-hidden />
           </Button>
         </div>
-        {!isSignedUp && (
-          <div className={cn("mt-3", !isOpenOnPhone && "max-md:hidden")}>
-            <NewsletterForm language={language} onSignUp={onSignUp} />
+      ) : (
+        <>
+          <button
+            ref={toggleRef}
+            type="button"
+            aria-expanded={isOpen}
+            onClick={isOpen ? minimize : () => setView("open")}
+            className="flex min-h-10 w-full items-center gap-3 rounded-xl text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            <NewsletterEnvelope className="w-9" />
+            <span className="min-w-0 flex-1 text-balance">{labels.headline}</span>
+            <ChevronDown
+              aria-hidden
+              className={cn(
+                "mr-1 size-5 shrink-0 text-muted-foreground transition-transform duration-200 ease-out-strong motion-reduce:transition-none",
+                !isOpen && "rotate-180",
+              )}
+            />
+          </button>
+          <div
+            inert={!isOpen}
+            className={cn(
+              "grid transition-[grid-template-rows,opacity] duration-200 ease-out-strong motion-reduce:transition-none",
+              isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0",
+            )}
+          >
+            {/* The margins leave room for the focus rings, which this box would cut off. */}
+            <div className="-mx-1 min-h-0 overflow-hidden px-1 font-normal">
+              <div className="pb-1 pt-3">
+                <NewsletterForm language={language} onSignUp={onSignUp} />
+              </div>
+            </div>
           </div>
-        )}
-      </aside>
-    </>
+        </>
+      )}
+    </aside>
   );
 }

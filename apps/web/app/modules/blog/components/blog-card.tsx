@@ -1,8 +1,7 @@
 import { Link } from "react-router";
 import { BlogImage } from "~/modules/blog/components/blog-image";
-import { BLOG_LABELS, formatBlogDate } from "~/modules/blog/model/blog-labels";
+import { formatBlogDate } from "~/modules/blog/model/blog-labels";
 import type { BlogListItem } from "~/modules/blog/model/blog.types";
-import { Badge } from "~/shared/components/ui/badge";
 import { Routes } from "~/shared/lib/routing/routes";
 
 /** A post below a section heading, on the hub. */
@@ -24,7 +23,6 @@ export function BlogCard({ post }: { post: BlogListItem }) {
       </div>
       <div className="flex min-w-0 flex-col gap-2">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-          {post.isDraft && <Badge variant="outline">{BLOG_LABELS[post.language].draft}</Badge>}
           <time dateTime={post.eventDate}>{formatBlogDate(post.eventDate, post.language)}</time>
           <span aria-hidden>·</span>
           <span>{post.community.name}</span>

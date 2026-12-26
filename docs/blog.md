@@ -1,6 +1,6 @@
 # Blog
 
-"The Afterparty": short recaps of local events, written by the Luhive team, in English and Azerbaijani.
+Short recaps of local events, written by the Luhive team, in English and Azerbaijani.
 
 | | English (default) | Azerbaijani |
 | --- | --- | --- |
@@ -9,9 +9,6 @@
 
 Only the blog has the `/az` prefix. A post may exist in one language only: the other address then answers
 404 and is not linked anywhere.
-
-The name and the line under it are in `apps/web/app/modules/blog/model/blog-name.ts`, and nowhere else in
-the code.
 
 ## Add a post
 

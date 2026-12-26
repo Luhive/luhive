@@ -1,4 +1,4 @@
-import { BLOG_NAME, BLOG_TAGLINE } from "~/modules/blog/model/blog-name";
+import { BLOG_LABELS } from "~/modules/blog/model/blog-labels";
 import type { BlogArticle, BlogLanguage } from "~/modules/blog/model/blog.types";
 import {
   toCommunityOrganizationId,
@@ -32,12 +32,13 @@ export function listBlogAlternates(languages: BlogLanguage[], slug?: string): Si
 
 export function buildBlogNode(language: BlogLanguage) {
   const url = toBlogUrl(language);
+  const { listTitle, listDescription } = BLOG_LABELS[language];
   return {
     "@type": "Blog",
     "@id": `${url}#blog`,
     url,
-    name: BLOG_NAME,
-    description: BLOG_TAGLINE[language],
+    name: listTitle,
+    description: listDescription,
     inLanguage: language,
     publisher: PUBLISHER,
   };
@@ -55,7 +56,11 @@ export function buildBlogPostNode(post: BlogArticle) {
     "@id": `${url}#article`,
     mainEntityOfPage: url,
     url,
-    isPartOf: { "@type": "Blog", "@id": `${toBlogUrl(post.language)}#blog`, name: BLOG_NAME },
+    isPartOf: {
+      "@type": "Blog",
+      "@id": `${toBlogUrl(post.language)}#blog`,
+      name: BLOG_LABELS[post.language].listTitle,
+    },
     headline: post.title,
     description: post.shortSummary,
     inLanguage: post.language,

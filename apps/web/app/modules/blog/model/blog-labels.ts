@@ -8,6 +8,8 @@ export const BLOG_LANGUAGE_NAMES: Record<BlogLanguage, string> = {
 
 type BlogLabels = {
   blog: string;
+  listTitle: string;
+  listDescription: string;
   emptyTitle: string;
   emptyText: string;
   seeEvents: string;
@@ -33,6 +35,9 @@ type BlogLabels = {
 export const BLOG_LABELS: Record<BlogLanguage, BlogLabels> = {
   en: {
     blog: "Blog",
+    listTitle: "Event recaps",
+    listDescription:
+      "What people shared, built and talked about at community events in Azerbaijan.",
     emptyTitle: "No posts yet",
     emptyText: "Until the first one is here, see which events are coming up.",
     seeEvents: "See events",
@@ -56,6 +61,9 @@ export const BLOG_LABELS: Record<BlogLanguage, BlogLabels> = {
   },
   az: {
     blog: "Bloq",
+    listTitle: "Tədbirlərdən qeydlər",
+    listDescription:
+      "Azərbaycandakı icma tədbirlərində insanlar nə paylaşdı, nə qurdu və nədən danışdı.",
     emptyTitle: "Hələ yazı yoxdur",
     emptyText: "İlk yazı dərc olunana qədər qarşıdan gələn tədbirlərə bax.",
     seeEvents: "Tədbirlərə bax",

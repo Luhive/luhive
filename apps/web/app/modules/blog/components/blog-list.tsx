@@ -4,7 +4,6 @@ import { BlogLanguageSwitch } from "~/modules/blog/components/blog-language-swit
 import { blogLinkClassName } from "~/modules/blog/components/blog-link-class-name";
 import { BlogRow } from "~/modules/blog/components/blog-row";
 import { BLOG_LABELS } from "~/modules/blog/model/blog-labels";
-import { BLOG_NAME, BLOG_TAGLINE } from "~/modules/blog/model/blog-name";
 import type { BlogListLoaderData } from "~/modules/blog/model/blog.types";
 import { Routes } from "~/shared/lib/routing/routes";
 
@@ -17,11 +16,11 @@ export function BlogList({ language, languages, posts }: BlogListLoaderData) {
       <BlogRow>
         <header className="text-2xl font-medium leading-snug tracking-tight md:text-3xl md:leading-snug">
           <div className="flex items-start justify-between gap-6">
-            <h1 lang="en">{BLOG_NAME}</h1>
+            <h1>{labels.listTitle}</h1>
             <BlogLanguageSwitch language={language} languages={languages} />
           </div>
           <p className="max-w-[600px] text-pretty text-muted-foreground">
-            {BLOG_TAGLINE[language]}
+            {labels.listDescription}
           </p>
         </header>
       </BlogRow>

@@ -1,5 +1,5 @@
 import type { MetaDescriptor } from "react-router";
-import { BLOG_PAGE_TITLE, BLOG_TAGLINE } from "~/modules/blog/model/blog-name";
+import { BLOG_LABELS } from "~/modules/blog/model/blog-labels";
 import {
   buildBlogNode,
   buildBlogPostNode,
@@ -23,8 +23,6 @@ type PageTagsInput = {
   languages: BlogLanguage[];
   slug?: string;
   title: string;
-  /** For the browser tab and search results. `title` is for share previews. */
-  pageTitle: string;
   description: string;
   type: "website" | "article";
   image?: BlogPhoto;
@@ -35,7 +33,6 @@ function buildPageTags({
   languages,
   slug,
   title,
-  pageTitle,
   description,
   type,
   image,
@@ -43,7 +40,7 @@ function buildPageTags({
   const url = toBlogUrl(language, slug);
   const imageUrl = image && `${LUHIVE_ORIGIN}${image.src}`;
   return [
-    { title: pageTitle },
+    { title: `${title} - Luhive` },
     { name: "description", content: description },
     { tagName: "link", rel: "canonical", href: url },
     ...listBlogAlternates(languages, slug).map((alternate) => ({
@@ -79,14 +76,14 @@ function buildPageTags({
 export function blogListMeta({ data }: { data?: BlogListLoaderData }): MetaDescriptor[] {
   if (!data) return [{ title: "Luhive" }];
   const { language, languages, posts } = data;
+  const labels = BLOG_LABELS[language];
   const published = posts.filter(({ isDraft }) => !isDraft);
   return [
     ...buildPageTags({
       language,
       languages,
-      title: BLOG_PAGE_TITLE,
-      pageTitle: BLOG_PAGE_TITLE,
-      description: BLOG_TAGLINE[language],
+      title: labels.listTitle,
+      description: labels.listDescription,
       type: "website",
       image: published[0]?.cover,
     }),
@@ -105,7 +102,6 @@ export function blogPostMeta({ data }: { data?: { post: BlogArticle } }): MetaDe
       languages: post.languages,
       slug: post.slug,
       title: post.title,
-      pageTitle: `${post.title} - Luhive`,
       description: post.shortSummary,
       type: "article",
       image: post.cover,

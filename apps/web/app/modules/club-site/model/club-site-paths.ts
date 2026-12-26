@@ -24,6 +24,8 @@ export const LUHIVE_SEGMENTS = new Set([
   "api",
   "app",
   "auth",
+  "az",
+  "blog",
   "brand",
   "branding",
   "c",

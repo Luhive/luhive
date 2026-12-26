@@ -83,7 +83,10 @@ export default function TopNavigationLayout() {
 			(m.id.includes("announcement-new") || m.id.includes("event-register")),
 	);
 	const isCertificate = location.pathname.startsWith(Routes.certificate(""));
-	const usesHubWidth = location.pathname === Routes.profile || isCertificate;
+	const isBlog = [Routes.blog.list("en"), Routes.blog.list("az")].some((path) =>
+		location.pathname.startsWith(path),
+	);
+	const usesHubWidth = location.pathname === Routes.profile || isCertificate || isBlog;
 	const isDirectory = location.pathname.startsWith("/directory/");
 	const luhiveWidthClassName = isDirectory
 		? directoryWidthClassName

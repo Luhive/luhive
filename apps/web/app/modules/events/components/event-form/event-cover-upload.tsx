@@ -114,7 +114,7 @@ export function EventCoverUpload({
         if (!isCreating && eventId) {
           const { error: dbError } = await supabase
             .from("events")
-            .update({ cover_url: urlData.publicUrl })
+            .update({ cover_url: urlData.publicUrl, updated_at: new Date().toISOString() })
             .eq("id", eventId);
 
           if (dbError) {

@@ -217,7 +217,7 @@ export function ExternalEventForm({
           return;
         }
 
-        const { error } = await supabase.from('events').update(eventData).eq('id', eventId);
+        const { error } = await supabase.from('events').update({ ...eventData, updated_at: new Date().toISOString() }).eq('id', eventId);
 
         if (error) {
           console.error('Error updating event:', error);

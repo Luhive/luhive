@@ -173,6 +173,7 @@ export async function eventUpdateAction({
         price.priceMinor === null ? Boolean(isHackathon) || isApproveRequired : false,
       price_minor: price.priceMinor,
       custom_questions: (customQuestions ?? null) as Json | null,
+      updated_at: new Date().toISOString(),
     })
     .eq("id", eventId);
 

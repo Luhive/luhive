@@ -2,32 +2,10 @@ import type { ClubSite } from "~/modules/club-site/model/club-site.types";
 import { listClubHomeAlternates, toClubHomeUrl, toClubOrigin } from "~/modules/club-site/model/club-seo";
 import { CLUB_EVENTS_PATH, toClubPath } from "~/modules/club-site/model/club-site-paths";
 import { Routes } from "~/shared/lib/routing/routes";
+import { buildUrlElement } from "~/shared/lib/seo/sitemap-xml";
 
 /** A public page of the club. `updatedAt` is null when it is not known. */
 export type ClubSitemapEntry = { slugOrId: string; updatedAt: string | null };
-
-type Alternate = { hrefLang: string; href: string };
-
-function escapeXml(text: string) {
-  return text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
-function buildUrlElement(url: string, updatedAt: string | null, alternates: Alternate[] = []) {
-  return [
-    "  <url>",
-    `    <loc>${escapeXml(url)}</loc>`,
-    ...(updatedAt ? [`    <lastmod>${new Date(updatedAt).toISOString()}</lastmod>`] : []),
-    ...alternates.map(
-      ({ hrefLang, href }) =>
-        `    <xhtml:link rel="alternate" hreflang="${hrefLang}" href="${escapeXml(href)}"/>`,
-    ),
-    "  </url>",
-  ].join("\n");
-}
 
 export function buildClubSitemap({
   site,

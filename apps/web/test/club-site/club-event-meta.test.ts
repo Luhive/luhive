@@ -11,6 +11,7 @@ const data = {
     slug: "my-event",
     title: " My event",
     start_time: "2026-01-01T10:00:00Z",
+    timezone: "Asia/Baku",
     event_type: "hybrid",
     location_name: "Library",
     location_address: "1 Main Street",
@@ -70,7 +71,7 @@ describe("clubEventDetailMeta", () => {
           {
             "@type": "Event",
             name: "My event",
-            startDate: "2026-01-01T10:00:00Z",
+            startDate: "2026-01-01T14:00:00+04:00",
             location: [
               { "@type": "Place", name: "Library", address: "1 Main Street" },
               { "@type": "VirtualLocation" },

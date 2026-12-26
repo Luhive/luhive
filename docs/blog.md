@@ -7,7 +7,7 @@ Short recaps of local events, written by the Luhive team, in English and Azerbai
 | List | `/blog` | `/az/blog` |
 | Post | `/blog/<slug>` | `/az/blog/<slug>` |
 
-Only the blog has the `/az` prefix. A post may exist in one language only: the other address then answers
+Only the blog and its newsletter have the `/az` prefix. A post may exist in one language only: the other address then answers
 404 and is not linked anywhere.
 
 ## Add a post

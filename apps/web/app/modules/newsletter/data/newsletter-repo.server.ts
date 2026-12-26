@@ -1,3 +1,4 @@
+import type { PostgrestError } from "@supabase/supabase-js";
 import type { BlogLanguage } from "~/modules/blog/model/blog.types";
 import { createServiceRoleClient } from "~/shared/lib/supabase/server";
 
@@ -21,7 +22,33 @@ export async function saveSubscriber({ email, language, page }: Signup): Promise
         .not("unsubscribed_at", "is", null);
 
   const error = insertError ?? returnError;
-  // Not the whole error: its details can hold the email.
-  if (error) console.error("Error saving newsletter subscriber:", error.code, error.message);
+  if (error) logError(error);
   return !error;
+}
+
+/** Keeps the first date when somebody unsubscribes twice. */
+export async function unsubscribe(id: string): Promise<boolean> {
+  const { error } = await createServiceRoleClient()
+    .from("newsletter_subscribers")
+    .update({ unsubscribed_at: new Date().toISOString() })
+    .eq("id", id)
+    .is("unsubscribed_at", null);
+  if (error) logError(error);
+  return !error;
+}
+
+/** False also when the row is gone, because then nobody is on the list. */
+export async function resubscribe(id: string): Promise<boolean> {
+  const { data, error } = await createServiceRoleClient()
+    .from("newsletter_subscribers")
+    .update({ unsubscribed_at: null, consented_at: new Date().toISOString() })
+    .eq("id", id)
+    .select("id");
+  if (error) logError(error);
+  return !error && data.length > 0;
+}
+
+/** Not the whole error: its details can hold the email. */
+function logError({ code, message }: PostgrestError) {
+  console.error("Error saving newsletter subscriber:", code, message);
 }

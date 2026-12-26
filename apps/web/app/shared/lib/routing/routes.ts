@@ -14,11 +14,9 @@ const COMMUNITY_BASE = "/c";
 const DASHBOARD_BASE = "/dashboard";
 const AUTH_BASE = "/auth";
 const API_BASE = "/api";
-const BLOG_BASE = "/blog";
-
-/** English has no prefix. Only the blog has addresses by language. */
-function blogBase(language: "en" | "az") {
-  return language === "en" ? BLOG_BASE : `/${language}${BLOG_BASE}`;
+/** English has no prefix. Only the blog and its newsletter have addresses by language. */
+function withLanguage(path: string, language: "en" | "az") {
+  return language === "en" ? path : `/${language}${path}`;
 }
 
 export class Routes {
@@ -41,8 +39,9 @@ export class Routes {
   static certificate = (code: string) => `/certificate/${code}`;
 
   static blog = {
-    list: (language: "en" | "az" = "en") => blogBase(language),
-    detail: (slug: string, language: "en" | "az" = "en") => `${blogBase(language)}/${slug}`,
+    list: (language: "en" | "az" = "en") => withLanguage("/blog", language),
+    detail: (slug: string, language: "en" | "az" = "en") => withLanguage(`/blog/${slug}`, language),
+    unsubscribe: (language: "en" | "az" = "en") => withLanguage("/unsubscribe/newsletter", language),
   };
 
   static auth = {

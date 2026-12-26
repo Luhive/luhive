@@ -8,9 +8,10 @@ function getUnsubscribeSecret(): string {
   return secret;
 }
 
-function signPayload(communityId: string, userId: string): string {
+/** `list` is a community id, or the name of another list. */
+export function signUnsubscribe(list: string, personId: string): string {
   return createHmac("sha256", getUnsubscribeSecret())
-    .update(`${communityId}:${userId}`)
+    .update(`${list}:${personId}`)
     .digest("hex");
 }
 
@@ -23,7 +24,7 @@ export function verifyUnsubscribeSig(
     return false;
   }
 
-  const expected = signPayload(communityId, userId);
+  const expected = signUnsubscribe(communityId, userId);
   try {
     const expectedBuffer = Buffer.from(expected, "hex");
     const sigBuffer = Buffer.from(sig, "hex");
@@ -41,7 +42,7 @@ export function buildUnsubscribeUrl(
   communityId: string,
   userId: string,
 ): string {
-  const sig = signPayload(communityId, userId);
+  const sig = signUnsubscribe(communityId, userId);
   const params = new URLSearchParams({
     c: communityId,
     u: userId,

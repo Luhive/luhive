@@ -92,6 +92,9 @@ export default [
   route("privacy-policy", "routes/web/privacy-policy.tsx"),
   route("terms-of-service", "routes/web/terms-conditions.tsx"),
   route("unsubscribe", "routes/web/unsubscribe.tsx"),
+  // Newsletter of the blog (docs/newsletter.md)
+  route("unsubscribe/newsletter", "routes/web/newsletter-unsubscribe.tsx"),
+  route("az/unsubscribe/newsletter", "routes/web/newsletter-unsubscribe-az.tsx"),
 
   // Mobile app waitlist (docs/mobile-app-waitlist.md)
   route("app", "routes/web/mobile-app.tsx"),

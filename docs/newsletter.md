@@ -25,21 +25,34 @@ The form is hidden, and the server takes no signups, until `NEWSLETTER_SIGNUP_OP
 `consented_at`, `unsubscribed_at`. No account is needed. Only the service role can read or write it.
 
 - A known email gets the same answer as a new one, and its row does not change.
-- Signing up again after unsubscribing clears `unsubscribed_at` and stores the new consent.
+- `unsubscribed_at` keeps the first date. Signing up again clears `unsubscribed_at` and stores the new consent.
 - Bots: a hidden field, as on `/app`. A filled one gets the success answer and stores nothing. The app has no
   limit on requests per visitor.
 
+## Unsubscribing
+
+`buildNewsletterUnsubscribeUrl(getEmailOrigin(), { id, language })` in
+`server/newsletter-unsubscribe-link.server.ts` makes the link for one subscriber. It is signed with
+`UNSUBSCRIBE_SECRET`, so changing that secret breaks every link already sent, and it never expires.
+
+- Every newsletter email needs the link in its text and in its headers
+  (`buildUnsubscribeListHeaders` in `shared/lib/email/unsubscribe-token.server.ts`). The headers are what mail
+  programs use for their own unsubscribe button.
+- Opening the link asks first and changes nothing, because mail programs open links on their own to check
+  them. The button, or the one-click button of a mail program, unsubscribes.
+- The page also offers to sign up again. It works while `NEWSLETTER_SIGNUP_OPEN` is off.
+
+| | English | Azerbaijani |
+| --- | --- | --- |
+| Page | `/unsubscribe/newsletter` | `/az/unsubscribe/newsletter` |
+
 ## Before the first email
 
-1. **An unsubscribe link that works.** `/unsubscribe` only knows community members with an account. The
-   newsletter needs its own signed link with the row's `id`, which sets `unsubscribed_at`, and the
-   `List-Unsubscribe` headers for one-click unsubscribing (`shared/lib/email/unsubscribe-token.server.ts` has
-   both for communities).
-2. **A sender.** Bulk email goes from `news.luhive.com` through the mail service. It needs a template in both
-   languages, must skip rows with `unsubscribed_at`, and must not send the same recap to a person twice.
-3. **A decision on confirming addresses.** Anybody can type somebody else's email, also one that had
+1. **A sender.** Bulk email goes from `news.luhive.com` through the mail service. It needs a template in both
+   languages with the unsubscribe link and headers, must skip rows with `unsubscribed_at`, and must not send the same recap to a person twice.
+2. **A decision on confirming addresses.** Anybody can type somebody else's email, also one that had
    unsubscribed. A confirmation email before the first newsletter solves this and protects the sender's reputation.
-4. **The privacy policy** should name the newsletter, what is stored and how to be removed.
+3. **The privacy policy** should name the newsletter, what is stored and how to be removed.
 
 ## Code
 

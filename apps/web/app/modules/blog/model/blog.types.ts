@@ -63,5 +63,4 @@ export type BlogDetailLoaderData = {
   post: BlogArticle;
   /** Streams in. Null when the community has nothing planned. */
   nextEvent: Promise<BlogNextEvent | null>;
-  isNewsletterOpen: boolean;
 };

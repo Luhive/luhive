@@ -11,17 +11,11 @@ import { BlogSpeakers } from "~/modules/blog/components/blog-speakers";
 import { BlogTakeaways } from "~/modules/blog/components/blog-takeaways";
 import { BLOG_LABELS, formatBlogDate } from "~/modules/blog/model/blog-labels";
 import type { BlogDetailLoaderData } from "~/modules/blog/model/blog.types";
-import { Newsletter } from "~/modules/newsletter/components/newsletter";
 import { Routes } from "~/shared/lib/routing/routes";
 
 /** A post of the feed, opened. Inter, because Manrope has no capital Ə. */
-export function BlogPostPage({ post, nextEvent, isNewsletterOpen }: BlogDetailLoaderData) {
+export function BlogPostPage({ post, nextEvent }: BlogDetailLoaderData) {
   const labels = BLOG_LABELS[post.language];
-  const nextStep = (
-    <BlogRow>
-      <BlogNextStep post={post} nextEvent={nextEvent} />
-    </BlogRow>
-  );
 
   return (
     <article className="space-y-10 pt-4 font-inter md:space-y-14 md:pt-8">
@@ -114,7 +108,9 @@ export function BlogPostPage({ post, nextEvent, isNewsletterOpen }: BlogDetailLo
         </div>
       </BlogSection>
 
-      {isNewsletterOpen ? <Newsletter language={post.language}>{nextStep}</Newsletter> : nextStep}
+      <BlogRow>
+        <BlogNextStep post={post} nextEvent={nextEvent} />
+      </BlogRow>
     </article>
   );
 }

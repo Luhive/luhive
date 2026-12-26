@@ -44,6 +44,5 @@ export function loadBlogPost(
   return {
     post,
     nextEvent: findNextCommunityEvent(supabase, post.community.slug),
-    isNewsletterOpen: isNewsletterOpen(),
   };
 }

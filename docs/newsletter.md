@@ -1,13 +1,13 @@
 # Newsletter signup
 
-A form on every blog page (`docs/blog.md`), in English and Azerbaijani: leave an email and get one when a new
-recap is out. It stores the signup and sends a short welcome email. Nothing sends the newsletter itself yet.
+A form on the list of recaps (`docs/blog.md`), not on a recap itself, in English and Azerbaijani: leave an
+email and get one when a new recap is out. It stores the signup and sends a short welcome email. Nothing sends the newsletter itself yet.
 
 A card floats at the bottom after 400 px of scrolling.
 
 - It opens and minimizes in place: minimized it is one line. It starts open on wide screens and as the line on
   phones. Escape minimizes it too, and once minimized by hand it starts as the line on that device.
-- It minimizes itself at the main button or the end of the page. There is no other form there.
+- It minimizes itself at the end of the page. There is no other form.
 - It cannot be closed. Signing up hides it on that device for a year. Safari may forget both after a week
   without a visit.
 - It needs JavaScript.

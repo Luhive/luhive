@@ -27,7 +27,7 @@ const readFirstView = (): CardView => {
 
 type NewsletterCardProps = {
   language: BlogLanguage;
-  /** Minimizes itself there, to leave the main button and the footer free. */
+  /** Minimizes itself there, to leave the footer free. */
   hasReachedEnd: boolean;
   isSignedUp: boolean;
   onSignUp: () => void;

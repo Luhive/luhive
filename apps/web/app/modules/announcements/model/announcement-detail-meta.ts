@@ -1,13 +1,9 @@
 import type { AnnouncementDetailLoaderData } from "~/modules/announcements/server/announcement-detail-loader.server";
 import { Routes } from "~/shared/lib/routing/routes";
+import { summarize } from "~/shared/lib/seo/seo-tags";
 
 const SITE_URL = "https://luhive.com";
 const LOGO_URL = `${SITE_URL}/brand/luhive-logo.png`;
-
-function summarize(text: string, max = 160) {
-  const flat = text.replace(/\s+/g, " ").trim();
-  return flat.length > max ? `${flat.slice(0, max - 1).trimEnd()}…` : flat;
-}
 
 /**
  * Announcement pages are articles to crawlers. Emitting NewsArticle JSON-LD and

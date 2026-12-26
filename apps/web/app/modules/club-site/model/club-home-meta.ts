@@ -3,10 +3,10 @@ import { type ClubContent, FALLBACK_LANGUAGE } from "~/modules/club-site/model/c
 import {
   listClubHomeAlternates,
   toClubHomeUrl,
-  toStructuredDataTag,
 } from "~/modules/club-site/model/club-seo";
 import type { ClubSite } from "~/modules/club-site/model/club-site.types";
 import { buildClubNodes } from "~/modules/club-site/model/club-structured-data";
+import { toStructuredDataTag } from "~/shared/lib/seo/seo-tags";
 
 /** The headline can have line breaks for the page, which do not belong in a title. */
 function toSingleLine(text: string) {

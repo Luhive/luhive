@@ -1,4 +1,5 @@
 export { loader } from "~/modules/community/server/community-home-loader.server";
+export { communityHomeMeta as meta } from "~/modules/community/model/community-home-meta";
 
 import {
   useLoaderData,
@@ -59,6 +60,7 @@ import type { CommunityHomeLoaderData } from "~/modules/community/server/communi
 import type { CommunityLayoutLoaderData } from "~/modules/community/server/community-layout-loader.server";
 import type { CommunityAnnouncement } from "~/modules/community/server/community-home-loader.server";
 import type { Community } from "~/modules/community/model/community-types";
+import { describeCommunity } from "~/modules/community/model/community-seo";
 import {
   MorphingDialog,
   MorphingDialogTrigger,
@@ -165,9 +167,11 @@ export default function CommunityIndexPage() {
     navigation.location?.pathname?.endsWith("/events");
 
   const displayName = community?.name || "You Community Name";
-  const displayTagline = community?.tagline || "Community Tagline";
-  const displayDescription =
-    community?.description || "Community Description";
+  const displayTagline = community?.tagline?.trim();
+  const displayDescription = describeCommunity(
+    community ?? { name: displayName, description: null },
+    { memberCount, eventCount },
+  );
   const displayLogo = community?.logo_url || "";
   const displayCover = community?.cover_url || "";
   const displayVerified = community?.verified || false;
@@ -399,9 +403,11 @@ export default function CommunityIndexPage() {
                     <h1 className="text-3xl md:text-4xl font-black text-foreground tracking-tight">
                       {displayName}
                     </h1>
-                    <p className="text-base sm:text-lg text-primary font-medium">
-                      {displayTagline}
-                    </p>
+                    {displayTagline && (
+                      <p className="text-base sm:text-lg text-primary font-medium">
+                        {displayTagline}
+                      </p>
+                    )}
                     <p
                       className={`text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-md md:mx-auto ${!isDescriptionExpanded ? "line-clamp-3" : ""}`}
                     >

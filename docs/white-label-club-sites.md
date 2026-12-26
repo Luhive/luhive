@@ -712,9 +712,11 @@ Built 25 December 2026. Every club gets all of it from its row, without code.
 
 - `model/club-seo.ts`: the club's public addresses, `hreflang`, and `toClubTags`, which turns the tags of a page shared
   with luhive.com into the club's own. A new shared page needs only that call.
-- `model/club-structured-data.ts`: who the club is (home) and the event (event pages), as schema.org data. Only what the
-  page shows: never the meeting link or the WhatsApp group.
-- `routes/robots.tsx` and `routes/sitemap.tsx` answer by hostname. Luhive's own files are in `app/assets/seo/`. A static
+- `model/club-structured-data.ts`: who the club is (home), as schema.org data. Event pages, here and on luhive.com, use
+  `events/model/event-structured-data.ts`. Only what the page shows: never the meeting link or the WhatsApp group.
+- `routes/robots.tsx` and `routes/sitemap.tsx` answer by hostname. Luhive's own files are in `app/assets/seo/`. Its
+  sitemap adds the hub, every community the hub shows and the published events it hosts (`hub/model/luhive-sitemap.ts`).
+  A community with a `live` site is left out, because its pages are in its own sitemap. A static
   file in `public/` would be served on every club address.
 - Login, sign-up, account, policy and registration pages of a club have `noindex` (`isUnlistedClubPath`).
 - `luhive.com/c/<slug>` redirects a live club with 301, so search engines move to the new address.

@@ -348,7 +348,7 @@ export async function updateEventStatusClient(
 
   const { error } = await supabase
     .from("events")
-    .update({ status })
+    .update({ status, updated_at: new Date().toISOString() })
     .eq("id", eventId)
     .eq("community_id", communityId);
 

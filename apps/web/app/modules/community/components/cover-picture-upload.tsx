@@ -106,7 +106,7 @@ export function CoverPictureUpload({
       if (urlData.publicUrl) {
         const { error: dbError } = await supabase
           .from("communities")
-          .update({ cover_url: urlData.publicUrl })
+          .update({ cover_url: urlData.publicUrl, updated_at: new Date().toISOString() })
           .eq("slug", communitySlug);
 
         if (dbError) {

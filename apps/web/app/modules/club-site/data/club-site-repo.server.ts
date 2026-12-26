@@ -84,3 +84,15 @@ export async function findClubHostnameBySlug(
   if (error) throw new Error(error.message);
   return data?.hostname ?? null;
 }
+
+/** The communities whose pages on luhive.com redirect to their own address. */
+export async function listLiveClubCommunityIds(
+  serviceClient: SupabaseClient<Database>,
+): Promise<string[]> {
+  const { data, error } = await serviceClient
+    .from("club_sites")
+    .select("community_id")
+    .eq("status", "live");
+  if (error) throw new Error(error.message);
+  return data.map((site) => site.community_id);
+}

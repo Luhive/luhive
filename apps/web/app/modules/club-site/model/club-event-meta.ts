@@ -3,14 +3,15 @@ import {
   findBrandInMatches,
   toClubOrigin,
   toClubTags,
-  toStructuredDataTag,
 } from "~/modules/club-site/model/club-seo";
-import { buildEventNode } from "~/modules/club-site/model/club-structured-data";
-import { meta as eventDetailMeta } from "~/modules/events/model/event-detail-meta";
+import { toOrganizationId } from "~/modules/club-site/model/club-structured-data";
+import { buildEventTags, meta as eventDetailMeta } from "~/modules/events/model/event-detail-meta";
 import { meta as eventRegisterMeta } from "~/modules/events/model/event-register-meta";
+import { buildEventNode } from "~/modules/events/model/event-structured-data";
 import type { EventDetailLoaderData } from "~/modules/events/server/event-detail-loader.server";
 import { publicEventSlug } from "~/modules/events/utils/event-slug";
 import { Routes } from "~/shared/lib/routing/routes";
+import { toStructuredDataTag } from "~/shared/lib/seo/seo-tags";
 
 type MetaMatch = { id: string; loaderData?: unknown; data?: unknown };
 type MetaMatches = (MetaMatch | undefined)[];
@@ -30,14 +31,23 @@ export function clubEventDetailMeta({
   matches: MetaMatches;
 }) {
   const brand = findBrandInMatches(matches);
-  const sharedTags = eventDetailMeta({ data });
-  if (!data || !brand) return sharedTags;
+  if (!data || !brand) return eventDetailMeta({ data });
 
   const longPath = Routes.community.event(data.community.slug, publicEventSlug(data.event));
-  const tags = toClubTags(sharedTags, { brand, origins: [data.origin], longPath });
+  const tags = toClubTags(buildEventTags(data), { brand, origins: [data.origin], longPath });
   const url = findProperty(tags, "og:url") ?? toClubOrigin(brand.hostname);
   const imageUrl = findProperty(tags, "og:image");
-  return [...tags, toStructuredDataTag(buildEventNode({ data, brand, url, imageUrl }))];
+  const clubPage = {
+    "@id": toOrganizationId(brand.hostname),
+    url: `${toClubOrigin(brand.hostname)}/`,
+  };
+  const eventNode = buildEventNode({
+    data,
+    url,
+    imageUrl,
+    toOrganizerPage: ({ slug }) => (slug === brand.communitySlug ? clubPage : null),
+  });
+  return [...tags, toStructuredDataTag(eventNode)];
 }
 
 /** The list itself is loaded in the browser, so this says what the page is about. */

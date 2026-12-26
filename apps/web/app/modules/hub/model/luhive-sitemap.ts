@@ -12,6 +12,8 @@ type LuhiveSitemapInput = {
   events: SitemapEvent[];
   /** Communities whose pages redirect to their own address, which has its own sitemap. */
   movedCommunityIds: string[];
+  /** From `buildRecapSitemapElements`. */
+  recapElements: string[];
 };
 
 function findLatest(dates: (string | null)[]) {
@@ -21,12 +23,13 @@ function findLatest(dates: (string | null)[]) {
   );
 }
 
-/** The static pages, the hub, and every community on Luhive with the events it hosts. */
+/** The static pages, the hub, every community on Luhive with the events it hosts, and recaps. */
 export function buildLuhiveSitemap({
   staticSitemap,
   communities,
   events,
   movedCommunityIds,
+  recapElements,
 }: LuhiveSitemapInput) {
   const movedIds = new Set(movedCommunityIds);
   const listed = communities
@@ -52,6 +55,7 @@ export function buildLuhiveSitemap({
         ),
       ),
     ]),
+    ...recapElements,
   ];
   return staticSitemap.replace("</urlset>", () => `${elements.join("\n")}\n</urlset>`);
 }

@@ -139,6 +139,7 @@ export function EventDetail({
 	highlightRegistrationCard = false,
 	isRegisterOpen = false,
 	hackathon = null,
+	recap,
 }: EventDetailLoaderData & {
 	highlightRegistrationCard?: boolean;
 	isRegisterOpen?: boolean;
@@ -242,6 +243,7 @@ export function EventDetail({
 					highlightRegistrationCard={highlightRegistrationCard}
 					isRegisterOpen={isRegisterOpen}
 					hackathon={hackathon}
+					recap={recap}
 				/>
 			</div>
 		</main>

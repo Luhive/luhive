@@ -14,6 +14,12 @@ const COMMUNITY_BASE = "/c";
 const DASHBOARD_BASE = "/dashboard";
 const AUTH_BASE = "/auth";
 const API_BASE = "/api";
+const RECAPS_BASE = "/recaps";
+
+/** English has no prefix. Only recaps have addresses by language. */
+function recapsBase(language: "en" | "az") {
+  return language === "en" ? RECAPS_BASE : `/${language}${RECAPS_BASE}`;
+}
 
 export class Routes {
   static home = "/";
@@ -33,6 +39,11 @@ export class Routes {
   static createCommunity = "/create-community";
   static createCommunitySuccess = "/create-community/success";
   static certificate = (code: string) => `/certificate/${code}`;
+
+  static recaps = {
+    list: (language: "en" | "az" = "en") => recapsBase(language),
+    detail: (slug: string, language: "en" | "az" = "en") => `${recapsBase(language)}/${slug}`,
+  };
 
   static auth = {
     emailSentVerify: `${AUTH_BASE}/email-sent/verify`,

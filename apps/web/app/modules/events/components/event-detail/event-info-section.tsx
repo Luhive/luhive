@@ -11,6 +11,8 @@ import type { UserData } from "~/modules/events/server/event-detail-loader.serve
 import type { ExternalPlatform } from "~/modules/events/model/event.types";
 import type { EventTrackingContext } from "~/modules/events/utils/event-session-tracker";
 import type { HackathonViewer } from "~/modules/events/model/hackathon-team";
+import { RecapLinkStrip } from "~/modules/recaps/components/recap-link-strip";
+import type { RecapListItem } from "~/modules/recaps/model/recap.types";
 import { EventRegistrationCard } from "./event-registration-card";
 import { EventAttendeesAvatars } from "./event-attendees-avatars";
 import { EventLocationMapSection } from "~/modules/events/components/shared/event-location-map-section";
@@ -44,6 +46,7 @@ interface EventInfoSectionProps {
   highlightRegistrationCard?: boolean;
   isRegisterOpen?: boolean;
   hackathon?: HackathonViewer | null;
+  recap: RecapListItem | null;
 }
 
 export function EventInfoSection({
@@ -63,6 +66,7 @@ export function EventInfoSection({
   highlightRegistrationCard = false,
   isRegisterOpen = false,
   hackathon = null,
+  recap,
 }: EventInfoSectionProps) {
   const { isUserRegistered, isOwnerOrAdmin } = userData;
   const registrationCardRef = useRef<HTMLDivElement>(null);
@@ -220,6 +224,8 @@ export function EventInfoSection({
             hackathon={hackathon}
           />
         </div>
+
+        {recap && <RecapLinkStrip recap={recap} />}
       </div>
 
       <div className="order-6 min-w-0 lg:hidden">

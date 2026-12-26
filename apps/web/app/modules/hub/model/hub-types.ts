@@ -1,3 +1,4 @@
+import type { RecapListItem } from "~/modules/recaps/model/recap.types";
 import type { Community as BaseCommunity } from "~/shared/models/entity.types";
 
 export type Community = BaseCommunity & {
@@ -75,4 +76,6 @@ export type HubLoaderData = {
   communities: Promise<Community[]>;
   upcomingEvents: Promise<HubEventSummary[]>;
   pastEvents: Promise<HubEventSummary[]>;
+  /** The newest event recaps. They come from files, so nothing waits for them. */
+  recaps: RecapListItem[];
 };

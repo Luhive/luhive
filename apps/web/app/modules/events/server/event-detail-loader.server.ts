@@ -14,6 +14,8 @@ import { findPendingTicketPayment } from "~/modules/events/server/payments/find-
 import type { PendingTicketPayment } from "~/modules/events/model/ticket-order.types";
 import { resolvePublicEvent } from "~/modules/events/server/resolve-public-event.server";
 import { getEventAccess } from "~/modules/events/server/event-access.server";
+import type { RecapListItem } from "~/modules/recaps/model/recap.types";
+import { findEventRecapLink } from "~/modules/recaps/server/recap-links.server";
 import { Routes } from "~/shared/lib/routing/routes";
 import { isUuid } from "~/modules/events/utils/event-slug";
 import { dehydrateSeed } from "~/shared/lib/query/dehydrate-loader.server";
@@ -79,6 +81,7 @@ export interface EventDetailLoaderData {
     social_links: Community["social_links"];
   }>;
   hackathon: HackathonViewer | null;
+  recap: RecapListItem | null;
 }
 
 export async function loader({
@@ -401,5 +404,6 @@ export async function loader({
     registrationDeadlineFormatted,
     hostingCommunities,
     hackathon,
+    recap: findEventRecapLink(hostCommunity.slug, event.slug),
   };
 }

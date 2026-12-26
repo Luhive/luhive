@@ -66,6 +66,11 @@ export default [
     ]),
     // Directory: one page per event or topic (docs/inmerge-2026-directory.md)
     route("directory/inmerge-2026", "routes/web/directory-inmerge-2026.tsx"),
+    // Event recaps in English and Azerbaijani (docs/event-recaps.md)
+    route("recaps", "routes/web/recaps.tsx"),
+    route("recaps/:recapSlug", "routes/web/recap-detail.tsx"),
+    route("az/recaps", "routes/web/recaps-az.tsx"),
+    route("az/recaps/:recapSlug", "routes/web/recap-detail-az.tsx"),
     route("create-community", "routes/web/create-community.tsx"),
     route(
       "create-community/success",

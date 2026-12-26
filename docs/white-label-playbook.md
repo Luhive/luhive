@@ -237,7 +237,8 @@ After the status is `live`:
 1. Google Search Console, the luhive.com domain property: Sitemaps, add `https://<name>.luhive.com/sitemap.xml`. Then
    URL inspection of `https://<name>.luhive.com/`, Request indexing.
 2. Bing Webmaster Tools: add the club's address (import from Search Console), add the same sitemap.
-3. From `apps/web`: `pnpm indexnow <name>.luhive.com`, look at the list, then again with `--submit`. Repeat after new events.
+3. From `apps/web`: `pnpm indexnow <name>.luhive.com`, look at the list, then again with `--submit`. New and edited
+   events are sent automatically from then on (`event-search-notice.server.ts`).
 4. Check an event in Google's Rich Results Test.
 5. Ask the club to link its address from the Instagram bio, its university or partner pages, and Google Business Profile
    if it has a place. Links from other sites are what new addresses lack.

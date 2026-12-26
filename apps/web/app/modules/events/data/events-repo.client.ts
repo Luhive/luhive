@@ -1,3 +1,4 @@
+import { announceEventToSearchClient } from "~/modules/events/data/event-search-notice.client";
 import type {
   Event,
   EventRegistration,
@@ -352,6 +353,7 @@ export async function updateEventStatusClient(
     .eq("id", eventId)
     .eq("community_id", communityId);
 
+  if (!error) announceEventToSearchClient(eventId);
   return { error };
 }
 

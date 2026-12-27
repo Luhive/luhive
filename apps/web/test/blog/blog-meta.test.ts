@@ -3,7 +3,7 @@ import { blogListMeta, blogPostMeta } from "~/modules/blog/model/blog-meta";
 import { buildBlogSitemapElements } from "~/modules/blog/model/blog-sitemap";
 import { listBlogItems, toBlogArticle } from "~/modules/blog/model/blog-views";
 import type { BlogLanguage, BlogPost } from "~/modules/blog/model/blog.types";
-import { azText, buildPost } from "./build-post";
+import { azText, buildPost, enText } from "./build-post";
 
 const both = buildPost("both", { eventSlug: "talk", updatedOn: "2026-12-30" });
 const onlyAz = buildPost("only-az", { text: { az: azText } });
@@ -54,6 +54,23 @@ describe("blogPostMeta", () => {
       about: [
         { "@id": "https://luhive.com/c/club#organization" },
         { "@id": "https://luhive.com/c/club/talk#event" },
+      ],
+    });
+  });
+
+  it("describes the event with what the recap knows", () => {
+    const text = { en: { ...enText, speakers: [{ name: "Speaker" }] } };
+    const post = buildPost("told", { eventSlug: "talk", text });
+    expect(readArticle(readPostTags(post, "en"))).toMatchObject({
+      about: [
+        {},
+        {
+          "@type": "Event",
+          description: "One line.",
+          image: "https://luhive.com/blog-photos/told/cover.jpg",
+          eventStatus: "https://schema.org/EventScheduled",
+          performer: [{ "@type": "Person", name: "Speaker" }],
+        },
       ],
     });
   });

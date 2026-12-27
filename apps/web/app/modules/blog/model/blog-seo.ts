@@ -94,6 +94,17 @@ export function buildBlogBreadcrumbNode(post: BlogArticle) {
   };
 }
 
+type BlogSpeaker = BlogArticle["speakers"][number];
+
+function buildSpeakerNode({ name, role, linkedin }: BlogSpeaker) {
+  return {
+    "@type": "Person",
+    name,
+    ...(role && { description: role }),
+    ...(linkedin && { sameAs: linkedin }),
+  };
+}
+
 /** Only what the page shows. */
 export function buildBlogPostNode(post: BlogArticle) {
   const { community } = post;
@@ -101,6 +112,7 @@ export function buildBlogPostNode(post: BlogArticle) {
   const eventUrl = toBlogEventUrl(post);
   const authorProfile = findAuthorProfile(post.author);
   const organizerId = toCommunityOrganizationId(community.slug);
+  const speakers = post.speakers.map(buildSpeakerNode);
   return {
     "@type": "BlogPosting",
     "@id": `${url}#article`,
@@ -139,20 +151,18 @@ export function buildBlogPostNode(post: BlogArticle) {
               "@id": `${eventUrl}#event`,
               name: post.eventName ?? post.title,
               url: eventUrl,
+              description: post.shortSummary,
+              image: `${LUHIVE_ORIGIN}${post.cover.src}`,
               startDate: post.eventDate,
+              // Google has no status for a finished event: it stays "scheduled".
+              eventStatus: "https://schema.org/EventScheduled",
               location: { "@type": "Place", name: post.place, address: post.place },
               organizer: { "@id": organizerId },
+              ...(speakers.length > 0 && { performer: speakers }),
             },
           ]
         : []),
     ],
-    ...(post.speakers.length > 0 && {
-      mentions: post.speakers.map(({ name, role, linkedin }) => ({
-        "@type": "Person",
-        name,
-        ...(role && { description: role }),
-        ...(linkedin && { sameAs: linkedin }),
-      })),
-    }),
+    ...(speakers.length > 0 && { mentions: speakers }),
   };
 }

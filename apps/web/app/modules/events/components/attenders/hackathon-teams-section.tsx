@@ -159,7 +159,7 @@ function TeamRow({
           type="button"
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
-          className="flex min-w-0 flex-1 items-center gap-2 text-left"
+          className="flex min-w-0 grow basis-64 items-center gap-2 text-left"
         >
           <IconChevronRight
             className={cn(
